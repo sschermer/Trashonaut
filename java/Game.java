@@ -29,6 +29,7 @@ public final class Game extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
+        web.addJavascriptInterface(new Updates(), "TrashUpdates");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail reason) {
                 if (view == web) {
@@ -73,6 +74,41 @@ public final class Game extends Activity {
         }
         immersive();
         web.loadUrl("https://"+HOST+"/index.html");
+    }
+    private final class Updates {
+        @JavascriptInterface public void check() {
+            new Thread(() -> {
+                try {
+                    java.net.URL url = new java.net.URL("https://api.github.com/repos/sschermer/Trashonaut/releases?per_page=10");
+                    javax.net.ssl.HttpsURLConnection c = (javax.net.ssl.HttpsURLConnection)url.openConnection();
+                    c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                    c.setRequestProperty("Accept","application/vnd.github+json");
+                    c.setRequestProperty("User-Agent","Trashonaut-Android");
+                    org.json.JSONArray releases;
+                    try (java.io.InputStream in = c.getInputStream()) {
+                        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[4096]; int n;
+                        while ((n=in.read(buf))!=-1) { out.write(buf,0,n); if(out.size()>2000000) throw new IOException("Response too large"); }
+                        releases = new org.json.JSONArray(out.toString("UTF-8"));
+                    } finally { c.disconnect(); }
+                    int best=3; String target=null;
+                    for(int i=0;i<releases.length();i++){
+                        org.json.JSONObject r=releases.getJSONObject(i);
+                        String tag=r.optString("tag_name");
+                        if(r.optBoolean("draft") || !tag.matches("v2[.]0[.]0-beta[.][0-9]+")) continue;
+                        int v=Integer.parseInt(tag.substring(tag.lastIndexOf('.')+1));
+                        if(v>best){best=v;target="https://github.com/sschermer/Trashonaut/releases/tag/"+tag;}
+                    }
+                    final String link=target;
+                    runOnUiThread(()->{
+                        android.app.AlertDialog.Builder d=new android.app.AlertDialog.Builder(Game.this).setTitle("Trashonaut Update");
+                        if(link==null)d.setMessage("Kein neueres Beta-Update gefunden.").setPositiveButton("OK",null);
+                        else d.setMessage("Neue Beta verfügbar.").setPositiveButton("Öffnen",(a,b)->startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(link)))).setNegativeButton("Später",null);
+                        d.show();
+                    });
+                }catch(Exception e){runOnUiThread(()->android.widget.Toast.makeText(Game.this,"Updateprüfung fehlgeschlagen",android.widget.Toast.LENGTH_LONG).show());}
+            }).start();
+        }
     }
     private void immersive() {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
