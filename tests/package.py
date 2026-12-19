@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     p.evaluate("""legacy=>{localStorage.clear();localStorage.setItem('trashonaut.v1',JSON.stringify(legacy))}""",legacy)
     for _ in range(2):
         p.reload()
-        p.wait_for_function('buttons.length>0')
+        p.wait_for_function('()=>buttons.length>0')
         assert p.evaluate("save.best===0&&save.history.best===6500&&save.cash===578&&save.owned[9]===1")
         assert p.evaluate("JSON.parse(localStorage.getItem('trashonaut.v1'))")==legacy
     assert not errors,errors

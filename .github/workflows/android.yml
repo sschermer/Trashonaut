@@ -137,3 +137,5 @@ jobs:
           curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.1.0/$APK" -o "$APK"
           sha256sum -c "../$APK.sha256"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep -i "$CERT"
+
+# Retry package test with CSP-compatible wait predicate.
