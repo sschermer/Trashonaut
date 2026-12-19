@@ -1,15 +1,1 @@
-<!doctype html>
-<html lang="de">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'">
-<title>Trashonaut</title>
-<style>
-@font-face{font-family:Lilita;src:url('Lilita.ttf')}
-*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#192438;overflow:hidden;height:100vh;display:flex;align-items:center;justify-content:center}
-canvas{display:block}
-</style>
-<canvas aria-label="Trashonaut – Mülltonnen-Weitflug"></canvas>
-<script src="engine.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="launch.js"></script><script src="game.js"></script>
-</html>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#172b38;color:white;font:16px system-ui}canvas{width:100vw;height:100vh;display:block}button{background:#263e50;color:white;border:2px solid #a6c5d2;border-radius:12px;padding:12px;font:inherit}#hud{position:absolute;top:8px;left:12px;white-space:pre-line;pointer-events:none}#tools{position:absolute;right:8px;top:8px}#controls{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end}.pedal{width:20vw;height:18vh}#panel{position:absolute;right:10px;top:60px;background:#172b38;padding:10px;max-height:60vh;overflow:auto}label{display:block}</style><canvas id="c"></canvas><div id="hud"></div><div id="tools"><button id="reset">Neu</button><button id="pause">Pause</button><button id="debug">Physik</button></div><div id="panel" hidden></div><div id="controls"><button class="pedal" id="left">◀ Bremse</button><div id="slots"></div><button class="pedal" id="right">Feder ▶</button></div><script src="physics-beta.js"></script></html>
