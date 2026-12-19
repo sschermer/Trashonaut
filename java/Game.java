@@ -51,7 +51,7 @@ public final class Game extends Activity {
                 Uri u = q.getUrl();
                 String file = u.getLastPathSegment();
                 if (HOST.equals(u.getHost()) && "https".equals(u.getScheme()) && file != null
-                        && file.matches("[A-Za-z]+[.](html|js|ttf)")) {
+                        && file.matches("[A-Za-z0-9-]+[.](html|js|ttf)")) {
                     String mime = file.endsWith(".js") ? "application/javascript" :
                             file.endsWith(".ttf") ? "font/ttf" : "text/html";
                     try {
