@@ -77,7 +77,7 @@ public final class Game extends Activity {
     }
     private final class Updates {
         @JavascriptInterface public void check() {
-            new Thread(() -> {
+            new Thread(new Runnable() { public void run() {
                 try {
                     java.net.URL url = new java.net.URL("https://api.github.com/repos/sschermer/Trashonaut/releases?per_page=10");
                     javax.net.ssl.HttpsURLConnection c = (javax.net.ssl.HttpsURLConnection)url.openConnection();
@@ -100,14 +100,14 @@ public final class Game extends Activity {
                         if(v>best){best=v;target="https://github.com/sschermer/Trashonaut/releases/tag/"+tag;}
                     }
                     final String link=target;
-                    runOnUiThread(()->{
+                    runOnUiThread(new Runnable() { public void run() {
                         android.app.AlertDialog.Builder d=new android.app.AlertDialog.Builder(Game.this).setTitle("Trashonaut Update");
                         if(link==null)d.setMessage("Kein neueres Beta-Update gefunden.").setPositiveButton("OK",null);
-                        else d.setMessage("Neue Beta verfügbar.").setPositiveButton("Öffnen",(a,b)->startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(link)))).setNegativeButton("Später",null);
+                        else d.setMessage("Neue Beta verfügbar.").setPositiveButton("Öffnen",new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface a,int b) { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(link))); } }).setNegativeButton("Später",null);
                         d.show();
-                    });
-                }catch(Exception e){runOnUiThread(()->android.widget.Toast.makeText(Game.this,"Updateprüfung fehlgeschlagen",android.widget.Toast.LENGTH_LONG).show());}
-            }).start();
+                    }});
+                }catch(Exception e){runOnUiThread(new Runnable() { public void run() { android.widget.Toast.makeText(Game.this,"Updateprüfung fehlgeschlagen",android.widget.Toast.LENGTH_LONG).show(); }});}
+            }}).start();
         }
     }
     private void immersive() {
