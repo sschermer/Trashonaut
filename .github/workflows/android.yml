@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node tests/physics.js && node tests/upgrades.js
+      - run: node tests/launch.js && node tests/physics.js && node tests/upgrades.js
       - name: Android SDK 35
         run: |
           if [ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
@@ -30,3 +30,26 @@ jobs:
           path: build/*.apk
           if-no-files-found: error
           retention-days: 1
+      - name: Gummibandstart in Android 13 prüfen
+        timeout-minutes: 8
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-33;default;x86_64"
+          sdkmanager "emulator" "platform-tools" "$image"
+          echo no | avdmanager create avd -n tonne -k "$image" --force
+          cat >> "$HOME/.android/avd/tonne.avd/config.ini" <<'AVD'
+          hw.lcd.width=540
+          hw.lcd.height=1080
+          hw.lcd.density=200
+          hw.keyboard=yes
+          AVD
+          if [ ! -w /dev/kvm ]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          adb start-server
+          emulator -avd tonne -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 160 adb wait-for-device || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          timeout 160 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb install -r build/*.apk
+          python3 tests/android_smoke.py || { adb logcat -d -t 200 -s AndroidRuntime chromium ActivityTaskManager | tail -50; exit 1; }

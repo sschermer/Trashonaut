@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import os
 
 root = Path(__file__).resolve().parents[1]
-apk = root/'build/Trashonaut-1.0.0.apk'
+apk = root/'build/Trashonaut-1.1.0.apk'
 origin = 'https://appassets.androidplatform.net/'
 with ZipFile(apk) as archive:
     assert archive.testzip() is None
@@ -33,9 +33,19 @@ with sync_playwright() as pw:
     p.goto(origin+'index.html')
     p.wait_for_function('()=>buttons.length>0')
     p.touchscreen.tap(275,245)
+    p.wait_for_function("()=>state==='launch'&&buttons.length>0",timeout=3500)
+    # Use real touch events for a full cycle, keep holding, release on the second peak.
+    client=p.context.new_cdp_session(p)
+    client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':455,'y':371}]})
+    p.wait_for_function("()=>pull>.9",timeout=3500)
+    p.wait_for_function("()=>pull<.12",timeout=3500)
+    assert p.evaluate("state==='launch' && r.x===0 && r.age===0 && !r.launched")
+    p.wait_for_function("()=>pull>.9",timeout=3500)
+    client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     p.wait_for_function("()=>state==='play'",timeout=3500)
     p.wait_for_function("()=>state==='result'",timeout=50000)
-    print(p.evaluate('report'))
+    print(p.evaluate('({report, grade:r.grade, extra:r.launchBonus})'))
+    assert p.evaluate('r.grade===4 && r.launchBonus===10.6 && r.inputs===0')
     assert p.evaluate('save.best>=265 && save.runs===1 && save.idle && save.cash>=55')
     assert set(requested)==set(content)-{'OFL.txt'}
     p.reload()

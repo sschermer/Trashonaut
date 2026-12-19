@@ -4,7 +4,8 @@ Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Rest
 
 ## Spielen
 
-- **Abflug** startet die Fahrt. Die Tonne fährt auch ohne weitere Eingabe.
+- **Abflug** bringt dich zum Katapult. Halte den Bildschirm gedrückt, um das Gummiband zu spannen. Lass im grünen Feld los, wenn der Waschbär nervös wird. Verpasst? Einfach weiter halten. Die Anzeige pendelt zurück und gibt dir beliebig viele Versuche.
+- **Loslassen** schießt die Tonne ab. Auch kurzes Tippen reicht für die volle Basisweite. Nach dem Abschuss kannst du die Tonne alleine fahren lassen. Die Zurück-Taste verlässt den Startplatz ohne Wertung.
 - **Halten im Sinkflug** öffnet den Deckel. Beim Steigen ist ein geschlossener Deckel günstiger.
 - **Am Boden halten** spannt die Federung. Kurz vor einer Kuppe loslassen, solange die Straße noch bergauf geht.
 - **Doppeltippen** zündet den Antrieb, sobald das Blitzsymbol voll ist. Ein Start dicht über dem Boden bringt etwas mehr Reichweite.
@@ -14,7 +15,9 @@ Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Rest
 
 ## Reichweite
 
-Der Vorrat der Tonne wird in Metern gerechnet. Der Startwert beträgt 265 m. Rollen, Absprung, Flug und Landung bestimmen die Bahn. Gutes Timing macht zusätzliche Strecke verfügbar. Das Ergebnisfenster trennt Basisweite, Fahrtechnik und direkte Zufallsboni.
+Der Vorrat der Tonne wird in Metern gerechnet. Der Startwert beträgt 265 m. Rollen, Absprung, Flug und Landung bestimmen die Bahn. Gutes Timing macht zusätzliche Strecke verfügbar. Das Ergebnisfenster zeigt die Basisweite, den Gummibandbonus, die Fahrtechnik und die direkten Zufallsboni getrennt.
+
+Die Spannung erreicht nach 1,1 Sekunden ihren höchsten Wert. Ab 25, 50, 70 und 86 % Spannung bekommst du jeweils 1, 2, 3 oder 4 % der Basisweite dazu. Das grüne Feld ist pro Durchlauf rund 0,31 Sekunden lang aktiv. Ein perfekter Start bringt bei der Grundausstattung 10,6 Meter zusätzlich. Die Auswertung rundet die einzelnen Beiträge auf ganze Meter. Der Bonus verschiebt das Ausrollen nach hinten, ohne die Flugbahn am Anfang zu ändern. Auf der zusätzlichen Strecke sind weitere Funde und Landungen möglich.
 
 Alle 80 Werkstattkäufe erhöhen die Basisweite. Die erste Stufe einer Baugruppe bringt 49 bis 54 m, die letzte 94 bis 99 m. Jede Baugruppe verändert außerdem mindestens einen Fahrparameter. Der direkte Zuschlag aller Zufallsfunde und Ereignisse zusammen ist auf 5 % der Basisweite begrenzt. Ein einzelner Fund bringt direkt höchstens 0,7 %. Effekte wie Auftrieb können indirekt andere Flugbahnen und spätere Funde ermöglichen. Der Fahrtechnikbonus ist auf 24 % begrenzt.
 
@@ -33,22 +36,23 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 ./build.sh
 ```
 
-Alternativ kann die Variable `ECJ` auf die Eclipse-Compiler-JAR verweisen. Die Ausgabe liegt in `build/Trashonaut-1.0.0.apk`. Das Skript prüft Signatur und Ausrichtung. Ohne vorhandenen Schlüssel erstellt es einen privaten Signaturschlüssel in `$HOME/.android/trashonaut.p12` mit separater Passwortdatei. Beide Dateien sicher aufbewahren und niemals ins Repository aufnehmen. Für einen vorhandenen Schlüssel die Variablen `KEYSTORE` und `KEY_PASS` verwenden. Eine selbst gebaute APK mit anderem Schlüssel kann eine vorhandene Installation nicht aktualisieren. Für Updates Versionscode und Versionsname im Manifest sowie den Ausgabepfad im Skript anpassen.
+Alternativ kann die Variable `ECJ` auf die Eclipse-Compiler-JAR verweisen. Die Ausgabe liegt in `build/Trashonaut-1.1.0.apk`. Das Skript prüft Signatur und Ausrichtung. Ohne vorhandenen Schlüssel erstellt es einen privaten Signaturschlüssel in `$HOME/.android/trashonaut.p12` mit separater Passwortdatei. Beide Dateien sicher aufbewahren und niemals ins Repository aufnehmen. Für einen vorhandenen Schlüssel die Variablen `KEYSTORE` und `KEY_PASS` verwenden. Eine selbst gebaute APK mit anderem Schlüssel kann eine vorhandene Installation nicht aktualisieren. Für Updates Versionscode und Versionsname im Manifest sowie den Ausgabepfad im Skript anpassen.
 
 ## Tests
 
 ```bash
+node tests/launch.js
 node tests/physics.js
 node tests/upgrades.js
 python tests/interface.py
 python tests/package.py
 ```
 
-Der Physiktest läuft mit Node.js 18 oder neuer. Er prüft Reichweite, Grenzen, Fortschritt, die Kosten der ersten Stufe und paarweise den Einfluss ausgelassener Items. Die aktive Vergleichsstrategie gleitet im Sinkflug und nutzt verfügbaren Schub. Sie dient als reproduzierbarer Vergleich und simuliert keinen typischen Spieler.
+Der Starttest vergleicht in 1.000 simulierten Fahrten fünf Startwertungen, fünf Ausbaustände, zwei Steuerungsarten und 20 Zufallsfolgen. Die Simulationen laufen mit Node.js 18 oder neuer. Der Physiktest prüft Reichweite, Grenzen, Fortschritt, die Kosten der ersten Stufe und paarweise den Einfluss ausgelassener Items. Die aktive Vergleichsstrategie gleitet im Sinkflug und nutzt verfügbaren Schub. Sie dient als reproduzierbarer Vergleich und simuliert keinen typischen Spieler.
 
-Der zweite Test vergleicht alle 80 Käufe auf einem festen Ausbaupfad. Für jede Stufe und Steuerungsart werden dieselben sechs Zufallsfolgen vor und nach dem Kauf verwendet. Bei der ersten Messung erhöhten alle Stufen im Mittel die Weite. Ohne Eingaben lag der mittlere Gewinn je nach Stufe zwischen 48,7 und 109,8 Metern, mit automatisiertem Gleiten und Schub zwischen 54,6 und 145,6 Metern. Das sind keine garantierten Mindestwerte.
+Der Ausbautest vergleicht alle 80 Käufe auf einem festen Ausbaupfad. Für jede Stufe und Steuerungsart werden dieselben sechs Zufallsfolgen vor und nach dem Kauf verwendet. Bei der ersten Messung erhöhten alle Stufen im Mittel die Weite. Ohne Eingaben lag der mittlere Gewinn je nach Stufe zwischen 48,7 und 109,8 Metern, mit automatisiertem Gleiten und Schub zwischen 54,6 und 145,6 Metern. Das sind keine garantierten Mindestwerte.
 
-Die Oberfläche wird mit Python, Playwright und Chromium auf drei Bildschirmbreiten geprüft. Die Umgebungsvariable `CHROME` kann auf eine lokale Chromium-Installation zeigen. Der Pakettest benötigt zuvor eine gebaute APK. Er vergleicht die Dateien in der APK mit dem Arbeitsverzeichnis und führt sie in einem mobilen Chromium-Testfenster unter der lokalen App-Adresse aus. Er prüft automatischen Start per Tippen, eine komplette Fahrt und das Laden des gespeicherten Fortschritts. Die Android-Hülle wird separat im Emulator geprüft.
+Die Oberfläche wird mit Python, Playwright und Chromium auf drei Bildschirmbreiten geprüft. Die Umgebungsvariable `CHROME` kann auf eine lokale Chromium-Installation zeigen. Der Pakettest benötigt zuvor eine gebaute APK. Er vergleicht die Dateien in der APK mit dem Arbeitsverzeichnis und führt sie in einem mobilen Chromium-Testfenster unter der lokalen App-Adresse aus. Er prüft das Halten über mehrere Ausschläge, den Abschuss durch Loslassen, eine komplette Fahrt und das Laden des gespeicherten Fortschritts. Der GitHub-Build installiert die Test-APK zusätzlich auf einem frischen Android-13-Emulator. `tests/android_smoke.py` bedient das Spiel mit adb und erkennt Hauptmenü, Katapult, Flug und Auswertung anhand der Bildschirmfarben. Die Test-APK erhält bei jedem Build einen temporären Schlüssel und eignet sich deshalb nicht als Update für eine vorhandene Installation.
 
 Das Skript `tests/icon.py` rendert das Symbol aus der Figur des Spiels neu.
 

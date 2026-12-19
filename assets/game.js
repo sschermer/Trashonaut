@@ -166,16 +166,16 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  text('Spielstand und Einstellungen werden auf diesem Gerät gespeichert.',x,431,18,cream,'center',W-70,'',1,true);
- text('Trashonaut   •   1.0.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   1.1.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function help(){
  menuScreen('Flugschule');
  const rows=[
- ['01','Halten im Sinkflug','Der Deckel bremst den Fall und verlängert die Fahrt.'],
- ['02','Am Boden halten, loslassen','Spanne die Feder. Löse sie kurz vor der Kuppe.'],
- ['03','Doppeltippen','Gibt Schub bei vollem Blitz. Bodennah bringt er mehr.'],
- ['04','Pfand verdienen','Jede Fahrt bringt Pfand. Rüste damit die Tonne auf.'],
- ['05','Weit kommen','Auch ohne Eingabe rollst du los. Ziele auf 5.900 m!']
+ ['01','Gummiband spannen','Halten und im grünen Feld loslassen. Bis zu 4 % extra!'],
+ ['02','Halten im Sinkflug','Der Deckel bremst den Fall und verlängert die Fahrt.'],
+ ['03','Am Boden halten, loslassen','Spanne die Feder. Löse sie kurz vor der Kuppe.'],
+ ['04','Doppeltippen','Gibt Schub bei vollem Blitz. Bodennah bringt er mehr.'],
+ ['05','Pfand verdienen','Jede Fahrt bringt Pfand. Rüste damit die Tonne auf.']
  ];
  rows.forEach(([j,label,desc],i)=>{
   let y=89+i*71;box(32,y,W-64,60,12,'#35516b');
@@ -233,11 +233,6 @@ function eventMsg(kind,n){
   shower(kind==='boost'?orange:cream,10,true)
  }else if(kind==='land'&&n>8)shower(cream,7,false)
 }
-function start(){
- go('play');report=null;burst=[];banner=sc=tag=zoneMsg=null;bestPassed=false;
- r=new T.Run(save.gear,Math.floor(Math.random()*4294967296),eventMsg);
- zoom=9;camY=r.y;audio.play('start')
-}
 function finish(){
  if(!r||report)return;
  report=T.settle(save,r);store();
@@ -245,6 +240,7 @@ function finish(){
  audio.play(report.record?'record':'end')
 }
 function update(dt){
+ if(state==='launch'){animateLaunch();return}
  if(state==='landing'){
   const f=(t-doneAt)/.76;
   finalDrop=max(0,flyY*(1-f*f));
@@ -387,10 +383,15 @@ function results(){
  const u=l+w*.52,v=l+w-36;
  text(report.distance+' m',u,109,58,ink,'left',v-u);
  text(T.districts[r.lastZone][1]+'    /    '+round(r.top*3.6)+' km/h',u,162,20,'#357279','left',v-u);
- let numbers=r.ended?[['Basisweite',r.b+' m'],['Fahrtechnik','+'+round(r.skill)+' m'],['Funde & Zufall','+'+(report.distance-r.b-round(r.skill))+' m']]:
- [['Vorzeitig beendet',''],['Funde',r.hits.reduce((a,b)=>a+b)],['Restweite',round(r.stock)+' m']];
+ // Round cumulative distances so all rows add up to the displayed score.
+ const afterLaunch=round(r.launchBonus),afterSkill=round(r.launchBonus+r.skill);
+ const launchRow=['Gummiband ('+r.grade+' %)','+'+afterLaunch+' m'];
+ const numbers=r.ended?[
+  ['Basisweite',r.b+' m'],launchRow,['Fahrtechnik','+'+(afterSkill-afterLaunch)+' m'],
+  ['Funde & Zufall','+'+(report.distance-r.b-afterSkill)+' m']
+ ]:[['Vorzeitig beendet',''],launchRow,['Funde',r.hits.reduce((a,b)=>a+b)],['Restweite',round(r.stock)+' m']];
  for(let [i,[lab,val]]of numbers.entries()){
-  text(lab,u,211+i*35,21,ink,'left');text(val,v,211+i*35,21,ink,'right')
+  text(lab,u,199+i*30,21,ink,'left');text(val,v,199+i*30,21,ink,'right')
  }
  line(u,308,v,308,'#c7c3ac',2);
  coin(u+17,350,1.1);text('+'+report.payout+' Pfand',u+45,351,26,'#167361','left',v-u-45);
@@ -401,13 +402,24 @@ function results(){
 function back(){
  if(state==='home')return false;
  if(state==='play')pause();
+ else if(state==='launch'){unhook();go('home')}
  else if(state==='pause')resume();
  else if(state==='settings'||state==='help'){go(returnTo);if(returnTo==='pause')audio.sleep()}
  else if(state!=='landing')go('home');
  return true
 }
 window.gameBack=back;
-window.sleepGame=()=>{touch=null;pause();audio.sleep()};
+function cancelInput(){
+ touch=null;lastTap=-1;
+ if(state==='launch')unhook();
+ if(state==='play'){r.held=false;r.comp=0}
+}
+window.sleepGame=()=>{
+ cancelInput();
+ // A release already committed the shot. Resume it from pause after a focus change.
+ if(state==='launch'&&firedAt!==null)go('play');
+ pause();audio.sleep()
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sleepGame()});
 addEventListener('blur',sleepGame);
 function point(e){
@@ -415,11 +427,12 @@ function point(e){
  return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}
 }
 canvas.addEventListener('pointerdown',e=>{
- e.preventDefault();if(touch||state==='landing')return;
+ e.preventDefault();if(touch||e.button!==0||state==='landing'||(state==='launch'&&firedAt!==null))return;
  audio.wake();
  const {x,y}=point(e),b=hit(x,y);
  touch={id:e.pointerId,x,y,button:b,at:t};
  canvas.setPointerCapture(e.pointerId);
+ if(state==='launch'&&!b)windUp(e.timeStamp);
  if(state==='play'&&!b){
   if(lastTap>0&&t-lastTap<.32){r.boost();lastTap=-1;touch.double=true}
   r.down()
@@ -431,17 +444,22 @@ canvas.addEventListener('pointerup',e=>{
  const {x,y}=point(e),b=last.button;
  if(b){
   if(x>=b.x-6&&x<=b.x+b.w+6&&y>=b.y-6&&y<=b.y+b.h+6){audio.play('tap');b.fn()}
+ }else if(state==='launch'){
+  releaseBand(e.timeStamp)
  }else if(state==='play'){
   r.up();if(!last.double&&t-last.at<.22)lastTap=t
  }
 });
-canvas.addEventListener('pointercancel',()=>{touch=null;if(state==='play'){r.held=false;r.comp=0}});
+for(const type of ['pointercancel','lostpointercapture']){
+ canvas.addEventListener(type,e=>{if(touch&&touch.id===e.pointerId)cancelInput()})
+}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function draw(){
  buttons=[];
  switch(state){
  case 'home':home();break;case 'shop':workshop();break;case 'album':journal();break;
  case 'help':help();break;case 'settings':settings();break;case 'pause':pauseScreen();break;
+ case 'launch':launcher();break;
  case 'play':case 'landing':playfield();break;case 'result':results();break
  }
  if((t-noticeAt<1.55&&state==='shop')||!persistent){
@@ -450,7 +468,7 @@ function draw(){
  if(fade>0){c.fillStyle='rgba(25,36,56,'+fade*3+')';c.fillRect(0,0,W,H)}
 }
 function frame(now){
- const interval=state==='play'||state==='landing'?0:state==='home'||state==='shop'?30:65;
+ const interval=state==='launch'||state==='play'||state==='landing'?0:state==='home'||state==='shop'?30:65;
  if(now-prior<interval&&!touch&&fade<=0&&buttons.length>0){requestAnimationFrame(frame);return}
  const dt=clamp((now-prior)*.001,0,.085);prior=now;t+=dt;fade-=dt;
  update(dt);audio.tick();draw();requestAnimationFrame(frame)

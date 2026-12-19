@@ -26,6 +26,17 @@ const audio=(()=>{
  }
  function play(id){
   if(!ac||paused||!save.fx)return;
+  if(id==='wind'){tone(95,174,.22,.21,'triangle');return}
+  if(id.startsWith('tension')){
+   const f=[0,196,247,294,392][Number(id.slice(-1))];
+   tone(f*.88,f,.12,.19,'triangle');
+   if(id==='tension4')tone(784,784,.23,.18);
+   return
+  }
+  if(id==='twang'){
+   tone(580,72,.25,.52,'triangle');tone(275,65,.4,.32);
+   tone(160,295,.18,.23,'sine',effects,ac.currentTime+.085);return
+  }
   const sets={tap:[360,570,.09],item:[710,1200,.18],boost:[75,650,.55],hop:[140,470,.21],land:[106,31,.14],good:[465,930,.23],delay:[410,820,.35],event:[290,650,.46],zone:[344,970,.28],start:[124,620,.43],buy:[688,1376,.2],end:[280,75,.39],record:[523,530,.32]};
   let a=sets[id]||sets.tap;
   tone(...a,.45,'triangle');

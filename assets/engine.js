@@ -15,7 +15,7 @@ const districts=[
  [5900,'Parallelwelt','Hier entsorgt der Müll die Menschen.','#2c175f','#ff66ac','#60f5cd','#4761a0']
 ];
 const parts=[
- ['Katapult','Mehr Startschub','Garagengefälle','Einmachgummi XL','Garagentor auf Krawall','Schleudersitz vom Sperrmüll','Kommunales Katapult','CERN für Kleinteile'],
+ ['Katapult','Mehr Startschub','Weckglas-Gummi','Einmachgummi XL','Garagentor auf Krawall','Schleudersitz vom Sperrmüll','Kommunales Katapult','CERN für Kleinteile'],
  ['Räder','Weniger Rollverlust','Eiernde Rollen','Geklaute Einkaufsrollen','Bürostuhl Sport','Sommerreifen im Winter','Formel Pfand','Schweben auf Rezept'],
  ['Federung','Mehr Rücksprung','Alte Matratze','Sofa mit Vorgeschichte','Toasterfedern','Hüpfburg im Kleinformat','Känguru mit TÜV','Raumzeit auf Raten'],
  ['Deckel','Länger gleiten','Klappdeckel','Einkaufstüte','Schirm vom Fundbüro','Flügel aus Bauschaum','Taube mit Pilotenschein','Engelsflügel, gebraucht'],
@@ -57,7 +57,7 @@ const events=[
 ];
 const fx={delay:'Schub nach 2 s',lift:'3 s Auftrieb',range:'Mehr Reichweite',speed:'2 s Rückenwind',magnet:'5 s Magnet',charge:'Kürzere Ladezeit'};
 const badges=[
- ['Dienst nach Vorschrift','Ohne Eingabe ins Ziel',s=>s.idle],
+ ['Dienst nach Vorschrift','Nach dem Start nichts tun',s=>s.idle],
  ['Dosenöffner','10 Fundstücke mitnehmen',s=>s.hits.reduce((a,b)=>a+b,0)>=10],
  ['Tiefflieger','Drei gute Landungen in einer Fahrt',s=>s.clean>=3],
  ['Überflieger','30 m über dem Boden',s=>s.alt>=30],
@@ -81,12 +81,23 @@ function terrain(x){
  return 5.2*sin(x*.081)+3.4*sin(.039*x+2.7)+1.4*sin(.145*x+.8)+1.2*sin(.016*x);
 }
 const slope=x=>(terrain(x+.1)-terrain(x-.1))*5;
+// One complete sweep takes 2.2 s. Timing is in seconds, independent of frame rate.
+const limits=Object.freeze([.25,.5,.7,.86]);
+function tension(seconds){
+ const phase=(max(0,seconds)%2.2)/1.1;
+ return 1-abs(1-phase)
+}
+function grade(pull){
+ let level=0;
+ while(level<limits.length&&pull>=limits[level])level++;
+ return level
+}
 const dt=1/120;
 class Run{
  constructor(gear,seed,emit=()=>{}){
   let b=base(gear);
   Object.assign(this,{g:[...gear],seed,emit,b,x:0,y:terrain(0),age:0,vy:21+gear[0]*.85,v:0,rolling:false,tilt:.6,
-   stock:b, bonus:0,skill:0,stamps:0,clean:0,alt:0,top:0,charge:1,held:false,inputs:0,
+   stock:b,grade:0,launchBonus:0,launched:false,bonus:0,skill:0,clean:0,alt:0,top:0,charge:1,held:false,inputs:0,
    glide:0,comp:0,magnet:0,lift:0,wind:0,timer:0,delayed:0,heat:0,chain:0,airtime:0,lastZone:0,ended:false,
    pickups:[],scenes:[],hits:Array(26).fill(0),index:0,sceneIndex:0});
   let r=rng(seed);
@@ -96,6 +107,13 @@ class Run{
   for(let x=125+r()*60;x<b*1.35;x+=265+r()*330+sqrt(b)*3){
    this.scenes.push({x,id:floor(r()*8)})
   }
+ }
+ launch(pull){
+  if(this.launched||this.age>0)return;
+  this.launched=true;
+  this.grade=grade(pull);
+  this.launchBonus=this.b*this.grade/100;
+  this.stock+=this.launchBonus
  }
  get h(){return max(0,this.y-terrain(this.x))}
  pay(amount,field,cap){
@@ -142,7 +160,9 @@ class Run{
   }
   this.charge=min(1,this.charge+d/(10.5-g[6]*.56));
   let a=slope(this.x),ground=this.rolling,cruise=14.2+sqrt(this.b)*.52+g[0]*.48;
-  let speed=cruise*(.97+.19*min(1,this.stock/this.b)-terrain(this.x)*.011);
+  // Keep the opening trajectory identical. The band extends the coast
+  // before the final slowdown without changing early collisions or pickups.
+  let speed=cruise*(.97+.19*clamp((this.stock-this.launchBonus)/this.b,0,1)-terrain(this.x)*.011);
   if(ground)speed*=1+.011*g[1]-.19*a;
   else speed*=1+.007*g[4];
   speed*=min(1,sqrt(max(0,this.stock)/(24+this.b*.025))+.055);
@@ -214,6 +234,6 @@ function settle(s,r){
  s.cash+=payout;
  return {distance,record,payout,awards,firstWorld}
 }
-return {Run,terrain,slope,zone,dt,districts,items,events,parts,fx,partName,cost,gain,base,badges,settle,fresh,clamp,rng}
+return {Run,limits,tension,grade,terrain,slope,zone,dt,districts,items,events,parts,fx,partName,cost,gain,base,badges,settle,fresh,clamp,rng}
 })();
 if(typeof module!=='undefined')module.exports=T;

@@ -26,7 +26,27 @@ with sync_playwright() as pw:
         screen('home')
         assert ev('!save.fx&&!save.tips&&!save.music')
         tap(width-120,43,'help')
-        tap(width/2,481,'play')
+        tap(width/2,481,'launch')
+        assert ev('r.x===0 && r.age===0 && !r.launched && !r.held')
+        # Focus loss while drawing back must not trigger a shot.
+        p.mouse.move(width/2,310);p.mouse.down()
+        p.wait_for_function('()=>pull>.1')
+        ev('sleepGame()')
+        p.mouse.up()
+        assert ev("state==='launch' && !r.launched && drawSince===null && pull===0")
+        p.mouse.down()
+        ev("canvas.dispatchEvent(new PointerEvent('pointercancel',{pointerId:touch.id}))")
+        p.mouse.up()
+        assert ev("state==='launch' && !r.launched && drawSince===null")
+        tap(46,45,'home')
+        assert ev('!save.runs && !save.cash')
+        tap(width*.30,334,'launch')
+        p.mouse.down()
+        p.wait_for_function('()=>pull>.91',timeout=3000)
+        assert ev('r.x===0 && r.age===0 && r.charge===1')
+        p.mouse.up()
+        screen('play')
+        assert ev('r.grade===4 && r.inputs===0 && r.launchBonus===10.6 && !r.held && r.charge===1')
         p.touchscreen.tap(420,311)
         p.touchscreen.tap(420,311)
         assert ev('r.charge<.5 && r.inputs>1')
@@ -46,6 +66,12 @@ with sync_playwright() as pw:
         ev('()=>{while(!r.ended)r.step();finish()}')
         screen('result')
         assert ev('save.runs===1 && save.cash>=55')
+        tap(width/2+210,436,'launch')
+        assert ev('!r.launched && r.grade===0 && r.launchBonus===0')
+        tap(width*.55,330,'play')
+        assert ev('r.launched && r.grade===0 && r.inputs===0 && r.charge===1')
+        tap(width-43,40,'pause')
+        tap(width/2,370,'result')
         tap(width/2-80,436,'shop')
         tap(width*.76,414,'shop')
         assert ev('save.gear[0]===1')
@@ -53,6 +79,10 @@ with sync_playwright() as pw:
         assert ev('save.gear[0]===0')
         tap(width-65,326,'shop')
         assert ev('save.gear[0]===1')
+        tap(width*.76,491,'launch')
+        assert ev('r.g[0]===1 && !r.launched')
+        ev('gameBack()')
+        screen('home')
         ev('()=>{save.hits.fill(0);save.hits[19]=1;album()}')
         screen('album')
         for n in range(4):
@@ -66,7 +96,7 @@ with sync_playwright() as pw:
             save.hits.fill(1);album();
             for(page=0;page<=3;page++)
                 for(detail=0;detail<(page===0?18:8);detail++)draw();
-            start();
+            start();r.launch(1);go('play');
             for(let i=0;i<10;i++){
                 r.lastZone=i;r.x=T.districts[i][0];r.y=T.terrain(r.x)+15;
                 eventMsg('event',i%8);draw();

@@ -26,7 +26,7 @@ if [[ ! -e "$KEYSTORE" ]]; then
  keytool -genkeypair -keystore "$KEYSTORE" -alias trashonaut -storepass:env KEY_PASS -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Trashonaut Android"
 fi
 export KEY_PASS="${KEY_PASS:-$(cat "$KEYSTORE.pass")}"
-apk=build/Trashonaut-1.0.0.apk
+apk=build/Trashonaut-1.1.0.apk
 "$bt/apksigner" sign --ks "$KEYSTORE" --ks-pass env:KEY_PASS --out "$apk" "$out/aligned.apk"
 "$bt/apksigner" verify --verbose --print-certs "$apk"
 "$bt/zipalign" -c 4 "$apk"
