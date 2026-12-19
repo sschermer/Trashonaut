@@ -90,3 +90,5 @@ jobs:
         run: |
           sha256sum -c Trashonaut-2.0.0-beta.3.apk.sha256
           gh release create v2.0.0-beta.3 Trashonaut-2.0.0-beta.3.apk Trashonaut-2.0.0-beta.3.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.0.0 beta 3" --notes "Erweiterte Spielmechanik, Grafik, Audio, Werkstatt und Spielfortschritt. Testversion ohne Migration von 1.x."
+
+# Retry after Java compatibility fix
