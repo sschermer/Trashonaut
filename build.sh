@@ -17,6 +17,10 @@ fi
 "$bt/d8" --min-api 26 --lib "$platform" --output "$out" "$out"/classes/de/sschermer/trashonaut/*.class
 (cd "$out" && zip -q game.apk classes.dex)
 "$bt/zipalign" -f 4 "$out/game.apk" "$out/aligned.apk"
+if [[ "${UNSIGNED_ONLY:-0}" == 1 ]]; then
+ cp "$out/aligned.apk" build/Trashonaut-unsigned.apk
+ exit 0
+fi
 : "${KEYSTORE:=$HOME/.android/trashonaut.p12}"
 if [[ ! -e "$KEYSTORE" ]]; then
  umask 077
@@ -26,7 +30,7 @@ if [[ ! -e "$KEYSTORE" ]]; then
  keytool -genkeypair -keystore "$KEYSTORE" -alias trashonaut -storepass:env KEY_PASS -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Trashonaut Android"
 fi
 export KEY_PASS="${KEY_PASS:-$(cat "$KEYSTORE.pass")}"
-apk=build/Trashonaut-1.1.0.apk
+apk=build/Trashonaut-2.0.0.apk
 "$bt/apksigner" sign --ks "$KEYSTORE" --ks-pass env:KEY_PASS --out "$apk" "$out/aligned.apk"
 "$bt/apksigner" verify --verbose --print-certs "$apk"
 "$bt/zipalign" -c 4 "$apk"
