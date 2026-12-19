@@ -10,7 +10,7 @@ class VersionsTest {
         assert Versions.compare("2.0.0+build","2.0.0")==0;
         for(String a:new String[]{"2.0","v2.0.0","2.0.0-beta.01","2.0.0/","",null})assert !Versions.valid(a);
         byte[] s={1,2};
-        String p="de.sschermer.trashonaut",v="2.0.0",b="2.0.0-beta.4";
+        String p="de.sschermer.trashonaut",v="2.0.1",b="2.0.0-beta.4";
         assert Versions.accepts(p,v,7,s,v,b,6,s);
         assert !Versions.accepts(p,v,7,new byte[]{3},v,b,6,s);
         assert !Versions.accepts(p,v,6,s,v,b,6,s);

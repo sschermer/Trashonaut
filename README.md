@@ -1,10 +1,10 @@
-# Trashonaut 2.0.0 Beta 4
+# Trashonaut 2.0.1
 
 Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Zehn Welten von der Vorstadt bis in die Parallelwelt. Danach läuft die Rekordjagd weiter.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). Beta 4 (Versionscode 6) verwendet das permanente Zertifikat der Betas 1 bis 3. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.0.1 (Versionscode 7) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Spielmechanik und Spielstandformat entsprechen Beta 4. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 

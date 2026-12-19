@@ -187,7 +187,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  text('Spielstand und Einstellungen werden auf diesem Gerät gespeichert.',x,431,18,cream,'center',W-70,'',1,true);
- text('Trashonaut   •   2.0.0-beta.4    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.0.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function help(){
  menuScreen('Flugschule');
