@@ -4,7 +4,7 @@ let pull=0, firedAt=null, drawSince=null, bandTier=-1;
 function start(){
  go('launch');report=null;burst=[];messages=[];tag=null;bestPassed=false;
  r=new T.Run(save.gear,Math.floor(Math.random()*4294967296),eventMsg);
- zoom=9;camY=r.y;pull=0;firedAt=drawSince=null;bandTier=-1
+ r.nextGoal=T.nextMilestone(save.milestoneBest||0);zoom=9;camY=r.y;pull=0;firedAt=drawSince=null;bandTier=-1
 }
 function windUp(time){
  if(firedAt!==null)return;
@@ -30,7 +30,7 @@ function animateLaunch(){
  }
  if(firedAt!==null&&t-firedAt>=recoilDuration()){
   go('play');fade=0;
-  tag={label:r.grade?grades[r.grade]+'  +'+r.grade+' % Energie':'Abflug!',tm:0};
+  tag={label:r.grade?grades[r.grade]:'Abflug!',tm:0};
   shower(r.grade===4?gold:cream,r.grade===4?25:10,true);audio.play('start')
  }
 }
@@ -97,7 +97,7 @@ function launcher(){
  box(u,101,w,249,21,ink);
  box(u,95,w,249,21,cream,ink,4);
  text(ready?grades[tier]:'Gummiband',mid,141,37,ink,'center',w-44);
- text(ready?'Startenergie   +'+tier+' %':'Bis zu 4 % mehr Startenergie',mid,181,21,'#156451');
+ text(ready?'Je weiter rechts, desto schneller':'Zeitpunkt bestimmt die Geschwindigkeit',mid,181,21,'#156451');
  const left=u+25,span=w-50;
  box(left-4,212,span+8,43,12,ink);
  const edges=[0,...T.limits,1];
@@ -105,7 +105,7 @@ function launcher(){
   const a=left+span*edges[j],width=span*(edges[j+1]-edges[j]);
   box(a,216,width-2,35,6,['#ccd5dd','#ff9365','#ffc04b',gold,aqua][j]);
   if(j===4)star(a+width/2-1,233,10,cream);
-  else text('+'+j,a+width/2,234,17)
+
  }
  at(left+pull*span,233);box(-4,-24,8,48,3,cream,ink,3);
  p('M-11 -34 H11 L0 -20Z',ink,ink,2);end();

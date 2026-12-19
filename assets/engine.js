@@ -3,16 +3,14 @@
 const T = (() => {
 const {abs,min,max,sin,cos,sqrt,floor,PI}=Math, clamp=(n,a,b)=>max(a,min(b,n))
 const districts=[
- [0,'Vorstadt','Hier wachen die Nachbarn.','#58cfe9','#ffedb9','#74c966','#377d64'],
- [360,'Gewerbepark','Jetzt auch sonntags geschlossen.','#62c3f5','#ffe6ab','#e5ad50','#b36943'],
- [740,'Landluft','Ein Duft mit Herkunftsnachweis.','#68d5de','#fff5a9','#a8cf3e','#53884e'],
- [1210,'Innenstadt','Noch 12 km bis zum Parkplatz.','#ff9883','#ffdf9a','#db8683','#874f66'],
- [1750,'Alpen','Bitte nur den markierten Absturz benutzen.','#77abe8','#f6f7ff','#efffff','#5c9bbb'],
- [2390,'Sperrgebiet','Das hier hast du nie gesehen.','#4c8da7','#ffcf80','#aebe56','#476252'],
- [3110,'Raumhafen','Abflug an Tonne 3.','#764ca2','#f99976','#fa9460','#904456'],
- [3940,'Stratosphäre','Sehr gute Aussicht. Dünne Ausreden.','#27245e','#c582f3','#dcbeff','#8367c1'],
- [4870,'Orbit','Weltraumschrott bitte trennen.','#101635','#5547a2','#aaa8d9','#554882'],
- [5900,'Parallelwelt','Hier entsorgt der Müll die Menschen.','#2c175f','#ff66ac','#60f5cd','#4761a0']
+ [0,'Schrottplatz','Hier beginnt die Reise.','#58cfe9','#ffedb9','#74c966','#377d64'],
+ [500,'Wiesenlandschaft','Grünzeug mit Vorfahrt.','#62c3f5','#ffe6ab','#a8db71','#53884e'],
+ [1000,'Wüste','Sand im Getriebe inklusive.','#f2b56c','#ffe4a0','#dfa859','#aa7443'],
+ [2000,'Eislandschaft','Bremsweg auf eigene Gefahr.','#8fccea','#f3ffff','#dcf7ff','#92bdd2'],
+ [3500,'Gebirge','Bitte den Berg zurückgeben.','#77abe8','#f6f7ff','#efffff','#5c9bbb'],
+ [5000,'Vulkanlandschaft','Der Boden ist leicht vorgewärmt.','#a65d63','#ffc080','#d27642','#733f40'],
+ [7500,'Außerirdische Landschaft','Schwerkraft im Sonderangebot.','#764ca2','#f99976','#fa9460','#904456'],
+ [10000,'Dimensionschaos','Physik vorübergehend außer Betrieb.','#2c175f','#ff66ac','#60f5cd','#4761a0']
 ];
 const parts=[
  ['Katapult','Mehr Startschub','Weckglas-Gummi','Einmachgummi XL','Garagentor auf Krawall','Schleudersitz vom Sperrmüll','Kommunales Katapult','CERN für Kleinteile'],
@@ -50,9 +48,9 @@ parts.push(['Rotation','Schneller drehen · mit ± dosieren'],['Känguru mit TÜ
  ...items.slice(0,7).map((v,i)=>[v[3],['Längerer Schub','Kräftigerer Druckstoß','Langsamer sinken','Stärkerer Stromstoß','Längerer Auftrieb','Größerer Fangradius','Stärkerer Rücksprung'][i]]));
 const cap=i=>i===9?1:10;
 const value=(i,l)=>[
- (36+2.6*l).toFixed(1)+' m/s', (1.55-.065*l).toFixed(2)+' m/s² Rollverlust',
- (10+l)+' m/s Sprung', '−'+2*l+' % Sinkwiderstand','−'+3.5*l+' % Luftwiderstand',
- '+'+.5*l+' % Landeschub', (64+3*l)+' % Federwirkungsgrad','−'+4*l+' % Aufprallhärte',
+ (36*mult(l)).toFixed(1)+' m/s', (1.55/mult(l)).toFixed(2)+' m/s² Rollverlust',
+ (10*mult(l)).toFixed(1)+' m/s Sprung', (100/mult(l)).toFixed(0)+' % Sinkwiderstand',(100/mult(l)).toFixed(0)+' % Luftwiderstand',
+ '+'+(5*(mult(l)-1)).toFixed(1)+' % Landeschub', (100*mult(l)).toFixed(0)+' % Speicherleistung',(100/mult(l)).toFixed(0)+' % Aufprallhärte',
  (3/(1+.2*l)).toFixed(2)+' s pro Salto',l?'Speicher aktiv':'Ohne Speicher',
  (3+.2*l).toFixed(2)+' s', (17+l)+' m/s', (3.8-.1*l).toFixed(1)+' m/s Sinktempo',
  '+'+(11+l)+' m/s',(5+.1*l).toFixed(1)+' s', (17+2*l)+' m', (15+l)+' m/s'
@@ -64,16 +62,23 @@ const badges=[
  ['Überflieger','30 m über dem Boden',s=>s.alt>=30],
  ['Fahrtenbuch','10 Fahrten abschließen',s=>s.runs>=10],
  ['Tonnenweise PS','Ein Bauteil auf Stufe 10',s=>s.owned.includes(10)],
- ['Ortsunkundig','Alle zehn Welten erreichen',s=>s.world===9],
+ ['Ortsunkundig','Alle zehn Welten erreichen',s=>s.world>=districts.length-1],
  ['Fundbüro','Alle 8 Fundstücke entdecken',s=>s.hits.every(Boolean)],
  ['Augenzeuge','Einen Airbag auslösen',s=>s.rescues>0],
  ['Fernverkehr','100 km insgesamt fahren',s=>s.total>=100000],
  ['Vollausstattung','Alle 80 Stufen kaufen',s=>s.owned.slice(0,8).every(x=>x===10)],
  ['Unzustellbar','7.250 m in einer Fahrt',s=>s.best>=7250]
 ];
-const cost=lv=>Math.round((55+lv*31+lv*lv*7)/5)*5;
+const cost=lv=>Math.round((300*Math.pow(1.72,lv))/5)*5;
+const mult=lv=>Math.pow(4,lv/10);
+const stages=['Schrottkiste','Bastlerkarre','Schrottmobil','Schrottrakete','Trashonaut','Ultimate Trashonaut'];
+const stage=owned=>Math.min(5,Math.floor(5*owned.reduce((a,b)=>a+b,0)/161));
+const milestones=[100,250,500,1000,2000,3500,5000,7500,10000];
+function nextMilestone(best){return milestones.find(v=>v>best)||Math.max(15000,(Math.floor(best/5000)+1)*5000)}
+function distancePay(d){let total=0,last=0;for(const [end,rate] of [[500,1],[1000,2],[2000,3],[3500,4],[5000,5],[7500,6],[10000,8],[Infinity,10]]){let segment=Math.max(0,Math.min(d,end)-last);total+=segment*rate;last=end;if(d<=end)break}return Math.round(total)}
+function milestoneSum(oldBest,newBest){let n=nextMilestone(oldBest),sum=0;while(n<=newBest){sum+=n;n=nextMilestone(n)}return sum}
 const partName=(i,l)=>parts[i][2+Math.ceil(l/2)]||parts[i][0];
-function zone(x){let z=0;while(z<9&&x>=districts[z+1][0])z++;return z}
+function zone(x){let z=0;while(z<districts.length-1&&x>=districts[z+1][0])z++;return z}
 function rng(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
 // One complete sweep takes 2.2 s. Timing is in seconds, independent of frame rate.
 const limits=Object.freeze([.25,.5,.7,.86]);
@@ -104,24 +109,32 @@ class Run{
    duration:[3+.2*g[10],.42,Infinity,.56,5+.1*g[14],8,Infinity,Infinity],bagFlash:0,squash:0});
   this.next=2+2*this.random()
  }
- h(x){let y=0;for(const [a,f,p] of this.hills)y+=a*sin(x*f+p);return y}
- s(x){let m=0;for(const [a,f,p] of this.hills)m+=a*f*cos(x*f+p);return Math.atan(m)}
+ h(x){
+  const factors=[.65,.8,1.15,.65,1.55,1.75,1.1,1.35],z=zone(x),boundary=districts[z][0];
+  const blend=z?clamp((x-boundary)/100,0,1):1,fade=blend*blend*(3-2*blend);
+  const amplitude=z?factors[z-1]+(factors[z]-factors[z-1])*fade:factors[0];
+  let y=0;for(const [a,f,p] of this.hills)y+=a*sin(x*f+p);return y*amplitude
+ }
+ s(x){const h=.04;return Math.atan((this.h(x+h)-this.h(x-h))/(2*h))}
  get speed(){return Math.hypot(this.vx,this.vy)}
  get height(){return max(0,this.y-this.h(this.x))}
  launch(pull){
   if(this.launched)return;
   this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(pull);
-  const v=(36+2.6*this.g[0])*sqrt(1+.01*this.grade);
-  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v
+  const v=36*mult(this.g[0])*clamp(pull,0,1);
+  this.pull=clamp(pull,0,1);
+  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v;
+  if(this.pull===0){this.a=this.s(this.x);this.ground=true;this.noLaunch=true}
  }
  pedal(side,on,cancel=false){
   if(this.ended||!this.launched||this[side]===on)return;
+  if(this.noLaunch)return;
   this[side]=on;if(on)this.inputs++;
   if(side!=='R'||on)return;
   const q=this.charge;this.charge=0;
   if(cancel||!this.ground||q<.12)return;
   // Vertical spring impulse, independent of travel speed; preserve horizontal velocity.
-  const eff=.64+.03*this.g[6],jump=(10+this.g[2])*q*sqrt(eff/.64);
+  const jump=10*mult(this.g[2])*q*Math.sqrt(mult(this.g[6]));
   const j=Math.hypot(jump,this.stored*q);
   this.stored=0;this.vy+=j;this.springFlight=true;
   if(abs(this.vx)<.08&&!this.still)this.still=dt;
@@ -168,7 +181,7 @@ class Run{
    this.vx=this.speed<.1?8:this.vx*.6;this.vy=18+max(0,this.vx*Math.tan(s));
    this.ground=false;this.emit('bag','Airbag!');return
   }
-  const hard=n*(1-.04*this.g[7]),perfect=e<=8*rad,good=perfect||e<=25*rad&&hard<=16;
+  const hard=n/mult(this.g[7]),perfect=e<=8*rad,good=perfect||e<=25*rad&&hard<=16;
   const eligible=real&&this.x>this.frontier+4;
   if(real){
    this.landings++;this.squash=good?.45:1;
@@ -176,7 +189,7 @@ class Run{
     this.clean++;if(perfect)this.perfect++;
     this.flips+=turns;this.coins+=5*turns;
     v*=perfect?1.09: .97;
-    v+=Math.sign(v||1)*(min(abs(v),36)*.005*this.g[5]+turns*4)
+    v+=Math.sign(v||1)*(min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4)
    }else if(good)v*=.97;
    else v*=clamp(.97-e*.66-hard*.012,0,.72);
    const label=good?(turns&&eligible?turns+'× Salto · +'+5*turns+' P':perfect?'TÜV bestanden!':'Gut gelandet!'):
@@ -191,12 +204,13 @@ class Run{
   }
  }
  groundStep(){
-  const s=this.a,friction=1.55-.065*this.g[1]+(this.L&&!this.still?14:0);
+  const s=this.a,z=zone(this.x),ice=z===3?.35:1,friction=ice*(1.55/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0));
   let v=this.vx*cos(s)+this.vy*sin(s);
-  v+=(-gravity*sin(s)-.0024*(1-.035*this.g[4])*v*abs(v)+(this.fx[0]?16:0))*dt;
+  const grav=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
+  v+=(-grav*sin(s)-.0024/mult(this.g[4])*v*abs(v)+(this.fx[0]?16:0))*dt;
   v=Math.sign(v)*max(0,abs(v)-friction*dt);
   const dx=v*cos(s)*dt,x=this.x+dx,ns=this.s(x);
-  if(dx&&v*v*(ns-s)*cos(s)/dx < -gravity*cos(s)-.2){
+  if(dx&&v*v*(ns-s)*cos(s)/dx < -grav*cos(s)-.2){
    this.ground=false;return
   }
   this.x=x;this.y=this.h(x);this.roll(v,ns)
@@ -205,10 +219,11 @@ class Run{
   const target=(Number(this.L)-Number(this.R))*TAU*(1+.2*this.g[8])/3;
   this.w+=(target-this.w)*dt*(this.L&&this.R?32:target?10:5);
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
-  const dragBase=.0017*(1-.035*this.g[4])*(this.vy<0?1-.02*this.g[3]:1),drag=dragBase*this.speed;
+  const dragBase=.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
   this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx)*dt;
-  this.vy+=((this.fx[0]?13*sin(this.a):0)+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-gravity-verticalDrag*this.vy)*dt;
+  const z=zone(this.x),g=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
+  this.vy+=((this.fx[0]?13*sin(this.a):0)+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
   if(this.fx[2]&&this.vy<0)this.vy*=Math.exp(-gravity*dt/(3.8-.1*this.g[12]));
   const steps=Math.ceil(max(1,this.speed*dt/.32));
   for(let i=0;i<steps;i++){
@@ -231,16 +246,19 @@ class Run{
  }
  step(){
   if(!this.launched||this.ended)return;
-  this.age+=dt;this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
+  this.age+=dt;
+  if(this.noLaunch){this.still+=dt;if(this.still>=3-1e-9){this.ended=true;this.reason='Kein Abschuss · 3 Sekunden'}return}
+  this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
   if(this.R)this.charge=min(1,this.charge+dt*4.65);
   if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
   else if(this.ground)this.groundStep();
   if(!this.ground)this.airStep();
   this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,this.speed);
+  if(this.nextGoal&&this.best>=this.nextGoal){let sum=0;while(this.best>=this.nextGoal){sum+=this.nextGoal;this.nextGoal=nextMilestone(this.nextGoal)}this.emit('milestone',sum)}
   const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
   if(this.ended)return;
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[1])||
-     (this.ground&&this.speed<.08&&abs(gravity*sin(this.a))<=1.56-.065*this.g[1]+(this.L&&!this.still?14:0))){
+     (this.ground&&this.speed<.08&&abs(gravity*(zone(this.x)===6?.65:zone(this.x)===7?.7+.25*(.5+.5*sin(this.x*.003)):1)*sin(this.a))<=(zone(this.x)===3?.35:1)*(1.56/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0)))){
    this.still+=dt;
    if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
   }else this.still=0;
@@ -252,7 +270,7 @@ class Run{
  }
 }
 function fresh(){
- return {schema:4,cash:0,best:0,runs:0,total:0,top:0,alt:0,world:0,clean:0,goodTotal:0,
+ return {schema:4,cash:0,best:0,milestoneBest:0,runs:0,total:0,top:0,alt:0,world:0,clean:0,goodTotal:0,
   flips:0,rescues:0,idle:false,owned:parts.map(()=>0),gear:parts.map(()=>0),hits:items.map(()=>0),
   badges:[],music:true,fx:true,tips:true,history:null}
 }
@@ -263,7 +281,7 @@ function earn(s){
 function migrate(storage){
  const read=k=>JSON.parse(storage.getItem(k)||'null');
  const current=read('trashonaut.v2.4');
- if(current){if(current.schema!==4)throw Error('Schema');return current}
+ if(current){if(current.schema!==4)throw Error('Schema');current.world=zone(Math.max(current.best||0,current.history?.best||0));if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
  const beta=read('trashonaut.v2'),old=beta?beta.history:read('trashonaut.v1'),s=fresh();
  if(old){
   if(!Array.isArray(old.gear)||!Array.isArray(old.hits))throw Error('1.x');
@@ -273,7 +291,7 @@ function migrate(storage){
   for(let i=0;i<8;i++){s.gear[i]=old.gear[i];s.owned[i]=old.owned[i]}
   if(old.owned[2]>=7)s.owned[9]=1;
   if(old.gear[2]>=7)s.gear[9]=1;
-  s.world=[0,360,740,1210,1750,2390,3110,3940,4870,5900].filter(x=>old.best>=x).length-1;
+  s.world=zone(old.best||0);
   badges.forEach(([name,,test],i)=>{
    const won=i===7?old.hits.slice(0,18).every(Boolean):i===8?old.hits.slice(18).every(Boolean):
      i===11?old.best>=7250:test({...old,world:s.world});
@@ -290,19 +308,20 @@ function migrate(storage){
   s.gear[8]=beta.gear.rotationSetting??s.owned[8];
   s.music=storage.getItem('trashonaut.beta.music')!=='false';s.fx=storage.getItem('trashonaut.beta.sound')!=='false'
  }
- earn(s);return s
+ s.milestoneBest=s.best||0;earn(s);return s
 }
 function settle(s,r){
  if(r.report)return r.report;
- const distance=Math.round(r.best),record=distance>s.best,firstWorld=s.world<9&&r.lastZone===9;
+ const distance=Math.round(r.best),record=distance>s.best,firstWorld=s.world<districts.length-1&&r.lastZone===districts.length-1;
  s.runs++;s.idle=s.idle||(r.ended&&r.inputs===0);s.best=max(s.best,distance);s.total+=distance;s.world=max(s.world,r.lastZone);
  s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*3.6));s.clean=max(s.clean,r.clean);
  s.flips+=r.flips;s.goodTotal+=r.clean;s.rescues+=r.rescues;
  r.hits.forEach((v,i)=>s.hits[i]+=v);
- const awards=earn(s),payout=(r.ended?40:0)+Math.round(distance*.12)+r.clean*2+r.coins+(record&&r.ended?15:0)+awards.length*25;
+ const awards=earn(s),distanceCoins=distancePay(distance),milestoneCoins=milestoneSum(s.milestoneBest||0,r.best),otherCoins=(r.ended?40:0)+r.clean*2+r.coins+(record&&r.ended?15:0)+awards.length*25;
+ s.milestoneBest=max(s.milestoneBest||0,r.best);const payout=distanceCoins+milestoneCoins+otherCoins;
  s.cash+=payout;
- return r.report={distance,record,payout,awards,firstWorld}
+ return r.report={distance,record,payout,awards,firstWorld,distanceCoins,milestoneCoins,otherCoins}
 }
-return {Run,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead}
+return {Run,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead,mult,stage,stages,nextMilestone,distancePay,milestoneSum}
 })();
 if(typeof module!=='undefined')module.exports=T;

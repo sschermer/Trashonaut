@@ -98,6 +98,7 @@ with sync_playwright() as pw:
         tap(width-43,40,'pause')
         tap(width/2,370,'result')
         tap(width/2-80,436,'shop')
+        ev('save.cash=Math.max(save.cash,T.cost(0));draw()')
         tap(width*.76,414,'shop')
         assert ev('save.gear[0]===1')
         tap(width*.54+53,326,'shop')
@@ -115,14 +116,14 @@ with sync_playwright() as pw:
             assert ev('page')==n
         tap(46,45,'home')
         ev("""() => {
-            save.cash=999999;shop();
+            save.cash=999999999;shop();
             for(selected=0;selected<T.parts.length;selected++)while(save.owned[selected]<T.cap(selected))buy();
             selected=0;draw();
             save.hits.fill(1);album();
             for(page=0;page<=3;page++)
                 for(detail=0;detail<(page===0?8:1);detail++)draw();
             start();r.launch(1);go('play');
-            for(let i=0;i<10;i++){
+            for(let i=0;i<T.districts.length;i++){
                 r.lastZone=i;r.x=r.best=T.districts[i][0];r.y=r.h(r.x)+15;
                 eventMsg('item',i%8);draw();
             }

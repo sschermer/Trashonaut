@@ -70,16 +70,17 @@ function home(){
  if(save.owned.some((l,i)=>l<T.cap(i)&&T.cost(l)<=save.cash))oval(mx+u*.05-12,392,9,9,orange,ink,3);
  text('↓  Für Updates herunterziehen',W/2,40,17,ink,'center',W-685);
  if(touch&&touch.y<84&&touch.dy>10)sticker(W/2,83,1.3,touch.dy>72?'Loslassen!':'Weiter ziehen',aqua);
- let next=T.districts[save.world+1];
+ let next=T.nextMilestone(save.milestoneBest||0);
  if(save.best>0){
-  const goal=next?next[1]+' bei '+next[0]+' m':save.best<7250?'Endspurt  •  7.250 m':'Alle Welten erreicht!';
+  const goal='Nächstes Ziel: '+next+' m';
   box(rx-136,463,272,46,16,ink);text(goal,rx,487,20,cream,'center',255)
- }else sticker(rx,483,.95,'Nr. 01  •  Restmüll',cream)
+ }else sticker(rx,483,.95,'Ziel: 100 m',cream)
+ text(T.stages[T.stage(save.owned)],rx,433,18,cream,'center',255,ink,4)
 }
 function shop(){selected=save.owned.findIndex((l,i)=>l<T.cap(i)&&T.cost(l)<=save.cash);if(selected<0)selected=0;go('shop')}
 function buy(){
  let i=selected,l=save.owned[i];if(l>=T.cap(i)||save.cash<T.cost(l))return;
- save.cash-=T.cost(l);save.owned[i]++;save.gear[i]=l+1;store();audio.play('buy');tell('Eingebaut!  '+T.partName(i,l+1))
+ const oldStage=T.stage(save.owned);save.cash-=T.cost(l);save.owned[i]++;save.gear[i]=l+1;store();audio.play('buy');tell(T.stage(save.owned)>oldStage?'Neue Stufe: '+T.stages[T.stage(save.owned)]:'Eingebaut!  '+T.partName(i,l+1))
 }
 function workshop(){
  menuScreen('Werkstatt');
@@ -187,12 +188,12 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  text('Spielstand und Einstellungen werden auf diesem Gerät gespeichert.',x,431,18,cream,'center',W-70,'',1,true);
- text('Trashonaut   •   2.0.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.1.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function help(){
  menuScreen('Flugschule');
  const rows=[
- ['01','Halten und loslassen','Grün gibt 4 % mehr Startenergie. Verpasst? Weiter halten!'],
+ ['01','Halten und loslassen','Je weiter rechts, desto schneller. Verpasst? Weiter halten!'],
  ['02','Am Boden','Links bremst. Rechts kurz spannen und am Boden loslassen.'],
  ['03','In der Luft','Links dreht zurück, rechts vor. Beide stoppen die Drehung.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
@@ -211,6 +212,7 @@ function shower(col,num,kind){
 }
 function eventMsg(kind,n){
  const tm=r.age;
+ if(kind==='milestone'){audio.play('record');messages.unshift({label:'Meilenstein  +'+n+' P',tm,k:null});messages.length=min(messages.length,3);shower(gold,15,true);return}
  if(['item','use','lost','off','zone'].includes(kind)){
   const item=T.items[n],auto=n>=3,action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
   const sound=['fire','pop','umbrella','power','balloon','magnet','spring','item'][n];
@@ -361,16 +363,17 @@ function results(){
  let cx=l+w*.278;
  oval(cx,329,113,13,'#15243821');racer(cx,322,.91,-.12,r.g,0,false,report.record?0:2,2);
  sticker(cx,95,1.28,report.firstWorld?'WELTENBUMMLER!':report.record?'NEUER REKORD!':'FEIERABEND',report.record?gold:aqua);
- text(report.firstWorld?'Alle 10 Welten entdeckt!':report.awards.length?'Abzeichen: '+report.awards[0][0]:quips[(save.runs-1)%quips.length],cx,370,19,ink,'center',w*.49);
+ text(report.firstWorld?'Alle Welten entdeckt!':report.awards.length?'Abzeichen: '+report.awards[0][0]:quips[(save.runs-1)%quips.length],cx,370,19,ink,'center',w*.49);
  const u=l+w*.52,v=l+w-36;
  text(report.distance+' m',u,109,58,ink,'left',v-u);
  text(T.districts[r.lastZone][1]+'    /    '+round(r.top*3.6)+' km/h',u,162,20,'#357279','left',v-u);
- const numbers=[[r.reason,''],['Landungen · davon gut',r.landings+' / '+r.clean],['Saltos',r.flips+'   (+'+r.coins+' P)'],['Startenergie','+'+r.grade+' %']];
+ const numbers=[[r.reason,''],['Landungen · davon gut',r.landings+' / '+r.clean],['Saltos',r.flips+'   (+'+r.coins+' P)'],['Meilensteine','+'+report.milestoneCoins+' P']];
  for(let [i,[lab,val]]of numbers.entries()){
   text(lab,u,199+i*30,21,ink,'left');text(val,v,199+i*30,21,ink,'right')
  }
  line(u,308,v,308,'#c7c3ac',2);
- coin(u+17,350,1.1);text('+'+report.payout+' Pfand',u+45,351,26,'#167361','left',v-u-45);
+ coin(u+17,337,1.1);text('+'+report.payout+' Pfand',u+45,338,24,'#167361','left',v-u-45);
+ text('Strecke '+report.distanceCoins+'  ·  Sonstiges '+report.otherCoins,u,369,16,ink,'left',v-u);
  button(l+22,410,w*.21,57,'Menü',()=>go('home'),cream,22);
  button(l+w*.21+34,410,w*.33,57,'Werkstatt',shop,aqua,24);
  button(l+w*.54+46,410,w*.46-68,57,'Nochmal!',start,gold,26)
@@ -473,7 +476,8 @@ function draw(){
  case 'play':case 'landing':playfield();break;case 'result':results();break
  }
  if((t-noticeAt<1.55&&(state==='shop'||state==='home'))||!persistent){
-  box(W/2-205,19,410,50,16,ink);text(persistent?notice:'Spielstand kann nicht gespeichert werden',W/2,45,19,gold,'center',389)
+  box(W/2-205,19,410,50,16,ink);text(persistent?notice:'Spielstand kann nicht gespeichert werden',W/2,45,19,gold,'center',389);
+  if(notice.startsWith('Neue Stufe:'))for(let i=0;i<5;i++)glint(W/2-190+i*95,16+sin(t*12+i)*6,6+sin(t*9+i)*3,gold)
  }
  if(fade>0){c.fillStyle='rgba(25,36,56,'+fade*3+')';c.fillRect(0,0,W,H)}
 }

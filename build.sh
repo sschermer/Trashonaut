@@ -24,7 +24,7 @@ fi
 : "${KEYSTORE:=$HOME/.android/trashonaut.p12}"
 test -r "$KEYSTORE" || { echo "Signaturschlüssel fehlt" >&2; exit 1; }
 export KEY_PASS="${KEY_PASS:-$(cat "$KEYSTORE.pass")}"
-apk=build/Trashonaut-2.0.2.apk
+apk=build/Trashonaut-2.1.0.apk
 "$bt/apksigner" sign --ks "$KEYSTORE" --ks-pass env:KEY_PASS --out "$apk" "$out/aligned.apk"
 "$bt/apksigner" verify --verbose --print-certs "$apk" | tee "$out/cert"
 grep -qi ff7a1afe3506e1f261c2abe629edade05439ab9a8f22dccb4ad0034184ba0a37 "$out/cert" || { rm -f "$apk"; exit 1; }
