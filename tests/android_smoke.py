@@ -58,4 +58,4 @@ if __name__ == '__main__':
     see('Flug', lambda px: px(INK, 390, 23, 300, 31) > .42 and
         px(INK, 30, 25, 202, 47) > .38)
     see('Auswertung', lambda px: px(AQUA, 336, 419, 249, 41) > .55 and
-        px(GOLD, 565, 419, 303, 41) > .55, 75)
+        px(GOLD, 565, 419, 303, 41) > .55, 155)

@@ -2,7 +2,7 @@
 // A separate wind-up and recoil keep the clock, pickups and boost idle until release.
 let pull=0, firedAt=null, drawSince=null, bandTier=-1;
 function start(){
- go('launch');report=null;burst=[];banner=sc=tag=zoneMsg=null;bestPassed=false;
+ go('launch');report=null;burst=[];messages=[];tag=null;bestPassed=false;
  r=new T.Run(save.gear,Math.floor(Math.random()*4294967296),eventMsg);
  zoom=9;camY=r.y;pull=0;firedAt=drawSince=null;bandTier=-1
 }
@@ -30,7 +30,7 @@ function animateLaunch(){
  }
  if(firedAt!==null&&t-firedAt>=recoilDuration()){
   go('play');fade=0;
-  tag={label:r.grade?grades[r.grade]+'  +'+r.grade+' %':'Abflug!',tm:0};
+  tag={label:r.grade?grades[r.grade]+'  +'+r.grade+' % Energie':'Abflug!',tm:0};
   shower(r.grade===4?gold:cream,r.grade===4?25:10,true);audio.play('start')
  }
 }
@@ -42,14 +42,14 @@ function launcher(){
  // Follow the cradle through the fork, then pull the camera back to racing scale.
  const slide=clamp((phase-.27)/.73,0,1),ease=slide*slide*(3-2*slide);
  const snap=sin(min(1,phase/.7)*PI/2)**2;
- const rx=W*.286,post=W*.455*(1-ease)+(rx-68)*ease,k=1-.519*ease;
+ const rx=W*.30,post=W*.455*(1-ease)+(rx-68)*ease,k=1-.519*ease;
  const stretch=pull*(1-snap);
  const x=post-W*(.086+.15*pull)*(1-snap)+68*snap;
- const y=337+47*stretch+66*ease-25*sin(PI*snap);
+ const y=337+47*stretch+36*ease-25*sin(PI*snap);
  const tilt=-.08-.155*stretch-.358*snap;
  const shake=ready?sin(t*52)*pull**5*2:0;
  sky(0,0,357);
- const curve=u=>(420+8*sin(u*.008))*(1-ease)+(405+(r.y-T.terrain((u-rx)/zoom))*zoom)*ease;
+ const curve=u=>(420+8*sin(u*.008))*(1-ease)+(375+(r.y-r.h((u-rx)/zoom))*zoom)*ease;
  road(0,-rx*ease,curve);
  const baseY=curve(post);
  oval(post,baseY,103*k,12*k,'#15243860');
@@ -97,7 +97,7 @@ function launcher(){
  box(u,101,w,249,21,ink);
  box(u,95,w,249,21,cream,ink,4);
  text(ready?grades[tier]:'Gummiband',mid,141,37,ink,'center',w-44);
- text(ready?'Startbonus   +'+tier+' %':'Bis zu 4 % der Basisweite extra',mid,181,21,'#156451');
+ text(ready?'Startenergie   +'+tier+' %':'Bis zu 4 % mehr Startenergie',mid,181,21,'#156451');
  const left=u+25,span=w-50;
  box(left-4,212,span+8,43,12,ink);
  const edges=[0,...T.limits,1];

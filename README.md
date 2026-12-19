@@ -1,61 +1,32 @@
-# Trashonaut
+# Trashonaut 2.0.0 Beta 4
 
-Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Die zehn Streckenabschnitte führen aus der Vorstadt bis in die Parallelwelt. Danach läuft die Rekordjagd weiter.
+Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Zehn Welten von der Vorstadt bis in die Parallelwelt. Danach läuft die Rekordjagd weiter.
 
-## Spielen
+## Installation
 
-- **Abflug** bringt dich zum Katapult. Halte den Bildschirm gedrückt, um das Gummiband zu spannen. Lass im grünen Feld los, wenn der Waschbär nervös wird. Verpasst? Einfach weiter halten. Die Anzeige pendelt zurück und gibt dir beliebig viele Versuche.
-- **Loslassen** schießt die Tonne ab. Auch kurzes Tippen reicht für die volle Basisweite. Nach dem Abschuss kannst du die Tonne alleine fahren lassen. Die Zurück-Taste verlässt den Startplatz ohne Wertung.
-- **Halten im Sinkflug** öffnet den Deckel. Beim Steigen ist ein geschlossener Deckel günstiger.
-- **Am Boden halten** spannt die Federung. Kurz vor einer Kuppe loslassen, solange die Straße noch bergauf geht.
-- **Doppeltippen** zündet den Antrieb, sobald das Blitzsymbol voll ist. Ein Start dicht über dem Boden bringt etwas mehr Reichweite.
-- **Pause** funktioniert über die Schaltfläche oben rechts oder die Android-Zurück-Taste. Eine vorzeitig beendete Fahrt erhält nur die bisher verdienten Strecken-, Abzeichen- und Landungspunkte.
-- Unter **Werkstatt** eine von acht Baugruppen wählen. Ein Kauf montiert die neue Stufe direkt. Schon bezahlte Stufen lassen sich mit Minus und Plus kostenlos wechseln.
-- Unter **Album** stehen die 18 Fundstücke, 8 Sonderfälle, 12 Abzeichen und die Statistik. Die Parallelwelt beginnt bei 5.900 Metern.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). Beta 4 (Versionscode 6) verwendet das permanente Zertifikat der Betas 1 bis 3. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
-## Reichweite
+Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
-Der Vorrat der Tonne wird in Metern gerechnet. Der Startwert beträgt 265 m. Rollen, Absprung, Flug und Landung bestimmen die Bahn. Gutes Timing macht zusätzliche Strecke verfügbar. Das Ergebnisfenster zeigt die Basisweite, den Gummibandbonus, die Fahrtechnik und die direkten Zufallsboni getrennt.
+## Flugschule
 
-Die Spannung erreicht nach 1,1 Sekunden ihren höchsten Wert. Ab 25, 50, 70 und 86 % Spannung bekommst du jeweils 1, 2, 3 oder 4 % der Basisweite dazu. Das grüne Feld ist pro Durchlauf rund 0,31 Sekunden lang aktiv. Ein perfekter Start bringt bei der Grundausstattung 10,6 Meter zusätzlich. Die Auswertung rundet die einzelnen Beiträge auf ganze Meter. Der Bonus verschiebt das Ausrollen nach hinten, ohne die Flugbahn am Anfang zu ändern. Auf der zusätzlichen Strecke sind weitere Funde und Landungen möglich.
+- Am Gummiband halten, im grünen Feld loslassen. Die Spannung pendelt alle 2,2 Sekunden. Ab 25, 50, 70 und 86 Prozent Spannung steigen die Startenergie und damit das Tempo. Der Maximalbonus beträgt 4 Prozent Energie.
+- Links am Boden bremsen, in der Luft rückwärts drehen. Rechts am Boden spannen und zum Springen loslassen, im Flug vorwärts drehen und vorspannen. Beide Pedale bremsen die Drehung. Ohne Bodenkontakt löst das Loslassen keinen Sprung aus.
+- Die Räder möglichst parallel zum Hang aufsetzen. Die Anzeige nennt den Winkel zum Untergrund. Eine weiche Präzisionslandung gibt Schub, gelandete Saltos zusätzlich Pfand. Ab 90 Grad hilft nur der automatische Einweg-Airbag. Jeder Fund hat dafür eine Chance von 2 Prozent.
+- Gold umrandete Funde unten antippen. Der Löscher schiebt in Blickrichtung, Rohrfrei katapultiert nach oben. Den Schirm über sein aktives Symbol oben wieder schließen. Der vierte Platz verfällt nach fünf Sekunden oder rückt in eine freie Lücke. Türkise Funde wirken automatisch.
+- Bei Stillstand bleiben drei Sekunden für eine Rettung mit einem Item. Die Feder ist gesperrt. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
+- In der Werkstatt sind gekaufte Stufen mit Plus und Minus frei einstellbar. Unter Extras lässt sich das Drehtempo anpassen und die Speicherung von Aufprallenergie kaufen. Unter Items gibt es sieben getrennte Ausbaureihen. Der Airbag ist nicht käuflich.
 
-Alle 80 Werkstattkäufe erhöhen die Basisweite. Die erste Stufe einer Baugruppe bringt 49 bis 54 m, die letzte 94 bis 99 m. Jede Baugruppe verändert außerdem mindestens einen Fahrparameter. Der direkte Zuschlag aller Zufallsfunde und Ereignisse zusammen ist auf 5 % der Basisweite begrenzt. Ein einzelner Fund bringt direkt höchstens 0,7 %. Effekte wie Auftrieb können indirekt andere Flugbahnen und spätere Funde ermöglichen. Der Fahrtechnikbonus ist auf 24 % begrenzt.
+## Spielstand
 
-## Technik
+Das Spiel lädt lokale WebView-Daten am unveränderten Ursprung https://appassets.androidplatform.net. Es legt einmalig trashonaut.v2.4 an und lässt trashonaut.v1 und trashonaut.v2 unverändert. Ein vorhandener neuerer Stand hat Vorrang. Alte Daten können nur bei Zugriff auf dasselbe App-Datenverzeichnis übernommen werden. Die Datenmigration allein überwindet keinen Wechsel des Signaturschlüssels.
 
-Das Spiel läuft in der Android-System-WebView. Die APK enthält die Originalzeichnungen als Canvas-Pfade, die Spielsimulation, den lokalen Synthesizer für Musik und Effekte, Schrift und Symbol. Sie fordert keine Berechtigungen an und hat weder Werbung noch Kaufdienste. Ein aktueller Android-System-WebView ist erforderlich. Das Manifest erlaubt Android 8 (API 26) und neuer. Ältere System-WebViews beherrschen unter Umständen die benötigte JavaScript-Syntax nicht.
+1.x-Rekorde und namentlich zugeordnete alte Fund- und Ereigniszähler stehen im Archiv. Die neuen Rekorde starten bei null. Pfand, Fahrten, Gesamtstrecke, Welten, Einstellungen, Abzeichen und alle acht Baugruppen bleiben erhalten. Der Deckel senkt den Luftwiderstand im Sinkflug, der Antrieb hilft bei guten Landungen, der Speicher verbessert die Umsetzung von Rollenergie in Sprunghöhe. Ab früherer Federstufe 7 wird Känguru mit TÜV zusätzlich freigeschaltet und bei zuvor montierter Stufe 7 oder höher aktiviert. Die bisherigen Beta-Stände übernehmen ihre 2.0-Wertung, Extras, Itemstufen, Audio-Schalter und Abzeichen. Die bisherige Summe guter Landungen bleibt getrennt vom neuen Einzelrundenrekord.
 
-Der Spielstand liegt lokal in WebView-Speicherdaten. Nach dem Abschluss einer Runde, einem Umbau oder einer Änderung der Einstellungen wird er gespeichert. Eine laufende Fahrt wird bei Fokusverlust pausiert, beim Beenden des Prozesses aber verworfen. Eine Deinstallation oder das Löschen der App-Daten entfernt den Spielstand.
+## Bauen und prüfen
 
-## Selbst bauen
+Linux mit JDK 17, zip, Android SDK Platform 35 und Build Tools 35.0.0. ANDROID_HOME auf das SDK setzen. Mit UNSIGNED_ONLY=1 bash build.sh lokal kompilieren. Für signierte Ausgaben erwartet build.sh KEYSTORE und KEY_PASS und prüft das Beta-Zertifikat. Es erzeugt keinen Ersatzschlüssel. Keine Zugangsdaten einchecken.
 
-Linux mit JDK 17 oder 21, zip, OpenSSL, Android SDK Platform 35 und Build Tools 35.0.0. Keine Gradle-Abhängigkeiten. Im Projektverzeichnis ausführen.
+Die Node-Tests in tests/ prüfen Abschuss, Physik, Migration und 1.200 Vergleichsfahrten. Die Strategien sind reproduzierbare Testeingaben. Die Zeitgrenze der Simulation dient nur der Fehlererkennung. Die Android-App hat keine Rundengrenze. tests/interface.py und tests/package.py benötigen Playwright und Chromium, optional über CHROME. tests/android_smoke.py benötigt einen Android-Emulator mit adb. GitHub Actions prüft die signierte Fassung und veröffentlicht das Prerelease erst nach den Tests.
 
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-./build.sh
-```
-
-Alternativ kann die Variable `ECJ` auf die Eclipse-Compiler-JAR verweisen. Die Ausgabe liegt in `build/Trashonaut-1.1.0.apk`. Das Skript prüft Signatur und Ausrichtung. Ohne vorhandenen Schlüssel erstellt es einen privaten Signaturschlüssel in `$HOME/.android/trashonaut.p12` mit separater Passwortdatei. Beide Dateien sicher aufbewahren und niemals ins Repository aufnehmen. Für einen vorhandenen Schlüssel die Variablen `KEYSTORE` und `KEY_PASS` verwenden. Eine selbst gebaute APK mit anderem Schlüssel kann eine vorhandene Installation nicht aktualisieren. Für Updates Versionscode und Versionsname im Manifest sowie den Ausgabepfad im Skript anpassen.
-
-## Tests
-
-```bash
-node tests/launch.js
-node tests/physics.js
-node tests/upgrades.js
-python tests/interface.py
-python tests/package.py
-```
-
-Der Starttest vergleicht in 1.000 simulierten Fahrten fünf Startwertungen, fünf Ausbaustände, zwei Steuerungsarten und 20 Zufallsfolgen. Die Simulationen laufen mit Node.js 18 oder neuer. Der Physiktest prüft Reichweite, Grenzen, Fortschritt, die Kosten der ersten Stufe und paarweise den Einfluss ausgelassener Items. Die aktive Vergleichsstrategie gleitet im Sinkflug und nutzt verfügbaren Schub. Sie dient als reproduzierbarer Vergleich und simuliert keinen typischen Spieler.
-
-Der Ausbautest vergleicht alle 80 Käufe auf einem festen Ausbaupfad. Für jede Stufe und Steuerungsart werden dieselben sechs Zufallsfolgen vor und nach dem Kauf verwendet. Bei der ersten Messung erhöhten alle Stufen im Mittel die Weite. Ohne Eingaben lag der mittlere Gewinn je nach Stufe zwischen 48,7 und 109,8 Metern, mit automatisiertem Gleiten und Schub zwischen 54,6 und 145,6 Metern. Das sind keine garantierten Mindestwerte.
-
-Die Oberfläche wird mit Python, Playwright und Chromium auf drei Bildschirmbreiten geprüft. Die Umgebungsvariable `CHROME` kann auf eine lokale Chromium-Installation zeigen. Der Pakettest benötigt zuvor eine gebaute APK. Er vergleicht die Dateien in der APK mit dem Arbeitsverzeichnis und führt sie in einem mobilen Chromium-Testfenster unter der lokalen App-Adresse aus. Er prüft das Halten über mehrere Ausschläge, den Abschuss durch Loslassen, eine komplette Fahrt und das Laden des gespeicherten Fortschritts. Der GitHub-Build installiert die Test-APK zusätzlich auf einem frischen Android-13-Emulator. `tests/android_smoke.py` bedient das Spiel mit adb und erkennt Hauptmenü, Katapult, Flug und Auswertung anhand der Bildschirmfarben. Die Test-APK erhält bei jedem Build einen temporären Schlüssel und eignet sich deshalb nicht als Update für eine vorhandene Installation.
-
-Das Skript `tests/icon.py` rendert das Symbol aus der Figur des Spiels neu.
-
-## Schrift
-
-Lilita One von Juan Montoreano. Die unveränderte Schrift und ihre SIL Open Font License liegen unter `assets/Lilita.ttf` und `assets/OFL.txt`.
+Lilita One von Juan Montoreano. Schrift und SIL Open Font License liegen unter assets/Lilita.ttf und assets/OFL.txt.

@@ -17,34 +17,14 @@ const districts=[
 const parts=[
  ['Katapult','Mehr Startschub','Weckglas-Gummi','Einmachgummi XL','Garagentor auf Krawall','Schleudersitz vom Sperrmüll','Kommunales Katapult','CERN für Kleinteile'],
  ['Räder','Weniger Rollverlust','Eiernde Rollen','Geklaute Einkaufsrollen','Bürostuhl Sport','Sommerreifen im Winter','Formel Pfand','Schweben auf Rezept'],
- ['Federung','Mehr Rücksprung','Alte Matratze','Sofa mit Vorgeschichte','Toasterfedern','Hüpfburg im Kleinformat','Känguru mit TÜV','Raumzeit auf Raten'],
- ['Deckel','Länger gleiten','Klappdeckel','Einkaufstüte','Schirm vom Fundbüro','Flügel aus Bauschaum','Taube mit Pilotenschein','Engelsflügel, gebraucht'],
+ ['Federung','Stärkerer Absprung','Alte Matratze','Sofa mit Vorgeschichte','Toasterfedern','Hüpfburg im Kleinformat','Sprungbrett XL','Raumzeit auf Raten'],
+ ['Deckel','Weniger Luftwiderstand im Sinkflug','Klappdeckel','Einkaufstüte','Schirm vom Fundbüro','Flügel aus Bauschaum','Taube mit Pilotenschein','Engelsflügel, gebraucht'],
  ['Karosserie','Weniger Luftwiderstand','Restmüll Standard','Panzertape de luxe','Spoiler vom Mofa','Tiefergelegter Deckelrand','Tarnkappentonne','Bestochene Luftmoleküle'],
- ['Antrieb','Stärkerer Doppeltipp','Kalte Luft','Föhn vom Campingplatz','Frisierter Laubbläser','Turbine mit Restgarantie','Rückstoß der Bürokratie','Privater Sonnenwind'],
- ['Speicher','Schneller neuer Schub','Taschenbatterie','Powerbank vom Wühltisch','Aal im Einmachglas','Mehrwegblitz','Kaffee intravenös','Blitz mit Dauerauftrag'],
- ['Stabilisator','Sanftere Landungen','Guter Wille','Drahtkleiderbügel','Wasserwaage mit WLAN','Libelle im Schichtdienst','Gyros ohne Zwiebeln','Schutzengel auf Abruf']
+ ['Antrieb','Mehr Schub bei guter Landung','Kalte Luft','Föhn vom Campingplatz','Frisierter Laubbläser','Turbine mit Restgarantie','Rückstoß der Bürokratie','Privater Sonnenwind'],
+ ['Speicher','Mehr Energie für den Absprung','Taschenbatterie','Powerbank vom Wühltisch','Aal im Einmachglas','Mehrwegblitz','Kaffee intravenös','Blitz mit Dauerauftrag'],
+ ['Stabilisator','Mehr Dämpfung beim Aufsetzen','Guter Wille','Drahtkleiderbügel','Wasserwaage mit WLAN','Libelle im Schichtdienst','Gyros ohne Zwiebeln','Schutzengel auf Abruf']
 ];
-// name, punchline, effect, fraction per pickup, illustration
-const items=[
- ['Beamtenkaffee','Wird nach Eingang bearbeitet.','delay',.007,'cup'],
- ['Diät-Limo','Jetzt mit weniger Schwerkraft.','lift',.005,'can'],
- ['Dienstreise','Die Strecke geht auf Spesen.','range',.005,'case'],
- ['Rückenwind aus der Dose','Kann Spuren von Bohnen enthalten.','speed',.006,'can'],
- ['Pfandmagnet','Zieht auch entfernte Verwandte an.','magnet',.004,'mag'],
- ['Bausparvertrag','Der hat sich langsam gelohnt.','range',.003,'house'],
- ['Montagsmotivation','Kurz da. Schon wieder weg.','speed',.004,'bolt'],
- ['Luftgitarre','Solo in Auf-Dur.','lift',.006,'note'],
- ['Steuerrückzahlung','Wir haben uns zu deinen Gunsten verrechnet.','charge',.005,'coin'],
- ['Homöopathisches Benzin','Ein Tropfen auf drei Tankstellen.','range',.001,'drop'],
- ['Überstunden','Du darfst länger bleiben.','charge',.005,'clock'],
- ['Heißluft aus Berlin','Die Rede trägt noch eine Weile.','lift',.005,'mic'],
- ['Katerfrühstück','Macht die Dose wieder flott.','speed',.005,'fish'],
- ['Kleingedrucktes','Bindet alles im Umkreis.','magnet',.005,'case'],
- ['Ersatzblitz','Nur bei Stromausfall einstecken.','charge',.006,'bolt'],
- ['Reisekostenantrag','Zwei Meter hin, drei zurückerstattet.','delay',.007,'case'],
- ['Falscher Fünfziger','Echt anziehend für Sammler.','magnet',.004,'coin'],
- ['Behördenballon','Endlich mal ein Aufstieg.','lift',.006,'balloon']
-];
+const archiveNames='Beamtenkaffee|Diät-Limo|Dienstreise|Rückenwind aus der Dose|Pfandmagnet|Bausparvertrag|Montagsmotivation|Luftgitarre|Steuerrückzahlung|Homöopathisches Benzin|Überstunden|Heißluft aus Berlin|Katerfrühstück|Kleingedrucktes|Ersatzblitz|Reisekostenantrag|Falscher Fünfziger|Behördenballon'.split('|');
 const events=[
  ['Abfuhr erteilt','Zu wertvoll für den Restmüll.','truck'],
  ['Fliegender Wechsel','Der Storch liefert jetzt kontaktlos.','bird'],
@@ -55,7 +35,28 @@ const events=[
  ['Abspann','Regie und Stunts: ein Waschbär.','credits'],
  ['Bitverlust','Die anderen Pixel sind im Urlaub.','bits']
 ];
-const fx={delay:'Schub nach 2 s',lift:'3 s Auftrieb',range:'Mehr Reichweite',speed:'2 s Rückenwind',magnet:'5 s Magnet',charge:'Kürzere Ladezeit'};
+archiveNames.push(...events.map(e=>e[0]));
+const items=[
+ ['Brandschutzbeauftragter','Für die sachgemäße Verwendung fehlt uns leider die Zeit.','Lenkbarer Schub','Löscher'],
+ ['Rohrfrei','Beseitigt Verstopfungen und Bodenkontakt.','Senkrechter Druckstoß','Rohrfrei'],
+ ['Schlechtwetterversicherung','Schäden durch unsachgemäße Erdannäherung ausgeschlossen.','Bremst den Fall · oben schließen','Schirm'],
+ ['Strom vom Nachbarn','Solange er seine Rechnung bezahlt.','Sofort schneller','Strom'],
+ ['Heiße Luft aus Berlin','Seit Jahrzehnten in ausreichender Menge verfügbar.','Auftrieb','Ballon'],
+ ['Pfandbeauftragter','Andere sehen Müll. Du siehst Altersvorsorge.','Zieht Funde an','Magnet'],
+ ['Bandscheibenvorfall','Von neun von zehn Orthopäden abgelehnt.','Federt die nächste Landung ab','Federn'],
+ ['Rundum-sorglos-Paket','Für den Fall der Fälle.','Rettet einmal bei Kopflandung','Airbag']
+];
+parts.push(['Rotation','Schneller drehen · mit ± dosieren'],['Känguru mit TÜV','Speichert Aufprallkraft bis zum Sprung'],
+ ...items.slice(0,7).map((v,i)=>[v[3],['Längerer Schub','Kräftigerer Druckstoß','Langsamer sinken','Stärkerer Stromstoß','Längerer Auftrieb','Größerer Fangradius','Stärkerer Rücksprung'][i]]));
+const cap=i=>i===9?1:10;
+const value=(i,l)=>[
+ (36+2.6*l).toFixed(1)+' m/s', (1.55-.065*l).toFixed(2)+' m/s² Rollverlust',
+ (10+l)+' m/s Sprung', '−'+2*l+' % Sinkwiderstand','−'+3.5*l+' % Luftwiderstand',
+ '+'+.5*l+' % Landeschub', (64+3*l)+' % Federwirkungsgrad','−'+4*l+' % Aufprallhärte',
+ (3/(1+.2*l)).toFixed(2)+' s pro Salto',l?'Speicher aktiv':'Ohne Speicher',
+ (3+.2*l).toFixed(2)+' s', (17+l)+' m/s', (3.8-.1*l).toFixed(1)+' m/s Sinktempo',
+ '+'+(11+l)+' m/s',(5+.1*l).toFixed(1)+' s', (17+2*l)+' m', (15+l)+' m/s'
+][i].replace('.',',');
 const badges=[
  ['Dienst nach Vorschrift','Nach dem Start nichts tun',s=>s.idle],
  ['Dosenöffner','10 Fundstücke mitnehmen',s=>s.hits.reduce((a,b)=>a+b,0)>=10],
@@ -63,24 +64,17 @@ const badges=[
  ['Überflieger','30 m über dem Boden',s=>s.alt>=30],
  ['Fahrtenbuch','10 Fahrten abschließen',s=>s.runs>=10],
  ['Tonnenweise PS','Ein Bauteil auf Stufe 10',s=>s.owned.includes(10)],
- ['Ortsunkundig','Alle zehn Welten erreichen',s=>s.best>=5900],
- ['Fundbüro','Alle 18 Fundstücke entdecken',s=>s.hits.slice(0,18).every(Boolean)],
- ['Augenzeuge','Alle 8 Sonderfälle erleben',s=>s.hits.slice(18).every(Boolean)],
+ ['Ortsunkundig','Alle zehn Welten erreichen',s=>s.world===9],
+ ['Fundbüro','Alle 8 Fundstücke entdecken',s=>s.hits.every(Boolean)],
+ ['Augenzeuge','Einen Airbag auslösen',s=>s.rescues>0],
  ['Fernverkehr','100 km insgesamt fahren',s=>s.total>=100000],
- ['Vollausstattung','Alle 80 Stufen kaufen',s=>s.owned.every(x=>x===10)],
+ ['Vollausstattung','Alle 80 Stufen kaufen',s=>s.owned.slice(0,8).every(x=>x===10)],
  ['Unzustellbar','7.250 m in einer Fahrt',s=>s.best>=7250]
 ];
-function fresh(){return {best:0,cash:0,runs:0,total:0,clean:0,alt:0,top:0,idle:false,owned:Array(8).fill(0),gear:Array(8).fill(0),hits:Array(26).fill(0),music:true,fx:true,tips:true}}
 const cost=lv=>Math.round((55+lv*31+lv*lv*7)/5)*5;
-const partName=(i,l)=>parts[i][2+Math.ceil(l/2)];
-const gain=(i,l)=>[52,51,50,51,54,49,49,50][i]+l*5;
-function base(g){return g.reduce((n,l,i)=>n+l*gain(i,0)+l*(l-1)*2.5,265)}
+const partName=(i,l)=>parts[i][2+Math.ceil(l/2)]||parts[i][0];
 function zone(x){let z=0;while(z<9&&x>=districts[z+1][0])z++;return z}
 function rng(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
-function terrain(x){
- return 5.2*sin(x*.081)+3.4*sin(.039*x+2.7)+1.4*sin(.145*x+.8)+1.2*sin(.016*x);
-}
-const slope=x=>(terrain(x+.1)-terrain(x-.1))*5;
 // One complete sweep takes 2.2 s. Timing is in seconds, independent of frame rate.
 const limits=Object.freeze([.25,.5,.7,.86]);
 function tension(seconds){
@@ -93,147 +87,220 @@ function grade(pull){
  return level
 }
 const dt=1/120;
+const TAU=2*PI,rad=PI/180,gravity=19;
+const norm=a=>Math.atan2(sin(a),cos(a));
+const kind=random=>random()<.02?7:floor(random()*7);
 class Run{
  constructor(gear,seed,emit=()=>{}){
-  let b=base(gear);
-  Object.assign(this,{g:[...gear],seed,emit,b,x:0,y:terrain(0),age:0,vy:21+gear[0]*.85,v:0,rolling:false,tilt:.6,
-   stock:b,grade:0,launchBonus:0,launched:false,bonus:0,skill:0,clean:0,alt:0,top:0,charge:1,held:false,inputs:0,
-   glide:0,comp:0,magnet:0,lift:0,wind:0,timer:0,delayed:0,heat:0,chain:0,airtime:0,lastZone:0,ended:false,
-   pickups:[],scenes:[],hits:Array(26).fill(0),index:0,sceneIndex:0});
-  let r=rng(seed);
-  for(let x=30;x<b*1.35;x+=(24+34*r())*(1+sqrt(b/265)*.28)){
-   this.pickups.push({x,y:terrain(x)+3+r()*(11+gear[0]),id:floor(r()*items.length),taken:false})
-  }
-  for(let x=125+r()*60;x<b*1.35;x+=265+r()*330+sqrt(b)*3){
-   this.scenes.push({x,id:floor(r()*8)})
-  }
+  const g=parts.map((_,i)=>gear[i]||0),random=rng(seed^0x753a82cc);
+  // Random phases and wavelengths, continuous across district boundaries.
+  this.hills=[[4.1,.046],[1.6,.096],[6,.017],[.55,.14]].map(([a,f])=>[a,f*(.85+.28*random()),TAU*random()]);
+  Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
+   age:0,grade:0,airtime:0,turn:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,
+   ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landings:0,
+   flips:0,coins:0,rescues:0,impact:0,error:0,lastZone:0,revisions:[0,0,0,0],slots:[null,null,null,null],temp:0,
+   hits:Array(8).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(8).fill(0),
+   duration:[3+.2*g[10],.42,Infinity,.56,5+.1*g[14],8,Infinity,Infinity],bagFlash:0,squash:0});
+  this.next=2+2*this.random()
  }
+ h(x){let y=0;for(const [a,f,p] of this.hills)y+=a*sin(x*f+p);return y}
+ s(x){let m=0;for(const [a,f,p] of this.hills)m+=a*f*cos(x*f+p);return Math.atan(m)}
+ get speed(){return Math.hypot(this.vx,this.vy)}
+ get height(){return max(0,this.y-this.h(this.x))}
  launch(pull){
-  if(this.launched||this.age>0)return;
-  this.launched=true;
-  this.grade=grade(pull);
-  this.launchBonus=this.b*this.grade/100;
-  this.stock+=this.launchBonus
+  if(this.launched)return;
+  this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(pull);
+  const v=(36+2.6*this.g[0])*sqrt(1+.01*this.grade);
+  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v
  }
- get h(){return max(0,this.y-terrain(this.x))}
- pay(amount,field,cap){
-  const n=max(0,min(amount,this.b*cap-this[field]));this.stock+=n;this[field]+=n;return n;
+ pedal(side,on,cancel=false){
+  if(this.ended||!this.launched||this[side]===on)return;
+  this[side]=on;if(on)this.inputs++;
+  if(side!=='R'||on)return;
+  const q=this.charge;this.charge=0;
+  if(cancel||!this.ground||this.still||q<.12||this.speed<1)return;
+  // Convert rolling energy into normal velocity. Repeated taps cannot pump a parked cart.
+  const s=this.s(this.x),v=this.speed,eff=.64+.03*this.g[6];
+  const jump=min((10+this.g[2])*q,v*.72*sqrt(eff));
+  this.roll(Math.sign(this.vx)*sqrt(max(0,v*v-jump*jump/eff)),s);
+  const j=Math.hypot(jump,this.stored*q);
+  this.stored=0;this.vx-=sin(s)*j;this.vy+=cos(s)*j;this.ground=false;this.emit('hop','Feder los!')
  }
- reward(ratio){return this.pay(this.b*ratio,'bonus',.05)}
- talent(amount){return this.pay(amount,'skill',.24)}
- item(p){
-  const [name,joke,type,k]=items[p.id];
-  p.taken=true;this.hits[p.id]++;
-  if(type==='magnet')this.magnet=5;
-  if(type==='lift')this.lift=3;
-  if(type==='speed')this.wind=2;
-  if(type==='charge')this.charge=min(1,this.charge+.4);
-  if(type==='delay'){this.timer=2;this.delayed+=k}
-  else this.reward(k);
-  this.emit('item',p.id)
- }
- down(){this.held=true;this.inputs++}
- up(){
-  this.held=false;
-  if(this.rolling&&this.comp>.3){
-   let a=slope(this.x);
-   this.vy=min(43,this.v*a+(8+this.g[2]*.55)*this.comp);
-   this.rolling=false;
-   if(a>.12){this.talent(min(this.b*.009,6)*this.comp);this.emit('good','Absprung!')}
-   else this.emit('hop')
+ collect(k){
+  if(this.ended)return;
+  if(k===7&&this.fx[7]){this.emit('lost',k);return}
+  this.hits[k]++;
+  if(k<3){
+   let i=this.slots.indexOf(null);if(i<0){i=3;this.emit('lost',this.slots[3])}
+   this.revisions[i]++;this.slots[i]=k;if(i===3)this.temp=5
+  }else{
+   this.fx[k]=this.duration[k];
+   if(k===3){
+    const j=11+this.g[13];
+    if(this.ground)this.roll(Math.sign(this.vx||1)*(this.speed+j),this.a);
+    else this.vx+=Math.sign(this.vx||1)*j
+   }
+   if(k===4)this.ground=false
   }
-  this.comp=0
+  this.emit('item',k)
  }
- boost(){
-  if(this.charge<1||this.ended)return;
-  this.inputs++;this.charge=0;this.heat=1.1;
-  this.vy=clamp(this.vy+9+this.g[5]*.55,9,24);this.rolling=false;
-  this.talent(min(this.b*.034,9+this.g[5]*1.65)*(this.h<5?1.13:.88));this.emit('boost')
+ locked(k){return k!=null&&this.fx[k]>0}
+ use(i){
+  const k=this.slots[i];
+  if(k==null||this.ended||this.locked(k))return;
+  this.inputs++;this.fx[k]=this.duration[k];this.revisions[i]++;this.slots[i]=null;
+  if(k===1){this.vy+=17+this.g[11];this.ground=false}
+  if(i<3&&this.slots[3]!=null){this.slots[i]=this.slots[3];this.slots[3]=null}
+  this.temp=0;this.emit('use',k)
+ }
+ close(){if(this.fx[2]&&!this.ended){this.inputs++;this.fx[2]=0;this.emit('off',2)}}
+ roll(v,s){this.vx=v*cos(s);this.vy=v*sin(s);this.a=s}
+ land(){
+  const s=this.s(this.x),e=abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
+  let v=this.vx*cos(s)+this.vy*sin(s);
+  this.impact=n;this.error=e;this.y=this.h(this.x);
+  const turns=floor((abs(this.turn)+1e-9)/TAU),real=this.airtime>.24;
+  this.airtime=this.turn=this.w=0;
+  if(e>=PI/2-1e-12){
+   if(!this.fx[7]){this.ended=true;this.reason='Kopflandung · '+Math.round(e/rad)+'°';this.emit('crash',this.reason);return}
+   this.fx[7]=0;this.bagFlash=.66;this.rescues++;this.a=s+20*rad;
+   this.vx=this.speed<.1?8:this.vx*.6;this.vy=18+max(0,this.vx*Math.tan(s));
+   this.ground=false;this.emit('bag','Airbag!');return
+  }
+  const hard=n*(1-.04*this.g[7]),perfect=e<=8*rad&&hard<=7,good=e<=25*rad&&hard<=16;
+  const eligible=real&&this.x>this.frontier+4;
+  if(real){
+   this.landings++;this.squash=good?.45:1;
+   if(good&&eligible){
+    this.clean++;if(perfect)this.perfect++;
+    this.flips+=turns;this.coins+=5*turns;
+    v*=perfect?1.09: .97;
+    v+=Math.sign(v||1)*(min(abs(v),36)*.005*this.g[5]+turns*4)
+   }else if(good)v*=.97;
+   else v*=clamp(.97-e*.66-hard*.012,0,.72);
+   const label=good?(turns&&eligible?turns+'× Salto · +'+5*turns+' P':perfect&&eligible?'TÜV bestanden!':'Gut gelandet!'):
+    e>60*rad?'Achse im Urlaub!':'Das war die Bandscheibe!';
+   this.emit(good?(perfect&&eligible||turns&&eligible?'good':'soft'):'land',label);
+   this.frontier=max(this.x,this.frontier)
+  }else v*=.997;
+  if(this.g[9]&&real)this.stored=min(10,n*.45);
+  this.roll(v,s);this.ground=true;
+  if(this.fx[6]){
+   this.fx[6]=0;this.vy+=15+this.g[16];this.ground=false;this.emit('spring','Boing!')
+  }
+ }
+ groundStep(){
+  const s=this.a,friction=1.55-.065*this.g[1]+(this.L&&!this.still?14:0);
+  let v=this.vx*cos(s)+this.vy*sin(s);
+  v+=(-gravity*sin(s)-.0024*(1-.035*this.g[4])*v*abs(v)+(this.fx[0]?16:0))*dt;
+  v=Math.sign(v)*max(0,abs(v)-friction*dt);
+  const dx=v*cos(s)*dt,x=this.x+dx,ns=this.s(x);
+  if(dx&&v*v*(ns-s)*cos(s)/dx < -gravity*cos(s)-.2){
+   this.ground=false;return
+  }
+  this.x=x;this.y=this.h(x);this.roll(v,ns)
+ }
+ airStep(){
+  const target=(Number(this.L)-Number(this.R))*TAU*(1+.2*this.g[8])/3;
+  this.w+=(target-this.w)*dt*(this.L&&this.R?32:target?10:5);
+  this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
+  const drag=.0017*(1-.035*this.g[4])*(this.vy<0?1-.02*this.g[3]:1)*this.speed;
+  this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx)*dt;
+  this.vy+=((this.fx[0]?13*sin(this.a):0)+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-gravity-drag*this.vy)*dt;
+  if(this.fx[2]&&this.vy<0)this.vy*=Math.exp(-gravity*dt/(3.8-.1*this.g[12]));
+  const steps=Math.ceil(max(1,this.speed*dt/.32));
+  for(let i=0;i<steps;i++){
+   this.x+=this.vx*dt/steps;this.y+=this.vy*dt/steps;
+   if(this.y<=this.h(this.x)&&this.vy<=this.vx*Math.tan(this.s(this.x))){this.land();break}
+  }
+ }
+ funds(){
+  if(this.age>=this.next&&!this.still&&this.x>=this.best-.5&&this.vx>2){
+   const f=this.random,k=kind(f),x=this.x+max(9,this.vx*1.03);
+   const y=max(this.h(x)+1.2,this.ground?this.h(x):this.y+this.vy-9.5)+(f()<.65?0:4+f()*5);
+   this.pickups.push({x,y,k});this.generated++;this.next=this.age+2+2*f()
+  }
+  for(let i=this.pickups.length-1;i>=0;i--){
+   const p=this.pickups[i],dx=this.x-p.x,dy=this.y-p.y,d=Math.hypot(dx,dy);
+   if(d<3){this.pickups.splice(i,1);this.collect(p.k)}
+   else if(this.fx[5]&&d<17+2*this.g[15]){let f=min(1,dt*42/d);p.x+=dx*f;p.y+=dy*f}
+   else if(abs(dx)>240)this.pickups.splice(i,1)
+  }
  }
  step(){
+  if(!this.launched||this.ended)return;
+  this.age+=dt;this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
+  if(this.R&&!this.still)this.charge=min(1,this.charge+dt*1.55);
+  if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
+  else if(this.ground)this.groundStep();
+  if(!this.ground)this.airStep();
+  this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,this.speed);
+  const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
   if(this.ended)return;
-  const g=this.g,d=dt;
-  this.age+=d;
-  for(let t of ['magnet','lift','wind','heat'])if(this[t]>0)this[t]=max(0,this[t]-d);
-  if(this.timer>0&&(this.timer-=d)<=0){
-    this.reward(this.delayed);this.delayed=0;this.wind=1.7;this.emit('delay')
+  if(this.ground&&this.speed<(this.still&&!this.fx[0]?.32:.08)&&
+     (this.still||abs(gravity*sin(this.a))<=1.56-.065*this.g[1]+(this.L&&!this.still?14:0))){
+   this.charge=0;this.still+=dt;
+   if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
+  }else this.still=0;
+  if(this.temp&&(this.temp-=dt)<1e-9){this.temp=0;this.emit('lost',this.slots[3]);this.slots[3]=null}
+  for(let i=0;i<8;i++)if(this.fx[i]&&(this.fx[i]-=dt)<1e-9){
+   this.fx[i]=0;if(i===0||i===4||i===5)this.emit('off',i)
   }
-  this.charge=min(1,this.charge+d/(10.5-g[6]*.56));
-  let a=slope(this.x),ground=this.rolling,cruise=14.2+sqrt(this.b)*.52+g[0]*.48;
-  // Keep the opening trajectory identical. The band extends the coast
-  // before the final slowdown without changing early collisions or pickups.
-  let speed=cruise*(.97+.19*clamp((this.stock-this.launchBonus)/this.b,0,1)-terrain(this.x)*.011);
-  if(ground)speed*=1+.011*g[1]-.19*a;
-  else speed*=1+.007*g[4];
-  speed*=min(1,sqrt(max(0,this.stock)/(24+this.b*.025))+.055);
-  if(this.heat>0)speed*=1.35+g[5]*.015;
-  if(this.wind>0)speed*=1.08;
-  if(this.age<1)speed*=1.24-this.age*.24;
-  let gliding=this.held&&!ground;
-  this.glide+=((gliding?1:0)-this.glide)*.14;
-  speed*=1-this.glide*.105;
-  this.v+= (speed-this.v)*(this.age===d?1:.06);
-  const dx=min(this.stock,this.v*d);
-  this.x+=dx;this.stock-=dx;
-  const y=terrain(this.x),s=slope(this.x);
-  if(ground){
-   this.comp=clamp(this.comp+(this.held?2:-4)*d,0,1);
-   this.y=y;this.vy=s*this.v;
-   if(!this.held&&a>s&&this.v*this.v*(a-s)/max(dx,.01)>20&&a>.03){
-    this.vy=min(39,this.vy+2+g[2]*.25);this.rolling=false
-   }
-  }else{
-   this.airtime+=d;
-   const fall=this.vy<0;
-   let gravity=22-(this.lift>0?4:0);
-   if(gliding){
-    if(fall){
-     gravity*=.42-g[3]*.012;
-     this.vy=max(this.vy,-(9-g[3]*.35));
-     this.talent(dx*(.124-.004*g[3])*(this.glide>.96?.94:1.13));
-    }else gravity*=1.34
-   }
-   this.vy-=gravity*d;this.y+=this.vy*d;
-   if(this.y<=y){
-    const impact=max(0,s*this.v-this.vy);
-    const nice=this.airtime>.42&&s<-.08&&impact<17+g[7]*1.2;
-    this.y=y;
-    if(nice){
-     this.clean++;this.chain++;this.talent(min(7,this.b*.012));this.emit('good','Sanft gelandet!')
-    }else if(this.airtime>.45){this.chain=0;this.emit('land',impact)}
-    let bounce=min(14,impact*(.28+g[2]*.022)*(this.held?.42:1));
-    this.rolling=bounce<4.2||nice;
-    this.vy=this.rolling?s*this.v:clamp(s*this.v+bounce,-25,43);
-    this.airtime=0
-   }
-  }
-  const tilt=Math.atan2(this.vy,max(6,this.v));
-  this.tilt+=(tilt-this.tilt)*(.08+g[7]*.006);
-  this.alt=max(this.alt,this.h);this.top=max(this.top,this.v);
-  let z=zone(this.x);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
-  while(this.pickups[this.index]?.x<this.x-18)this.index++;
-  for(let i=this.index;i<this.pickups.length&&this.pickups[i].x<this.x+18;i++){
-   let p=this.pickups[i];
-   if(!p.taken&&Math.hypot(p.x-this.x,p.y-this.y-3)<(this.magnet>0?17:5.25))this.item(p)
-  }
-  let ev=this.scenes[this.sceneIndex];
-  if(ev&&this.x>=ev.x){
-   this.sceneIndex++;this.hits[items.length+ev.id]++;this.reward(.006);this.emit('event',ev.id)
-  }
-  if(this.stock<.00001){this.stock=0;this.ended=true}
+  this.funds()
  }
 }
-function settle(s,r){
- const distance=Math.round(r.x),record=distance>s.best,firstWorld=s.best<5900&&distance>=5900;
- const before=badges.map(b=>!!b[2](s));
- s.runs++;s.idle=s.idle||(r.ended&&r.inputs===0);s.best=max(s.best,distance);s.total+=distance;
- s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*3.6));s.clean=max(s.clean,r.clean);
- r.hits.forEach((v,i)=>s.hits[i]+=v);
- const awards=badges.filter((b,i)=>!before[i]&&b[2](s));
- let payout=(r.ended?40:0)+Math.round(distance*.071)+r.clean*2+(record&&r.ended?15:0)+awards.length*25;
- s.cash+=payout;
- return {distance,record,payout,awards,firstWorld}
+function fresh(){
+ return {schema:4,cash:0,best:0,runs:0,total:0,top:0,alt:0,world:0,clean:0,goodTotal:0,
+  flips:0,rescues:0,idle:false,owned:parts.map(()=>0),gear:parts.map(()=>0),hits:items.map(()=>0),
+  badges:[],music:true,fx:true,tips:true,history:null}
 }
-return {Run,limits,tension,grade,terrain,slope,zone,dt,districts,items,events,parts,fx,partName,cost,gain,base,badges,settle,fresh,clamp,rng}
+function earn(s){
+ const newOnes=badges.filter(([name,,test])=>!s.badges.includes(name)&&test(s));
+ s.badges.push(...newOnes.map(b=>b[0]));return newOnes
+}
+function migrate(storage){
+ const read=k=>JSON.parse(storage.getItem(k)||'null');
+ const current=read('trashonaut.v2.4');
+ if(current){if(current.schema!==4)throw Error('Schema');return current}
+ const beta=read('trashonaut.v2'),old=beta?beta.history:read('trashonaut.v1'),s=fresh();
+ if(old){
+  if(!Array.isArray(old.gear)||!Array.isArray(old.hits))throw Error('1.x');
+  s.history={best:old.best,alt:old.alt,top:old.top,clean:old.clean,runs:old.runs,total:old.total,
+   finds:archiveNames.map((name,i)=>[name,old.hits[i]||0]).filter(v=>v[1])};
+  for(let k of ['cash','music','fx','tips','idle','runs','total'])if(k in old)s[k]=old[k];
+  for(let i=0;i<8;i++){s.gear[i]=old.gear[i];s.owned[i]=old.owned[i]}
+  if(old.owned[2]>=7)s.owned[9]=1;
+  if(old.gear[2]>=7)s.gear[9]=1;
+  s.world=[0,360,740,1210,1750,2390,3110,3940,4870,5900].filter(x=>old.best>=x).length-1;
+  badges.forEach(([name,,test],i)=>{
+   const won=i===7?old.hits.slice(0,18).every(Boolean):i===8?old.hits.slice(18).every(Boolean):
+     i===11?old.best>=7250:test({...old,world:s.world});
+   if(won)s.badges.push(name)
+  })
+ }
+ if(beta){
+  for(let k of ['cash','runs','total','flips','best','alt'])s[k]=beta[k]||0;
+  s.goodTotal=beta.clean||0;s.top=(beta.top||0)*3.6;s.world=max(s.world,zone(s.best));
+  s.badges=[...new Set([...s.badges,...(beta.badges||[])])];
+  for(let [i,k] of ['launch','wheels','spring',null,null,null,null,null,'rotation','kangaroo','fire',null,null,null,null,'magnet'].entries()){
+   if(k&&beta.gear[k])s.gear[i]=s.owned[i]=beta.gear[k]
+  }
+  s.gear[8]=beta.gear.rotationSetting??s.owned[8];
+  s.music=storage.getItem('trashonaut.beta.music')!=='false';s.fx=storage.getItem('trashonaut.beta.sound')!=='false'
+ }
+ earn(s);return s
+}
+function settle(s,r){
+ if(r.report)return r.report;
+ const distance=Math.round(r.best),record=distance>s.best,firstWorld=s.world<9&&r.lastZone===9;
+ s.runs++;s.idle=s.idle||(r.ended&&r.inputs===0);s.best=max(s.best,distance);s.total+=distance;s.world=max(s.world,r.lastZone);
+ s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*3.6));s.clean=max(s.clean,r.clean);
+ s.flips+=r.flips;s.goodTotal+=r.clean;s.rescues+=r.rescues;
+ r.hits.forEach((v,i)=>s.hits[i]+=v);
+ const awards=earn(s),payout=(r.ended?40:0)+Math.round(distance*.12)+r.clean*2+r.coins+(record&&r.ended?15:0)+awards.length*25;
+ s.cash+=payout;
+ return r.report={distance,record,payout,awards,firstWorld}
+}
+return {Run,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind}
 })();
 if(typeof module!=='undefined')module.exports=T;

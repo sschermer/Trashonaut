@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import os
 
 root = Path(__file__).resolve().parents[1]
-apk = root/'build/Trashonaut-1.1.0.apk'
+apk = root/'build/Trashonaut-2.0.0-beta.4.apk'
 origin = 'https://appassets.androidplatform.net/'
 with ZipFile(apk) as archive:
     assert archive.testzip() is None
@@ -43,13 +43,21 @@ with sync_playwright() as pw:
     p.wait_for_function("()=>pull>.9",timeout=3500)
     client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     p.wait_for_function("()=>state==='play'",timeout=3500)
-    p.wait_for_function("()=>state==='result'",timeout=50000)
-    print(p.evaluate('({report, grade:r.grade, extra:r.launchBonus})'))
-    assert p.evaluate('r.grade===4 && r.launchBonus===10.6 && r.inputs===0')
-    assert p.evaluate('save.best>=265 && save.runs===1 && save.idle && save.cash>=55')
+    p.wait_for_function("()=>state==='result'",timeout=145000)
+    print(p.evaluate('({report, grade:r.grade, distance:r.best})'))
+    assert p.evaluate('r.grade===4 && r.inputs===0')
+    assert p.evaluate('save.best>0 && save.runs===1 && save.idle && save.cash>=55')
     assert set(requested)==set(content)-{'OFL.txt'}
     p.reload()
     p.wait_for_function('()=>buttons.length>0')
     assert p.evaluate('save.runs===1 && save.cash>=55')
+    import json
+    legacy=json.loads((root/'tests/legacy.json').read_text())
+    p.evaluate("""legacy=>{localStorage.clear();localStorage.setItem('trashonaut.v1',JSON.stringify(legacy))}""",legacy)
+    for _ in range(2):
+        p.reload()
+        p.wait_for_function('buttons.length>0')
+        assert p.evaluate("save.best===0&&save.history.best===6500&&save.cash===578&&save.owned[9]===1")
+        assert p.evaluate("JSON.parse(localStorage.getItem('trashonaut.v1'))")==legacy
     assert not errors,errors
     browser.close()

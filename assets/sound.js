@@ -1,7 +1,7 @@
 'use strict';
 // A little plucked shuffle. The melody, accompaniment and effects are synthesized locally.
 const audio=(()=>{
- let ac,music,effects,next=0,beat=0,paused=true;
+ let nextRig=0,ac,music,effects,next=0,beat=0,paused=true;
  function sync(){
   if(!ac)return;
   music.gain.setTargetAtTime(save.music?.22:0,ac.currentTime,.018);
@@ -37,7 +37,12 @@ const audio=(()=>{
    tone(580,72,.25,.52,'triangle');tone(275,65,.4,.32);
    tone(160,295,.18,.23,'sine',effects,ac.currentTime+.085);return
   }
-  const sets={tap:[360,570,.09],item:[710,1200,.18],boost:[75,650,.55],hop:[140,470,.21],land:[106,31,.14],good:[465,930,.23],delay:[410,820,.35],event:[290,650,.46],zone:[344,970,.28],start:[124,620,.43],buy:[688,1376,.2],end:[280,75,.39],record:[523,530,.32]};
+  if(['fire','power','pop','crash','land'].includes(id)){
+   const length=id==='fire'?.36:.18,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*length),ac.sampleRate),data=buf.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length)*(id==='fire'?.14:.43);
+   let src=ac.createBufferSource();src.buffer=buf;src.connect(effects);src.start()
+  }
+  const sets={fire:[182,420,.16],power:[1250,200,.25],pop:[120,30,.25],crash:[170,29,.46],soft:[110,73,.1],bag:[83,320,.29],spring:[96,920,.42],magnet:[90,96,.44],balloon:[104,410,.51],off:[550,235,.16],umbrella:[260,624,.18],tap:[360,570,.09],item:[710,1200,.18],boost:[75,650,.55],hop:[140,470,.21],land:[106,31,.14],good:[465,930,.23],delay:[410,820,.35],event:[290,650,.46],zone:[344,970,.28],start:[124,620,.43],buy:[688,1376,.2],end:[280,75,.39],record:[523,530,.32]};
   let a=sets[id]||sets.tap;
   tone(...a,.45,'triangle');
   if(['buy','record','event','zone','start'].includes(id)) [0,4,7,12].forEach((n,j)=>{
@@ -46,6 +51,11 @@ const audio=(()=>{
   })
  }
  function tick(){
+  if(ac&&!paused&&save.fx&&state==='play'&&ac.currentTime>nextRig){
+   nextRig=ac.currentTime+.32;
+   if(r.fx[0])play('fire');
+   if(r.fx[5])tone(110,115,.35,.095)
+  }
   if(!ac||paused||!save.music||ac.state!=='running')return;
   next=max(next,ac.currentTime);
   while(next<ac.currentTime+.10){
