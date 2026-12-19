@@ -29,6 +29,9 @@ jobs:
             }
             if(!r.ended)throw Error('Run did not terminate: '+seed);
           }
+          const assert=require('node:assert/strict');
+          const inv=new Run();inv.collect(0);inv.collect(1);inv.collect(2);inv.collect(1);assert.equal(inv.slots[3],1);inv.use(1);assert.equal(inv.slots[3],null);assert.equal(inv.slots[1],1);
+          const bag=new Run();bag.airbag=true;bag.a=bag.s(0)+Math.PI;bag.land();assert.equal(bag.ended,false);assert.equal(bag.airbag,false);assert.equal(bag.ground,false);
           const r=new Run();r.a=r.s(0)+Math.PI/2+.00001;r.land();
           if(!r.ended)throw Error('Head landing');
           JS
@@ -49,7 +52,7 @@ jobs:
           name: unsigned
       - run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='4' versionName='2.0.0'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='5' versionName='2.0.0'"
       - name: Sign permanent APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -62,16 +65,16 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$key"
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" sign --ks "$key" --ks-key-alias trashonaut --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out Trashonaut-2.0.0-beta.2.apk Trashonaut-unsigned.apk
-          "$tools/apksigner" verify --verbose --print-certs Trashonaut-2.0.0-beta.2.apk | tee cert.txt
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias trashonaut --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out Trashonaut-2.0.0-beta.3.apk Trashonaut-unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Trashonaut-2.0.0-beta.3.apk | tee cert.txt
           grep -i 'ff7a1afe3506e1f261c2abe629edade05439ab9a8f22dccb4ad0034184ba0a37' cert.txt
-          sha256sum Trashonaut-2.0.0-beta.2.apk > Trashonaut-2.0.0-beta.2.apk.sha256
+          sha256sum Trashonaut-2.0.0-beta.3.apk > Trashonaut-2.0.0-beta.3.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: signed
           path: |
-            Trashonaut-2.0.0-beta.2.apk
-            Trashonaut-2.0.0-beta.2.apk.sha256
+            Trashonaut-2.0.0-beta.3.apk
+            Trashonaut-2.0.0-beta.3.apk.sha256
           retention-days: 1
   publish:
     needs: sign
@@ -85,5 +88,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum -c Trashonaut-2.0.0-beta.2.apk.sha256
-          gh release create v2.0.0-beta.2 Trashonaut-2.0.0-beta.2.apk Trashonaut-2.0.0-beta.2.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.0.0 beta 2" --notes "Physik-Prototyp. Neuer Signaturschluessel: kein direktes Update von 1.1.0. Spielstandmigration, Sound und Werkstatt noch nicht integriert."
+          sha256sum -c Trashonaut-2.0.0-beta.3.apk.sha256
+          gh release create v2.0.0-beta.3 Trashonaut-2.0.0-beta.3.apk Trashonaut-2.0.0-beta.3.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.0.0 beta 3" --notes "Erweiterte Spielmechanik, Grafik, Audio, Werkstatt und Spielfortschritt. Testversion ohne Migration von 1.x."
