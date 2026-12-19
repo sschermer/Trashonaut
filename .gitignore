@@ -1,0 +1,8 @@
+build/
+*.p12
+*.pass
+*.jks
+*.keystore
+*.idsig
+.idea/
+*.log

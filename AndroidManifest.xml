@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.sschermer.trashonaut" android:versionCode="1" android:versionName="1.0.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false"/>
+    <application android:label="Trashonaut" android:icon="@drawable/icon" android:theme="@style/GameTheme"
+        android:allowBackup="false" android:usesCleartextTraffic="false" android:appCategory="game" android:hardwareAccelerated="true">
+        <activity android:name=".Game" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|uiMode|density" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
