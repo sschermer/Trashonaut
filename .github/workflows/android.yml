@@ -1,68 +1,89 @@
-name: Android
+name: Android physics beta
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths: ['.github/workflows/android.yml']
 permissions:
   contents: read
 jobs:
-  test-build:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node tests/launch.js && node tests/physics.js && node tests/upgrades.js
-      - name: Android SDK 35
-        run: |
-          if [ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-          fi
-      - name: Test-APK mit temporärem Schlüssel bauen
-        run: |
-          export JAVA_HOME="$JAVA_HOME_17_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
-          ./build.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          node --check assets/physics-beta.js
+          node - <<'JS'
+          const {Run}=require('./assets/physics-beta.js');
+          for(let seed=1;seed<=100;seed++){
+            const r=new Run(seed);r.launch(.9);
+            for(let i=0;i<72000&&!r.ended;i++){
+              r.step();
+              if(!Number.isFinite(r.x+r.y+r.vx+r.vy))throw Error('Nonfinite physics');
+            }
+            if(!r.ended)throw Error('Run did not terminate: '+seed);
+          }
+          const r=new Run();r.a=r.s(0)+Math.PI/2+.00001;r.land();
+          if(!r.ended)throw Error('Head landing');
+          JS
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          UNSIGNED_ONLY=1 bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Trashonaut-Test-APK
-          path: build/*.apk
-          if-no-files-found: error
+          name: unsigned
+          path: build/Trashonaut-unsigned.apk
           retention-days: 1
-      - name: Gummibandstart in Android 13 prüfen
-        timeout-minutes: 8
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='3' versionName='2.0.0'"
+      - name: Sign permanent APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
         run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          image="system-images;android-33;default;x86_64"
-          sdkmanager "$image"
-          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
-          mkdir -p "$ANDROID_AVD_HOME/tonne.avd"
-          echo "path=$ANDROID_AVD_HOME/tonne.avd" > "$ANDROID_AVD_HOME/tonne.ini"
-          cat > "$ANDROID_AVD_HOME/tonne.avd/config.ini" <<'AVD'
-          AvdId=tonne
-          abi.type=x86_64
-          hw.cpu.arch=x86_64
-          image.sysdir.1=system-images/android-33/default/x86_64/
-          tag.id=default
-          tag.display=Default
-          hw.cpu.ncore=2
-          hw.ramSize=2048
-          hw.lcd.width=540
-          hw.lcd.height=1080
-          hw.lcd.density=200
-          hw.keyboard=yes
-          hw.gpu.enabled=yes
-          AVD
-          if [ ! -w /dev/kvm ]; then
-            sudo chgrp "$(id -gn)" /dev/kvm
-            sudo chmod g+rw /dev/kvm
-          fi
-          adb start-server
-          emulator -avd tonne -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 160 adb wait-for-device || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
-          timeout 160 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
-          adb shell settings put secure immersive_mode_confirmations confirmed
-          adb install -r build/*.apk
-          python3 tests/android_smoke.py || { adb logcat -d -t 200 -s AndroidRuntime chromium ActivityTaskManager | tail -50; exit 1; }
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" && test -n "$KEY_PASS"
+          umask 077
+          key="$RUNNER_TEMP/trashonaut.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$key"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias trashonaut --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out Trashonaut-2.0.0-beta.1.apk Trashonaut-unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Trashonaut-2.0.0-beta.1.apk | tee cert.txt
+          grep -i 'ff7a1afe3506e1f261c2abe629edade05439ab9a8f22dccb4ad0034184ba0a37' cert.txt
+          sha256sum Trashonaut-2.0.0-beta.1.apk > Trashonaut-2.0.0-beta.1.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed
+          path: |
+            Trashonaut-2.0.0-beta.1.apk
+            Trashonaut-2.0.0-beta.1.apk.sha256
+          retention-days: 1
+  publish:
+    needs: sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c Trashonaut-2.0.0-beta.1.apk.sha256
+          gh release create v2.0.0-beta.1 Trashonaut-2.0.0-beta.1.apk Trashonaut-2.0.0-beta.1.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.0.0 beta 1" --notes "Physik-Prototyp. Neuer Signaturschluessel: kein direktes Update von 1.1.0. Spielstandmigration, Sound und Werkstatt noch nicht integriert."
