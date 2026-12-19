@@ -1,27 +1,27 @@
-# Trashonaut 2.0.1
+# Trashonaut 2.0.2
 
 Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Zehn Welten von der Vorstadt bis in die Parallelwelt. Danach läuft die Rekordjagd weiter.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.0.1 (Versionscode 7) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Spielmechanik und Spielstandformat entsprechen Beta 4. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.0.2 (Versionscode 8) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
 ## Flugschule
 
 - Am Gummiband halten, im grünen Feld loslassen. Die Spannung pendelt alle 2,2 Sekunden. Ab 25, 50, 70 und 86 Prozent Spannung steigen die Startenergie und damit das Tempo. Der Maximalbonus beträgt 4 Prozent Energie.
-- Links am Boden bremsen, in der Luft rückwärts drehen. Rechts am Boden spannen und zum Springen loslassen, im Flug vorwärts drehen und vorspannen. Beide Pedale bremsen die Drehung. Ohne Bodenkontakt löst das Loslassen keinen Sprung aus.
-- Die Räder möglichst parallel zum Hang aufsetzen. Die Anzeige nennt den Winkel zum Untergrund. Eine weiche Präzisionslandung gibt Schub, gelandete Saltos zusätzlich Pfand. Ab 90 Grad hilft nur der automatische Einweg-Airbag. Jeder Fund hat dafür eine Chance von 2 Prozent.
-- Gold umrandete Funde unten antippen. Der Löscher schiebt in Blickrichtung, Rohrfrei katapultiert nach oben. Den Schirm über sein aktives Symbol oben wieder schließen. Der vierte Platz verfällt nach fünf Sekunden oder rückt in eine freie Lücke. Türkise Funde wirken automatisch.
-- Bei Stillstand bleiben drei Sekunden für eine Rettung mit einem Item. Die Feder ist gesperrt. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
+- Links am Boden bremsen, in der Luft rückwärts drehen. Rechts am Boden spannen und zum Springen loslassen, im Flug vorwärts drehen und vorspannen. Beide Pedale bremsen die Drehung. Ohne Bodenkontakt löst das Loslassen keinen Sprung aus. Volle Federspannung nach rund 0,22 s. Die Feder gibt einen vertikalen Impuls unabhängig vom Fahrtempo, ohne horizontalen Geschwindigkeitsabzug.
+- Die Räder möglichst parallel zum Hang aufsetzen. Die Anzeige nennt den Winkel zum Untergrund. Eine Präzisionslandung bis 8 Grad ist unabhängig von der Aufprallhärte perfekt und gibt bei neuer Weite Schub, gelandete Saltos zusätzlich Pfand. Ab 90 Grad hilft nur der automatische Einweg-Airbag. Jeder Fund hat dafür eine Chance von 2 Prozent.
+- Funde werden rechts außerhalb des aktuellen Bildausschnitts erzeugt. Gold umrandete Funde unten antippen. Der Löscher schiebt in Blickrichtung, Rohrfrei katapultiert nach oben. Den Schirm über sein aktives Symbol oben wieder schließen. Der vierte Platz verfällt nach fünf Sekunden oder rückt in eine freie Lücke. Türkise Funde wirken automatisch.
+- Bei Stillstand bleiben drei Sekunden, um wieder in Bewegung zu kommen. Ein Federabsprung ist auch bei Tempo null möglich; senkrechte Sprünge auf der Stelle setzen den Countdown nicht zurück. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
 - In der Werkstatt sind gekaufte Stufen mit Plus und Minus frei einstellbar. Unter Extras lässt sich das Drehtempo anpassen und die Speicherung von Aufprallenergie kaufen. Unter Items gibt es sieben getrennte Ausbaureihen. Der Airbag ist nicht käuflich.
 
 ## Spielstand
 
 Das Spiel lädt lokale WebView-Daten am unveränderten Ursprung https://appassets.androidplatform.net. Es legt einmalig trashonaut.v2.4 an und lässt trashonaut.v1 und trashonaut.v2 unverändert. Ein vorhandener neuerer Stand hat Vorrang. Alte Daten können nur bei Zugriff auf dasselbe App-Datenverzeichnis übernommen werden. Die Datenmigration allein überwindet keinen Wechsel des Signaturschlüssels.
 
-1.x-Rekorde und namentlich zugeordnete alte Fund- und Ereigniszähler stehen im Archiv. Die neuen Rekorde starten bei null. Pfand, Fahrten, Gesamtstrecke, Welten, Einstellungen, Abzeichen und alle acht Baugruppen bleiben erhalten. Der Deckel senkt den Luftwiderstand im Sinkflug, der Antrieb hilft bei guten Landungen, der Speicher verbessert die Umsetzung von Rollenergie in Sprunghöhe. Ab früherer Federstufe 7 wird Känguru mit TÜV zusätzlich freigeschaltet und bei zuvor montierter Stufe 7 oder höher aktiviert. Die bisherigen Beta-Stände übernehmen ihre 2.0-Wertung, Extras, Itemstufen, Audio-Schalter und Abzeichen. Die bisherige Summe guter Landungen bleibt getrennt vom neuen Einzelrundenrekord.
+1.x-Rekorde und namentlich zugeordnete alte Fund- und Ereigniszähler stehen im Archiv. Die neuen Rekorde starten bei null. Pfand, Fahrten, Gesamtstrecke, Welten, Einstellungen, Abzeichen und alle acht Baugruppen bleiben erhalten. Der Deckel senkt den Luftwiderstand im Sinkflug, der Antrieb hilft bei guten Landungen, der Speicher verbessert die Sprungkraft. Ab früherer Federstufe 7 wird Känguru mit TÜV zusätzlich freigeschaltet und bei zuvor montierter Stufe 7 oder höher aktiviert. Die bisherigen Beta-Stände übernehmen ihre 2.0-Wertung, Extras, Itemstufen, Audio-Schalter und Abzeichen. Die bisherige Summe guter Landungen bleibt getrennt vom neuen Einzelrundenrekord.
 
 ## Bauen und prüfen
 

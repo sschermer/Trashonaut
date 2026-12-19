@@ -1,4 +1,4 @@
-name: Android 2.0.1 prerelease
+name: Android 2.0.2 prerelease
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 env:
-  APK: Trashonaut-2.0.1.apk
+  APK: Trashonaut-2.0.2.apk
   CERT: ff7a1afe3506e1f261c2abe629edade05439ab9a8f22dccb4ad0034184ba0a37
 jobs:
   verify:
@@ -35,7 +35,7 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
           UNSIGNED_ONLY=1 bash build.sh
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='7' versionName='2.0.1'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='8' versionName='2.0.2'"
       - name: Sign with permanent beta certificate
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -59,7 +59,7 @@ jobs:
           export CHROME="$(which google-chrome)"
           python3 tests/interface.py
           python3 tests/package.py
-      - name: Android 13 clean install and upgrade from beta 4
+      - name: Android 13 clean install and upgrade from 2.0.1
         timeout-minutes: 10
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
@@ -96,13 +96,13 @@ jobs:
           adb install "build/$APK"
           python3 tests/android_smoke.py || { adb logcat -d -t 200 -s AndroidRuntime chromium ActivityTaskManager | tail -50; exit 1; }
           adb uninstall de.sschermer.trashonaut
-          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.0.0-beta.4/Trashonaut-2.0.0-beta.4.apk" -o "$RUNNER_TEMP/prev.apk"
+          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.0.1/Trashonaut-2.0.1.apk" -o "$RUNNER_TEMP/prev.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/prev.apk" | grep -i "$CERT"
           adb install "$RUNNER_TEMP/prev.apk"
           adb shell am start -W -n de.sschermer.trashonaut/.Game
           sleep 6
           adb install -r "build/$APK"
-          adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=7 '
+          adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=8 '
           python3 tests/android_smoke.py
       - name: Balance on 1200 runs
         run: node tests/simulation.js
@@ -111,8 +111,8 @@ jobs:
         with:
           name: verified
           path: |
-            build/Trashonaut-2.0.1.apk
-            build/Trashonaut-2.0.1.apk.sha256
+            build/Trashonaut-2.0.2.apk
+            build/Trashonaut-2.0.2.apk.sha256
           retention-days: 1
           if-no-files-found: error
   publish:
@@ -130,9 +130,9 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c "$APK.sha256"
-          gh release create v2.0.1 "$APK" "$APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.0.1" --notes "Vorabversion auf Basis von Beta 4, unveränderte Spielmechanik, Versionscode 7. Mit demselben Beta-Zertifikat signiert. Direkte Updates von den 2.0-Betas möglich; bei 1.x ist eine Neuinstallation erforderlich (lokale Spielstände gehen dabei verloren)."
+          gh release create v2.0.2 "$APK" "$APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.0.2" --notes "R01: perfekte Landung bis 8 Grad unabhängig von Aufprallhärte. R02: Federabsprung ohne Mindesttempo oder Verlust der Horizontalgeschwindigkeit; R03: dreifaches Spanntempo. R04: Funde erscheinen außerhalb des Sichtfelds. Versionscode 8, gleiches Beta-Zertifikat, direktes Update von 2.0.1 möglich."
           mkdir check
           cd check
-          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.0.1/$APK" -o "$APK"
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.0.2/$APK" -o "$APK"
           sha256sum -c "../$APK.sha256"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep -i "$CERT"

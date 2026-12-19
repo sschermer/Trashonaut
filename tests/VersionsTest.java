@@ -1,7 +1,7 @@
 package de.sschermer.trashonaut;
 class VersionsTest {
     public static void main(String[] args) {
-        String[] sorted={"1.1.0","2.0.0-beta.3","2.0.0-beta.4","2.0.0-beta.10","2.0.0-rc.1","2.0.0","2.0.1","2.10.0","10.0.0"};
+        String[] sorted={"1.1.0","2.0.0-beta.3","2.0.0-beta.4","2.0.0-beta.10","2.0.0-rc.1","2.0.0","2.0.1","2.0.2","2.10.0","10.0.0"};
         for(String a:sorted)assert Versions.valid(a);
         for(int i=1;i<sorted.length;i++) {
             assert Versions.compare(sorted[i-1],sorted[i])<0;
@@ -10,14 +10,14 @@ class VersionsTest {
         assert Versions.compare("2.0.0+build","2.0.0")==0;
         for(String a:new String[]{"2.0","v2.0.0","2.0.0-beta.01","2.0.0/","",null})assert !Versions.valid(a);
         byte[] s={1,2};
-        String p="de.sschermer.trashonaut",v="2.0.1",b="2.0.0-beta.4";
-        assert Versions.accepts(p,v,7,s,v,b,6,s);
-        assert !Versions.accepts(p,v,7,new byte[]{3},v,b,6,s);
-        assert !Versions.accepts(p,v,6,s,v,b,6,s);
-        assert !Versions.accepts(p,b,7,s,b,v,6,s);
-        assert !Versions.accepts(p,b,7,s,b,b,6,s);
-        assert !Versions.accepts(p+"x",v,7,s,v,b,6,s);
-        assert !Versions.accepts(p,v,7,s,b,b,6,s);
+        String p="de.sschermer.trashonaut",v="2.0.2",b="2.0.1";
+        assert Versions.accepts(p,v,8,s,v,b,7,s);
+        assert !Versions.accepts(p,v,8,new byte[]{3},v,b,7,s);
+        assert !Versions.accepts(p,v,7,s,v,b,7,s);
+        assert !Versions.accepts(p,b,8,s,b,v,7,s);
+        assert !Versions.accepts(p,b,8,s,b,b,7,s);
+        assert !Versions.accepts(p+"x",v,8,s,v,b,7,s);
+        assert !Versions.accepts(p,v,8,s,b,b,7,s);
         System.out.println("Version order and install validation OK");
     }
 }

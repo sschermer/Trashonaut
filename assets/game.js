@@ -187,15 +187,15 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  text('Spielstand und Einstellungen werden auf diesem Gerät gespeichert.',x,431,18,cream,'center',W-70,'',1,true);
- text('Trashonaut   •   2.0.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.0.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function help(){
  menuScreen('Flugschule');
  const rows=[
  ['01','Halten und loslassen','Grün gibt 4 % mehr Startenergie. Verpasst? Weiter halten!'],
- ['02','Am Boden','Links bremst. Rechts spannen und vor der Kuppe loslassen.'],
+ ['02','Am Boden','Links bremst. Rechts kurz spannen und am Boden loslassen.'],
  ['03','In der Luft','Links dreht zurück, rechts vor. Beide stoppen die Drehung.'],
- ['04','Räder parallel zum Hang','Sanft landen! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
+ ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
  ['05','Items unten antippen','4. Platz für 5 s. Schirm oben schließen. Stillstand? 3 s zum Retten!']
  ];
  rows.forEach(([j,label,desc],i)=>{
@@ -230,15 +230,19 @@ function finish(){
  report=T.settle(save,r);store();go(r.ended?'landing':'result');doneAt=t;
  audio.play(report.record?'record':'end')
 }
+function nextZoom(){
+ const target=min(clamp(11.5-.085*abs(r.vx),4,10),208/(r.height+3));
+ return zoom+(target-zoom)*(target<zoom?.095:.041)
+}
 function update(dt){
  if(state==='launch'){animateLaunch();return}
  if(state==='landing'){if(t-doneAt>.84)go('result');return}
  if(state!=='play')return;
  acc+=dt;
  while(acc>=T.dt&&!r.ended){
+  r.spawnAhead=()=>T.spawnLead(W,zoom,nextZoom());
   r.step();acc-=T.dt;
-  const target=min(clamp(11.5-.085*abs(r.vx),4,10),208/(r.height+3));
-  zoom+=(target-zoom)*(target<zoom?.095:.041);
+  zoom=nextZoom();
   camY+=(r.h(r.x)-camY)*.046;
   if(save.best>0&&!bestPassed&&r.best>save.best+.5){
    bestPassed=true;messages.unshift({label:'Neuer Rekord!',tm:r.age,k:null});shower(gold,18,true)
@@ -280,7 +284,7 @@ function instruments(){
  }
  if(r.still||r.ended){
   box(W/2-162,83,324,52,16,ink,orange,3);
-  text(r.ended?r.reason:'Item zünden!   '+(3-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
+  text(r.ended?r.reason:'Weiterkommen!   '+(3-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
  }else if(save.tips&&r.age<4&&!r.inputs){
   text(r.ground?'Rechts spannen und lösen':'Beide Pedale stoppen die Drehung',W/2,88,18,cream,'center',W-542,ink,5)
  }

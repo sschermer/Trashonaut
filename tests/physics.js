@@ -10,8 +10,7 @@ for(let slope of [0,.34,-.38])for(let sign of [1,-1])for(let angle of [89.9,90,9
  assert.equal(r.ended,angle>=90);assert.equal(r.ground,!r.ended)
 }
 for(let fall of [-5,-16,-35]){
- const r=setup();r.vy=fall;r.land();assert.equal(r.clean,fall>=-16?1:0);assert.equal(r.perfect,fall===-5?1:0);
- if(fall===-5)assert(r.vx>20);else assert(r.vx<20)
+ const r=setup();r.vy=fall;r.land();assert.equal(r.clean,1);assert.equal(r.perfect,1);assert(r.vx>20)
 }
 for(let turns of [-2,-1,-.999,0,.8,1,2])for(let bad of [false,true]){
  const r=setup();r.turn=turns*2*Math.PI;r.a=bad?.9:0;r.land();
@@ -38,8 +37,8 @@ r.pedal('L',true);step(r,60);assert(r.w>0);r.pedal('R',true);step(r,36);assert(M
 r.a=0;r.vy=-5;r.land();assert(r.ground&&r.charge>0&&!r.stored);r.pedal('R',false);assert(!r.ground&&r.vy>0);
 r=setup();r.g[9]=1;r.vy=-7;r.land();assert(r.stored>0);
 for(let item of [0,1,2,5,7]){
- r=setup();r.vx=0;r.land();r.charge=.9;r.pedal('R',true);step(r,350);
- assert(!r.ended&&r.still>2.9&&!r.charge);r.pedal('R',false);assert(r.ground);
+ r=setup();r.vx=0;r.land();step(r,350);
+ assert(!r.ended&&r.still>2.9&&!r.charge);
  r.collect(item);if(item<3)r.use(0);[1,2,1,0].forEach(k=>r.collect(k));
  step(r,9);assert(!r.ended);step(r,1);assert.equal(r.ended,item>=2);
  if(item<2)assert.equal(r.still,0)
@@ -48,4 +47,32 @@ r=setup(.3);r.ground=true;r.vx=.2;r.vy=.2*Math.tan(.3);step(r,100);assert(r.vx<0
 const s=T.fresh();T.settle(s,r);const cash=s.cash;T.settle(s,r);assert.equal(cash,s.cash);assert.equal(s.total,Math.round(r.best));
 r=setup();r.y=.1;r.vy=-190;r.vx=180;r.step();assert(r.ground&&r.y===0);
 r=setup();r.vx=0;r.land();r.pickups=[{x:17,y:0,k:1}];r.collect(5);step(r,30);assert.equal(r.hits[1],1);step(r,90);assert.equal(r.hits[1],1);
+// R01: even extreme impact qualifies with correct alignment; bad angle still loses speed.
+for(const s of [-.5,0,.5])for(const v of [-40,-10,0,10,40]){
+ const a=setup(s);a.vx=v;a.vy=-90;a.land();assert.equal(a.perfect,1);
+ const b=setup(s);b.a+=.4;b.vx=v;b.vy=-90;b.land();assert.equal(b.perfect,0);assert.equal(b.clean,0)
+}
+// R02/R03: equal upward impulse at every horizontal speed including zero.
+for(const v of [-40,-.2,0,.2,40]){
+ const a=setup();a.ground=true;a.vx=v;a.vy=0;a.pedal('R',true);a.charge=1;
+ a.pedal('R',false);assert(!a.ground);assert.equal(a.vx,v);assert.equal(a.vy,10)
+}
+let expectedPeak;
+for(const v of [0,5,50]){
+ const a=setup();a.ground=true;a.vx=v;a.vy=0;a.charge=1;a.R=true;a.pedal('R',false);
+ let peak=0;for(let i=0;i<78;i++){a.step();peak=Math.max(peak,a.height)}
+ assert(peak>2.5&&peak<2.7); // no speed-dependent vertical drag
+ if(expectedPeak===undefined)expectedPeak=peak;else assert(Math.abs(peak-expectedPeak)<1e-8)
+}
+r=setup();r.ground=true;r.vx=0;r.vy=0;r.pedal('R',true);step(r,25);assert(r.charge<1);step(r,1);assert.equal(r.charge,1);
+r.pedal('R',false);assert(!r.ground&&r.vy===10);step(r,120);assert(!r.ended);
+while(!r.ended){if(r.ground){r.pedal('R',true);r.charge=1;r.pedal('R',false)}r.step();assert(r.age<4)}
+// R04: canvas supplies right edge; pickups are positioned beyond it and retained until passed.
+r=setup();r.vx=12;r.age=5;r.next=0;r.spawnAhead=()=>310;r.funds();
+assert.equal(r.pickups.length,1);assert(r.pickups[0].x>=r.x+310);
+for(const width of [860,1080,1320])for(const zoom of [1,4,10])for(const next of [zoom*.9,zoom*1.1]){
+ const lead=T.spawnLead(width,zoom,next);
+ for(const z of [zoom,next])assert(width*.3+lead*z>width+47);
+}
+console.log('Roadmap R01–R04 regression checks OK');
 console.log('Contacts, turns, inventory, rescue, rollback and payout OK')
