@@ -14,8 +14,8 @@ for(let fall of [-5,-16,-35]){
 }
 for(let turns of [-2,-1,-.999,0,.8,1,2])for(let bad of [false,true]){
  const r=setup();r.turn=turns*2*Math.PI;r.a=bad?.9:0;r.land();
- assert.equal(r.flips,bad?0:Math.floor(Math.abs(turns)));assert.equal(r.coins,r.flips*5);
- if(r.flips)assert(r.vx>21.8)
+ assert.equal(r.flips,Math.floor(Math.abs(turns)));assert.equal(r.coins,r.flips*5);
+ if(r.flips&&!bad)assert(r.vx>21.8)
 }
 for(let v of [0,20]){
  const r=setup(.13);r.vx=v;r.turn=2*Math.PI;r.collect(7);r.collect(7);r.collect(6);r.a+=Math.PI;r.land();
@@ -76,3 +76,8 @@ for(const width of [860,1080,1320])for(const zoom of [1,4,10])for(const next of 
 }
 console.log('Roadmap R01–R04 regression checks OK');
 console.log('Contacts, turns, inventory, rescue, rollback and payout OK')
+
+// R14–R17
+r=setup();r.y=1000;r.g[8]=10;r.pedal('L',true);step(r,150);assert(r.completedTurns>=1);r.a=0;r.land();assert(r.flips>=1);
+r=setup();r.y=1000;r.collect(2);r.use(0);step(r,601);assert.equal(r.fx[2],0);
+r=setup();r.collect(8);r.vy=-30;r.land();assert(!r.ground&&!r.fx[8]&&r.vy>=12);

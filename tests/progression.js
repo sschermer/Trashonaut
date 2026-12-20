@@ -13,3 +13,5 @@ const report=T.settle(s,run);assert.equal(report.milestoneCoins,2000);assert.equ
 assert.equal(T.settle(s,run),report);assert.equal(s.cash,cash);
 const run2=new T.Run([],12);run2.best=2500;run2.lastZone=T.zone(run2.best);assert.equal(T.settle(s,run2).milestoneCoins,0);
 console.log('Economy, migration, milestones, eight zones and development stages OK');
+
+old.hits=Array(8).fill(1);data['trashonaut.v2.4']=JSON.stringify(old);assert.equal(T.migrate({getItem:k=>data[k]||null}).hits.length,9);

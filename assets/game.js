@@ -17,7 +17,7 @@ function resize(){
  c.setTransform(scale,0,0,scale,0,0);c.lineJoin=c.lineCap='round'
 }
 addEventListener('resize',resize);resize();
-function go(next){state=next;touch=null;fingers.clear();fade=.13;acc=0;buttons=[]}
+function go(next){previousView=null;state=next;touch=null;fingers.clear();fade=.13;acc=0;buttons=[]}
 function tell(msg){notice=msg;noticeAt=t}
 function hot(x,y,w,h,fn){buttons.push({x,y,w,h,fn})}
 function hit(x,y){return buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)}
@@ -120,7 +120,7 @@ function workshop(){
  button(xx,469,rw,48,'Abflug!',start,gold,24);
  button(23+w*.6,469,w*.39-4,48,'Album',album,cream,20)
 }
-function album(){page=0;detail=save.hits.slice(0,8).findIndex(n=>n>0);if(detail<0)detail=0;go('album')}
+function album(){page=0;detail=save.hits.slice(0,T.items.length).findIndex(n=>n>0);if(detail<0)detail=0;go('album')}
 function journal(){
  menuScreen('Sammelalbum');
  const tab=(W-58)/4;
@@ -138,7 +138,7 @@ function journal(){
   }
   if(pages>1)button(W/2-127,463,254,45,'Weiter   '+(detail+1)+' / '+pages,()=>detail=(detail+1)%pages,aqua)
  }else if(page===0){
-  let list=T.items,offset=0,cols=4,rows=2;
+  let list=T.items,offset=0,cols=3,rows=3;
   let gap=(W*.54-20)/cols,dh=278/rows,w=W*.46-31,xx=W*.54+10,x=xx+w/2;
   for(let j=0;j<list.length;j++){
    let bx=19+j%cols*gap,by=168+floor(j/cols)*dh,cx=bx+(gap-8)*.5,cy=by+(dh-9)*.5;
@@ -188,7 +188,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.1.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.1.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -204,7 +204,7 @@ function resetScreen(){
 function resetProgress(){
  const next=T.fresh();
  for(const k of ['music','fx','tips'])next[k]=save[k];
- try{localStorage.setItem('trashonaut.v2.4',JSON.stringify(next))}catch(e){tell('Spielstand konnte nicht gelöscht werden');return}
+ try{localStorage.setItem('trashonaut.v2.4',JSON.stringify(next))}catch(e){go('home');tell('Spielstand konnte nicht gelöscht werden');return}
  save=next;r=null;report=null;selected=page=detail=0;audio.sync();go('home');tell('Spielstand zurückgesetzt')
 }
 function help(){
@@ -214,7 +214,7 @@ function help(){
  ['02','Am Boden','Links bremst. Rechts kurz spannen und am Boden loslassen.'],
  ['03','In der Luft','Links dreht zurück, rechts vor. Beide stoppen die Drehung.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
- ['05','Items unten antippen','4. Platz für 5 s. Schirm oben schließen. Stillstand? 3 s zum Retten!']
+ ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 3 s zum Retten!']
  ];
  rows.forEach(([j,label,desc],i)=>{
   let y=89+i*71;box(32,y,W-64,60,12,'#35516b');
@@ -232,7 +232,7 @@ function eventMsg(kind,n){
  if(kind==='milestone'){audio.play('record');messages.unshift({label:'Meilenstein  +'+n+' P',tm,k:null});messages.length=min(messages.length,3);shower(gold,15,true);return}
  if(['item','use','lost','off','zone'].includes(kind)){
   const item=T.items[n],auto=n>=3,action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
-  const sound=['fire','pop','umbrella','power','balloon','magnet','spring','item'][n];
+  const sound=['fire','pop','umbrella','power','balloon','magnet','spring','item','spring'][n];
   audio.play(kind==='zone'?'zone':kind==='off'||kind==='lost'?'off':kind==='use'||auto?sound:'item');
   const label=kind==='zone'?T.districts[n][2]:action+' · '+item[3];
   messages.unshift({label,tm,k:kind==='zone'?null:n});
@@ -253,12 +253,15 @@ function nextZoom(){
  const target=min(clamp(11.5-.085*abs(r.vx),4,10),208/(r.height+3));
  return zoom+(target-zoom)*(target<zoom?.095:.041)
 }
+let previousView=null,frameStats={count:0,sum:0,max:0,slow:0};
+function viewState(){return {x:r.x,y:r.y,a:r.a,zoom,camY}}
 function update(dt){
  if(state==='launch'){animateLaunch();if(state==='launch')return}
  if(state==='landing'){if(t-doneAt>.84)go('result');return}
  if(state!=='play')return;
  acc+=dt;
  while(acc>=T.dt&&!r.ended){
+  previousView=viewState();
   r.spawnAhead=()=>T.spawnLead(W,zoom,nextZoom());
   r.step();acc-=T.dt;
   zoom=nextZoom();
@@ -323,13 +326,16 @@ function instruments(){
  if(r.stored)text('Känguru bereit',W-110,390,19,gold,'center',167,ink,5)
 }
 function playfield(){
- const z=r.lastZone,ground=r.h(r.x),h=r.height;
- const q=launchBlend(),v=1-q,displayZoom=zoom*(1+v),rx=W*.30+W*.10*v;
- const level=375+clamp((camY-ground)*zoom,-25,19)+45*v;
- const ry=max(168,level-h*displayZoom),sy=ry+r.y*displayZoom,scroll=r.x*displayZoom-rx,rs=clamp(.24+.025*zoom,.32,.49)*(1+v);
+ const f=state==='play'&&previousView?clamp(acc/T.dt,0,1):1,prev=previousView||viewState();
+ const mix=(a,b)=>a+(b-a)*f,px=mix(prev.x,r.x),py=mix(prev.y,r.y),pa=mix(prev.a,r.a),pz=mix(prev.zoom,zoom),pc=mix(prev.camY,camY);
+ const z=r.lastZone,ground=r.h(px),h=max(0,py-ground);
+ const q=launchBlend(),v=1-q,displayZoom=pz*(1+v),rx=W*.30+W*.10*v;
+ const level=375+clamp((pc-ground)*pz,-25,19)+45*v;
+ const ry=max(168,level-h*displayZoom),sy=ry+py*displayZoom,scroll=px*displayZoom-rx,rs=clamp(.24+.025*zoom,.32,.49)*(1+v);
  const offset=launchOffset()*v;
- const curve=x=>sy-r.h((scroll+x)/displayZoom)*displayZoom;
- sky(z,r.x*5,level-48);
+ const samples=new Map();
+ const curve=x=>{if(!samples.has(x))samples.set(x,sy-r.h((scroll+x)/displayZoom)*displayZoom);return samples.get(x)};
+ sky(z,px*5,level-48);
  for(let i=max(1,ceil(scroll/displayZoom/100));i*100*displayZoom<scroll+W+36;i+=max(1,ceil(104/(displayZoom*100)))){
   const x=i*100*displayZoom-scroll,y=curve(x);
   line(x,y,x,y-64,ink,5);box(x-37,y-76,74,28,5,cream,ink,3);text(i*100+' m',x,y-61,16,ink,'center',67)
@@ -352,7 +358,7 @@ function playfield(){
   const y=curve(rx),a=r.s(r.x);
   line(rx-32*cos(a),y+32*sin(a),rx+32*cos(a),y-32*sin(a),aqua,6)
  }
- racer(rx+offset,ry-2,rs,-r.a,r.g,0,false,r.ended?2:r.vy< -14||r.fx[0]?1:0,r.x*.6,r.charge*10+r.squash*21);
+ racer(rx+offset,ry-2,rs,-pa,r.g,0,false,r.ended?2:r.vy< -14||r.fx[0]?1:0,px*.6,r.charge*10+r.squash*21);
  rig(r,rx+offset,ry-2,rs);
  if(tag&&r.age-tag.tm<1.17){
   const y=ry<230?ry+65:ry-122-17*(r.age-tag.tm);
@@ -505,6 +511,7 @@ function draw(){
 function frame(now){
  const interval=state==='launch'||state==='play'||state==='landing'?0:state==='home'||state==='shop'?30:65;
  if(now-prior<interval&&!touch&&fade<=0&&buttons.length>0){requestAnimationFrame(frame);return}
+ if(state==='play'&&prior){const ms=now-prior;frameStats.count++;frameStats.sum+=ms;frameStats.max=max(frameStats.max,ms);if(ms>20)frameStats.slow++}
  const dt=clamp((now-prior)*.001,0,.085);prior=now;if(state!=='pause')t+=dt;fade-=dt;
  update(dt);audio.tick();draw();requestAnimationFrame(frame)
 }

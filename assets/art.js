@@ -261,6 +261,7 @@ function symbol(k,x,y,size){
   p('M-8 -9 V2 C-8 15 8 15 8 2 V-9',null,ink,9);p('M-8 -9 V2 C-8 15 8 15 8 2 V-9',null,'#f14343',5);
   for(let i of [-8,8])line(i,-9,i,-6,white,5);break;
  case 6:partIcon(2,0,0,.73);break;
+ case 8:oval(0,0,12,12,orange,ink,2);oval(-4,-5,4,3,cream);break;
  case 7:box(-12,-10,24,21,5,aqua,ink,2);line(-6,0,6,0,white,5);line(0,-6,0,6,white,5);break
  }
  end()

@@ -121,16 +121,26 @@ with sync_playwright() as pw:
             selected=0;draw();
             save.hits.fill(1);album();
             for(page=0;page<=3;page++)
-                for(detail=0;detail<(page===0?8:1);detail++)draw();
+                for(detail=0;detail<(page===0?9:1);detail++)draw();
             start();r.launch(1);go('play');
             for(let i=0;i<T.districts.length;i++){
                 r.lastZone=i;r.x=r.best=T.districts[i][0];r.y=r.h(r.x)+15;
-                eventMsg('item',i%8);draw();
+                eventMsg('item',i%9);draw();
             }
             finish()
         }""")
         screen('result')
         assert ev('save.best>=5900 && save.owned.every((v,i)=>v===T.cap(i))')
+        ev("go('home');returnTo='home';go('settings')")
+        screen('settings')
+        tap(width/2,427,'reset')
+        tap(width/2-150,353,'settings')
+        assert ev('save.cash>0')
+        tap(width/2,427,'reset')
+        tap(width/2+150,353,'home')
+        assert ev('save.cash===0 && save.runs===0 && save.owned.every(v=>v===0) && !save.music')
+        p.reload();screen('home')
+        assert ev('save.cash===0 && !save.music')
         assert not errors,errors
         print(width,'ok')
         p.close()
