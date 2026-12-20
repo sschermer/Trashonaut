@@ -247,7 +247,7 @@ class Run{
   const s=this.a,z=zone(this.x),ice=z===3?.35:1,friction=ice*(1.55/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0));
   let v=this.vx*cos(s)+this.vy*sin(s);
   const grav=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
-  v+=(-grav*sin(s)-.0024/mult(this.g[4])*v*abs(v)+(this.fx[0]?16:0))*dt;
+  v+=(-grav*sin(s)-.0024/mult(this.g[4])*v*abs(v)-Math.sign(v)*.009*max(0,abs(v)-18)**2+(this.fx[0]?16:0))*dt;
   v=Math.sign(v)*max(0,abs(v)-friction*dt);
   const dx=v*cos(s)*dt,x=this.x+dx,ns=this.s(x);
   if(dx&&v*v*(ns-s)*cos(s)/dx < -grav*cos(s)-.2){
@@ -289,7 +289,8 @@ class Run{
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
   const z=zone(this.x),g=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
   const [ax,ay]=this.flightForce(g);
-  this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx+ax)*dt;
+  const fastDrag=this.firstContact?Math.sign(this.vx)*.009*max(0,abs(this.vx)-18)**2:0;
+  this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx+ax-fastDrag)*dt;
   this.vy+=((this.fx[0]?13*sin(this.a):0)+ay+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
   if(this.fx[2]&&this.vy<0)this.vy*=Math.exp(-gravity*dt/(3.8-.1*this.g[12]));
   const steps=Math.ceil(max(1,this.speed*dt/.32));
