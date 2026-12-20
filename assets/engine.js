@@ -104,7 +104,7 @@ class Run{
   this.hills=[[4.1,.046],[1.6,.096],[6,.017],[.55,.14]].map(([a,f])=>[a,f*(.85+.28*random()),TAU*random()]);
   Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
    age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springFlight:false,
-   ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landings:0,
+   ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landingBoost:0,landings:0,
    flips:0,coins:0,rescues:0,impact:0,error:0,lastZone:0,revisions:[0,0,0,0],slots:[null,null,null,null],temp:0,
    hits:Array(items.length).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(items.length).fill(0),
    duration:[3+.2*g[10],.42,5,.56,5+.1*g[14],8,Infinity,Infinity,Infinity],bagFlash:0,squash:0});
@@ -192,7 +192,7 @@ class Run{
    this.flips+=turns;this.coins+=5*turns;
    this.landings++;this.squash=good?.45:1;
    if(good&&eligible){
-    this.clean++;if(perfect)this.perfect++;
+    this.clean++;if(perfect){this.perfect++;this.landingBoost=.65}
     
     v*=perfect?1.09: .97;
     v+=Math.sign(v||1)*(min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4)
@@ -258,7 +258,7 @@ class Run{
   if(!this.launched||this.ended)return;
   this.age+=dt;
   if(this.noLaunch){this.still+=dt;if(this.still>=1-1e-9){this.ended=true;this.reason='Kein Abschuss · 1 Sekunde'}return}
-  this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
+  this.landingBoost=max(0,this.landingBoost-dt);this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
   if(this.R)this.charge=min(1,this.charge+dt*4.65);
   if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
   else if(this.ground)this.groundStep();

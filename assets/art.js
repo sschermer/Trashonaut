@@ -264,6 +264,7 @@ function token(id,x,y,k=1){
 function rig(r,x,y,size){
  const f=r.fx;
  at(x,y,size,-r.a);
+ if(r.landingBoost>0){c.save();c.globalAlpha=Math.min(1,r.landingBoost/.35);for(let i=0;i<5;i++){const y=-110+i*23;line(-85,y,-220-i*12,y,cream,8);line(-95,y,-205-i*12,y,aqua,4)}c.restore()}
  if(f[0]){
   at(-53,-63,1+ r.g[10]*.035,0);
   p('M0 0 L-149 -33 -128 -9 -180 -2 -147 8 -165 26Z',white,'#8bdcee',4);

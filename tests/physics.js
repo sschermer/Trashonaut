@@ -81,3 +81,6 @@ console.log('Contacts, turns, inventory, rescue, rollback and payout OK')
 r=setup();r.y=1000;r.g[8]=10;r.pedal('L',true);step(r,150);assert(r.completedTurns>=1);r.a=0;r.land();assert(r.flips>=1);
 r=setup();r.y=1000;r.collect(2);step(r,601);assert.equal(r.fx[2],0);
 r=setup();r.collect(8);assert(!r.fx[8]);r.use(0);r.a=Math.PI;r.vy=-30;r.turn=2*Math.PI;r.collect(7);r.collect(6);r.land();assert(!r.ended&&!r.ground&&!r.fx[8]&&r.vy>=30&&r.vx===20&&r.perfect===1&&r.flips===1&&r.fx[7]&&r.fx[6]);
+
+for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){const r=setup();r.y=1000;r.a=a;r.vx=r.vy=0;r.fx[0]=1;r.airStep();const g=9.81;assert(Math.abs(r.vx-13*Math.cos(a)*T.dt)<1e-8);}
+r=setup();r.land();assert(r.landingBoost>0);

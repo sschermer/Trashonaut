@@ -103,20 +103,22 @@ function workshop(){
  }
  const i=selected,l=save.owned[i],lv=save.gear[i],x=xx+rw/2;
  box(xx,93,rw,359,18,'#d7f3ee',ink,4);
- box(xx+10,103,rw-20,137,12,'#9bdbd6');
- oval(x,223,74,7,'#18253936');if(i>=10)token(i-10,x,170,2.7);else racer(x,222,.53,-.06,save.gear,0,false,0,t);
- text(T.partName(i,lv),x,262,24,ink,'center',rw-24);
- text(T.parts[i][1],x,288,18,'#335473','center',rw-28,'',2,true);
+ box(xx+10,103,rw-20,91,12,'#9bdbd6');
+ oval(x,183,74,7,'#18253936');if(i>=10)token(i-10,x,145,1.8);else racer(x,183,.36,-.06,save.gear,0,false,0,t);
+ text(T.partName(i,lv),x,213,24,ink,'center',rw-24);
+ text(T.parts[i][1],x,239,17,'#335473','center',rw-28,'',2,true);
  if(l>0){
   button(xx+16,307,47,37,'–',lv>0?()=>{save.gear[i]--;store()}:null,cream,22);
   button(xx+rw-63,307,47,37,'+',lv<l?()=>{save.gear[i]++;store()}:null,cream,22);
  }
+ text('Aktiv '+lv+': '+T.value(i,lv),x,271,17,ink,'center',rw-24);
+ text('Gekauft '+l+': '+T.value(i,l),x,291,17,ink,'center',rw-24);
  text('Montiert: '+lv+' von '+l,x,328,18,ink,'center',rw-137);
  if(l<T.cap(i)){
-  text('Danach   '+T.value(i,l+1),x,371,19,'#20534e','center',rw-24);
+  text('Nächste Stufe '+(l+1)+': '+T.value(i,l+1),x,371,19,'#20534e','center',rw-24);
   button(xx+13,391,rw-26,46,'Kaufen & einbauen  ·  '+T.cost(l)+' P',save.cash>=T.cost(l)?buy:null,gold,20)
  }else text('Komplett ausgebaut!',x,399,24,'#117663');
- text(T.value(i,lv),23,495,22,cream,'left',w*.56);
+
  button(xx,469,rw,48,'Abflug!',start,gold,24);
  button(23+w*.6,469,w*.39-4,48,'Album',album,cream,20)
 }
@@ -188,7 +190,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.1.4    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.1.5    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -282,7 +284,7 @@ function instruments(){
  const z=r.lastZone;
  box(18,16,231,65,16,ink);
  text(round(r.best)+' m',33,39,28,gold,'left',112);
- text(round(r.speed*3.6)+' km/h',234,39,18,cream,'right',92);
+ c.save();c.globalAlpha=.55;text(round(r.speed*3.6)+' km/h',W*.57,210,56,white,'center',W*.38,ink,5);c.restore();
  const angle=T.norm(r.a-r.s(r.x))*180/PI;
  text('Höhe '+round(r.height)+' m',33,64,16,cream,'left',105);
  text('Hang '+round(angle)+'°',234,64,16,abs(angle)>=90?orange:aqua,'right',98);
