@@ -1,10 +1,10 @@
-# Trashonaut 2.1.0
+# Trashonaut 2.1.1
 
 Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Acht Welten vom Schrottplatz bis ins Dimensionschaos. Danach läuft die Rekordjagd weiter.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.1.0 (Versionscode 9) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.1.1 (Versionscode 10) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
@@ -36,3 +36,6 @@ Linux mit JDK 17, zip, Android SDK Platform 35 und Build Tools 35.0.0. ANDROID_H
 Die Node-Tests in tests/ prüfen Abschuss, Physik, Migration und 1.200 Vergleichsfahrten. Die Strategien sind reproduzierbare Testeingaben. Die Zeitgrenze der Simulation dient nur der Fehlererkennung. Die Android-App hat keine Rundengrenze. tests/interface.py und tests/package.py benötigen Playwright und Chromium, optional über CHROME. tests/android_smoke.py benötigt einen Android-Emulator mit adb. GitHub Actions prüft die signierte Fassung und veröffentlicht das Prerelease erst nach den Tests.
 
 Lilita One von Juan Montoreano. Schrift und SIL Open Font License liegen unter assets/Lilita.ttf und assets/OFL.txt.
+
+## 2.1.1
+R12: Gemeinsame Abschuss- und Fahrdarstellung. R13: Weltfeste Bodenstrukturen.

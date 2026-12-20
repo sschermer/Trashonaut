@@ -22,7 +22,6 @@ function unhook(){
  if(firedAt===null){drawSince=null;pull=0;bandTier=-1}
 }
 const grades=['Noch locker …','Ordentlich!','Gut!','Sehr gut!','Perfekt!'];
-function recoilDuration(){return r.grade===4?.46:.28}
 function animateLaunch(){
  if(drawSince!==null){
   pull=T.tension((performance.now()-drawSince)/1000);
@@ -32,7 +31,7 @@ function animateLaunch(){
  }
 }
 function launchBlend(){
- if(firedAt===null)return 0;
+ if(firedAt===null)return state==='launch'?0:1;
  const u=clamp((t-firedAt)/.65,0,1);return u*u*(3-2*u)
 }
 function launchOffset(){return -W*.12*pull}

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import os
 
 root = Path(__file__).resolve().parents[1]
-apk = root/'build/Trashonaut-2.1.0.apk'
+apk = root/'build/Trashonaut-2.1.1.apk'
 origin = 'https://appassets.androidplatform.net/'
 with ZipFile(apk) as archive:
     assert archive.testzip() is None
