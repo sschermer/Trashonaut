@@ -67,7 +67,7 @@ function home(){
  button(mx-u/2,292,u,75,save.runs?'Wieder abheben':'Abflug!',start,gold,36,(x,y)=>{at(x+7,y,1.13);p('M-9 -14 L13 0 -9 14Z',ink,ink,3);end()});
  button(mx-u/2,388,u*.55-6,57,'Werkstatt',shop,aqua,23,(x,y)=>partIcon(2,x,y,.81));
  button(mx+u*.05+6,388,u*.45-6,57,'Album',album,cream,23,(x,y)=>star(x-3,y,13));
- if(save.owned.some((l,i)=>l<T.cap(i)&&T.cost(l)<=save.cash))oval(mx+u*.05-12,392,9,9,orange,ink,3);
+ if(save.owned.some((l,i)=>T.unlocked(save,i)&&l<T.cap(i)&&T.cost(l)<=save.cash))oval(mx+u*.05-12,392,9,9,orange,ink,3);
  text('↓  Für Updates herunterziehen',W/2,40,17,ink,'center',W-685);
  if(touch&&touch.y<84&&touch.dy>10)sticker(W/2,83,1.3,touch.dy>72?'Loslassen!':'Weiter ziehen',aqua);
  let next=T.nextMilestone(save.milestoneBest||0);
@@ -77,46 +77,56 @@ function home(){
  }else sticker(rx,483,.95,'Ziel: 100 m',cream)
  text(T.stages[T.stage(save.owned)],rx,433,18,cream,'center',255,ink,4)
 }
-function shop(){selected=save.owned.findIndex((l,i)=>l<T.cap(i)&&T.cost(l)<=save.cash);if(selected<0)selected=0;go('shop')}
+function shop(){selected=save.owned.findIndex((l,i)=>T.unlocked(save,i)&&l<T.cap(i)&&T.cost(l)<=save.cash);if(selected<0)selected=0;go('shop')}
 function buy(){
- let i=selected,l=save.owned[i];if(l>=T.cap(i)||save.cash<T.cost(l))return;
+ let i=selected,l=save.owned[i];if(!T.unlocked(save,i)||l>=T.cap(i)||save.cash<T.cost(l))return;
  const oldStage=T.stage(save.owned);save.cash-=T.cost(l);save.owned[i]++;save.gear[i]=l+1;store();audio.play('buy');tell(T.stage(save.owned)>oldStage?'Neue Stufe: '+T.stages[T.stage(save.owned)]:'Eingebaut!  '+T.partName(i,l+1))
 }
 function workshop(){
  menuScreen('Werkstatt');
  const w=W*.54-21,cw=(w-14)/2,xx=W*.54+19,rw=W-xx-24;
- const tab=selected<8?0:selected<10?1:2,offset=[0,8,10][tab];
- for(let j=0;j<3;j++)button(23+j*w/3,88,w/3-6,43,['Tonne','Extras','Items'][j],()=>{selected=[0,8,10][j]},j===tab?gold:aqua,20);
- for(let j=0;j<[8,2,7][tab];j++){
+ const tab=selected<8?0:selected<10?1:selected<T.WING?2:3,offset=[0,8,10,T.WING][tab];
+ for(let j=0;j<4;j++)button(23+j*w/4,88,w/4-6,43,['Tonne','Extras','Items','Flug'][j],()=>{selected=[0,8,10,T.WING][j]},j===tab?gold:aqua,20);
+ for(let j=0;j<[8,2,7,2][tab];j++){
   const i=offset+j;
   const x=23+j%2*(cw+10),y=149+floor(j/2)*78,l=save.owned[i],active=i===selected;
   hot(x,y,cw,69,()=>{selected=i});
   box(x,y+4,cw,69,14,'#101929');
   box(x,y,cw,69,14,active?gold:cream,ink,3);
-  if(i>=10)token(i-10,x+27,y+28,.88);else partIcon(i===9?2:i===8?7:i,x+28,y+30,.99);
+  if(i>=T.WING)flightIcon(i,x+27,y+28,.9);else if(i>=10)token(i-10,x+27,y+28,.88);else partIcon(i===9?2:i===8?7:i,x+28,y+30,.99);
   text(T.parts[i][0],x+52,y+25,21,ink,'left',cw-67);
-  let cost=l===T.cap(i)?'Max.':T.cost(l)+' P';
-  text('Stufe '+save.gear[i],x+52,y+47,15,ink,'left');
+  let cost=!T.unlocked(save,i)?'Gesperrt':l===T.cap(i)?'Max.':T.cost(l)+' P';
+  text('Stufe '+save.gear[i]+'/'+l,x+52,y+47,15,ink,'left');
   text(cost,x+cw-12,y+47,16,l===T.cap(i)||save.cash>=T.cost(l)?'#08755e':'#955038','right');
   let dx=(cw-24)/T.cap(i);
   for(let n=0;n<T.cap(i);n++)box(x+12+n*dx,y+56,dx-3,6,3,n<save.gear[i]?ink:n<l?'#459396':'#17233830')
  }
+ if(tab===3){
+  text('Startflug · bis zum ersten Bodenkontakt',23,329,19,cream,'left',w-8);
+  text('Flügel kaufen → Flugantrieb freischalten.',23,359,17,fog,'left',w-8);
+  if(!save.gear[T.WING]&&save.owned[T.DRIVE])text('Ohne montierte Flügel bleibt der Antrieb aus.',23,391,16,gold,'left',w-8);
+ }
  const i=selected,l=save.owned[i],lv=save.gear[i],x=xx+rw/2;
  box(xx,93,rw,359,18,'#d7f3ee',ink,4);
  box(xx+10,103,rw-20,137,12,'#9bdbd6');
- oval(x,223,74,7,'#18253936');if(i>=10)token(i-10,x,170,2.7);else racer(x,222,.53,-.06,save.gear,0,false,0,t);
+ oval(x,223,74,7,'#18253936');
+ if(i>=T.WING){
+  racer(x,222,.48,-.06,save.gear,0,false,0,t);
+  const preview=save.gear.slice();preview[i]=lv||1;if(i===T.DRIVE)preview[T.WING]=preview[T.WING]||1;
+  flightRig(x,222,.48,-.06,...T.flightGear(preview),false,0);
+ }else if(i>=10)token(i-10,x,170,2.7);else racer(x,222,.53,-.06,save.gear,0,false,0,t);
  text(T.partName(i,lv),x,262,24,ink,'center',rw-24);
- text(T.parts[i][1],x,288,18,'#335473','center',rw-28,'',2,true);
+ text(i===T.DRIVE&&lv?T.drives[lv][5]:T.parts[i][1],x,288,18,'#335473','center',rw-28,'',2,true);
  if(l>0){
   button(xx+16,307,47,37,'–',lv>0?()=>{save.gear[i]--;store()}:null,cream,22);
   button(xx+rw-63,307,47,37,'+',lv<l?()=>{save.gear[i]++;store()}:null,cream,22);
  }
  text('Montiert: '+lv+' von '+l,x,328,18,ink,'center',rw-137);
- if(l<T.cap(i)){
+ if(!T.unlocked(save,i)){text('Erst Tragflächen kaufen!',x,399,23,'#955038','center',rw-24)}else if(l<T.cap(i)){
   text('Danach   '+T.value(i,l+1),x,371,19,'#20534e','center',rw-24);
   button(xx+13,391,rw-26,46,'Kaufen & einbauen  ·  '+T.cost(l)+' P',save.cash>=T.cost(l)?buy:null,gold,20)
  }else text('Komplett ausgebaut!',x,399,24,'#117663');
- text(T.value(i,lv),23,495,22,cream,'left',w*.56);
+ text('Aktuell: '+T.value(i,lv),23,tab===3?428:495,tab===3?18:22,cream,'left',tab===3?w-10:w*.56);
  button(xx,469,rw,48,'Abflug!',start,gold,24);
  button(23+w*.6,469,w*.39-4,48,'Album',album,cream,20)
 }
@@ -171,7 +181,7 @@ function journal(){
    text(desc,x+51,y+53,16,save.badges.includes(n)?ink:'#b7d5de','left',w-63,'',1,true)
   })
  }else{
-  let stats=[['Rekord',round(save.best)+' m'],['Gesamtstrecke',(save.total/1000).toFixed(2).replace('.',',')+' km'],['Fahrten',save.runs],['Spitzentempo',round(save.top)+' km/h'],['Flughöhe',round(save.alt)+' m'],['Beste Landungen pro Fahrt',save.clean],['Gekaufte Stufen',save.owned.reduce((a,b)=>a+b)+'/161'],['Funde',save.hits.reduce((a,b)=>a+b)],['Weiteste Welt',T.districts[save.world][1]],['Saltos',save.flips],['Gute Landungen',save.goodTotal],['Airbagrettungen',save.rescues]];
+  let stats=[['Rekord',round(save.best)+' m'],['Gesamtstrecke',(save.total/1000).toFixed(2).replace('.',',')+' km'],['Fahrten',save.runs],['Spitzentempo',round(save.top)+' km/h'],['Flughöhe',round(save.alt)+' m'],['Beste Landungen pro Fahrt',save.clean],['Gekaufte Stufen',save.owned.reduce((a,b)=>a+b)+'/'+T.totalLevels],['Funde',save.hits.reduce((a,b)=>a+b)],['Weiteste Welt',T.districts[save.world][1]],['Saltos',save.flips],['Gute Landungen',save.goodTotal],['Airbagrettungen',save.rescues]];
   let w=(W-68)/3;
   stats.forEach(([n,v],i)=>{
    let x=22+i%3*(w+12),y=159+floor(i/3)*93;
@@ -188,14 +198,14 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  text('Spielstand und Einstellungen werden auf diesem Gerät gespeichert.',x,431,18,cream,'center',W-70,'',1,true);
- text('Trashonaut   •   2.1.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.2.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function help(){
  menuScreen('Flugschule');
  const rows=[
  ['01','Halten und loslassen','Je weiter rechts, desto schneller. Verpasst? Weiter halten!'],
  ['02','Am Boden','Links bremst. Rechts kurz spannen und am Boden loslassen.'],
- ['03','In der Luft','Links dreht zurück, rechts vor. Beide stoppen die Drehung.'],
+ ['03','In der Luft','Links dreht zurück, rechts vor. Beide stoppen die Drehung. Flügel: flach gleiten.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
  ['05','Items unten antippen','4. Platz für 5 s. Schirm oben schließen. Stillstand? 3 s zum Retten!']
  ];
@@ -212,6 +222,9 @@ function shower(col,num,kind){
 }
 function eventMsg(kind,n){
  const tm=r.age;
+ if(kind==='detach'||kind==='engineOff'){
+  audio.play(kind);messages.unshift({label:n,tm,k:null});messages.length=min(messages.length,3);shower(cream,12,true);return
+ }
  if(kind==='milestone'){audio.play('record');messages.unshift({label:'Meilenstein  +'+n+' P',tm,k:null});messages.length=min(messages.length,3);shower(gold,15,true);return}
  if(['item','use','lost','off','zone'].includes(kind)){
   const item=T.items[n],auto=n>=3,action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
@@ -262,7 +275,13 @@ function instruments(){
  const z=r.lastZone;
  box(18,16,231,65,16,ink);
  text(round(r.best)+' m',33,39,28,gold,'left',112);
- text(round(r.speed*3.6)+' km/h',234,39,18,cream,'right',92);
+ text(round(abs(r.vx)*3.6)+' km/h',W/2,125,36,'#ffffffa8','center',210,'#19243880',5);
+ if(r.flightActive){
+  const y=170;
+  box(W/2-106,y,212,51,12,'#192438b8');
+  text(r.stall?'STRÖMUNGSABRISS!':'Startflug',W/2,y+14,17,r.stall?orange:aqua);
+  if(r.drive){const ratio=r.engineLeft/T.drives[r.drive][3];box(W/2-89,y+30,178,11,5,'#506372');if(ratio>0)box(W/2-89,y+30,178*ratio,11,5,gold);text(r.engineLeft.toFixed(1)+' s',W/2,y+36,13,white,'center',120,ink,3)}
+ }
  const angle=T.norm(r.a-r.s(r.x))*180/PI;
  text('Höhe '+round(r.height)+' m',33,64,16,cream,'left',105);
  text('Hang '+round(angle)+'°',234,64,16,abs(angle)>=90?orange:aqua,'right',98);
@@ -333,6 +352,11 @@ function playfield(){
   line(rx-32*cos(a),y+32*sin(a),rx+32*cos(a),y-32*sin(a),aqua,6)
  }
  racer(rx,ry-2,rs,-r.a,r.g,0,false,r.ended?2:r.vy< -14||r.fx[0]?1:0,r.x*.6,r.charge*10+r.squash*21);
+ if(r.flightActive)flightRig(rx,ry-2,rs,-r.a,r.wing,r.drive,r.engineLeft>0,0);
+ if(r.detach&&r.age-r.detach.age<1.6){
+  const d=r.detach,a=r.age-d.age,px=d.x*zoom-scroll+d.vx*.6*a*zoom,py=sy-d.y*zoom+55*a*a;
+  flightRig(px,py,rs,-d.a+a*3,r.wing,r.drive,false,a);
+ }
  rig(r,rx,ry-2,rs);
  if(tag&&r.age-tag.tm<1.17){
   const y=ry<230?ry+65:ry-122-17*(r.age-tag.tm);
@@ -488,3 +512,4 @@ function frame(now){
  update(dt);audio.tick();draw();requestAnimationFrame(frame)
 }
 document.fonts.load('24px Lilita').catch(()=>{}).then(()=>requestAnimationFrame(frame));
+
