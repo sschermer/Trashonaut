@@ -37,12 +37,13 @@ archiveNames.push(...events.map(e=>e[0]));
 const items=[
  ['Brandschutzbeauftragter','Für die sachgemäße Verwendung fehlt uns leider die Zeit.','Lenkbarer Schub','Löscher'],
  ['Rohrfrei','Beseitigt Verstopfungen und Bodenkontakt.','Senkrechter Druckstoß','Rohrfrei'],
- ['Schlechtwetterversicherung','Schäden durch unsachgemäße Erdannäherung ausgeschlossen.','Bremst den Fall · oben schließen','Schirm'],
+ ['Schlechtwetterversicherung','Schäden durch unsachgemäße Erdannäherung ausgeschlossen.','Bremst den Fall für 5 Sekunden','Schirm'],
  ['Strom vom Nachbarn','Solange er seine Rechnung bezahlt.','Sofort schneller','Strom'],
  ['Heiße Luft aus Berlin','Seit Jahrzehnten in ausreichender Menge verfügbar.','Auftrieb','Ballon'],
  ['Pfandbeauftragter','Andere sehen Müll. Du siehst Altersvorsorge.','Zieht Funde an','Magnet'],
  ['Bandscheibenvorfall','Von neun von zehn Orthopäden abgelehnt.','Federt die nächste Landung ab','Federn'],
- ['Rundum-sorglos-Paket','Für den Fall der Fälle.','Rettet einmal bei Kopflandung','Airbag']
+ ['Rundum-sorglos-Paket','Für den Fall der Fälle.','Rettet einmal bei Kopflandung','Airbag'],
+ ['Flummi','Die Erdanziehung hat kurz Urlaub.','Nächster Aufprall wird zum Rückprall','Flummi']
 ];
 parts.push(['Rotation','Schneller drehen · mit ± dosieren'],['Känguru mit TÜV','Speichert Aufprallkraft bis zum Sprung'],
  ...items.slice(0,7).map((v,i)=>[v[3],['Längerer Schub','Kräftigerer Druckstoß','Langsamer sinken','Stärkerer Stromstoß','Längerer Auftrieb','Größerer Fangradius','Stärkerer Rücksprung'][i]]));
@@ -88,7 +89,7 @@ const badges=[
  ['Fahrtenbuch','10 Fahrten abschließen',s=>s.runs>=10],
  ['Tonnenweise PS','Ein Bauteil auf Stufe 10',s=>s.owned.includes(10)],
  ['Ortsunkundig','Alle zehn Welten erreichen',s=>s.world>=districts.length-1],
- ['Fundbüro','Alle 8 Fundstücke entdecken',s=>s.hits.every(Boolean)],
+ ['Fundbüro','Alle 9 Fundstücke entdecken',s=>s.hits.every(Boolean)],
  ['Augenzeuge','Einen Airbag auslösen',s=>s.rescues>0],
  ['Fernverkehr','100 km insgesamt fahren',s=>s.total>=100000],
  ['Vollausstattung','Alle 80 Stufen kaufen',s=>s.owned.slice(0,8).every(x=>x===10)],
@@ -121,18 +122,18 @@ const dt=1/120;
 const TAU=2*PI,rad=PI/180,gravity=19;
 const norm=a=>Math.atan2(sin(a),cos(a));
 const spawnLead=(width,z,nextZ)=>(width*.70+48)/min(z,nextZ);
-const kind=random=>random()<.02?7:floor(random()*7);
+const kind=random=>random()<.02?7:[0,1,2,3,4,5,6,8][floor(random()*8)];
 class Run{
  constructor(gear,seed,emit=()=>{}){
   const g=parts.map((_,i)=>gear[i]||0),random=rng(seed^0x753a82cc);
   // Random phases and wavelengths, continuous across district boundaries.
   this.hills=[[4.1,.046],[1.6,.096],[6,.017],[.55,.14]].map(([a,f])=>[a,f*(.85+.28*random()),TAU*random()]);
   Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
-   age:0,grade:0,airtime:0,turn:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springFlight:false,
-   ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landings:0,
+   age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springFlight:false,
+   ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landingBoost:0,landings:0,
    flips:0,coins:0,rescues:0,impact:0,error:0,lastZone:0,revisions:[0,0,0,0],slots:[null,null,null,null],temp:0,
-   hits:Array(8).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(8).fill(0),
-   duration:[3+.2*g[10],.42,Infinity,.56,5+.1*g[14],8,Infinity,Infinity],bagFlash:0,squash:0});
+   hits:Array(items.length).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(items.length).fill(0),
+   duration:[3+.2*g[10],.42,5,.56,5+.1*g[14],8,Infinity,Infinity,Infinity],bagFlash:0,squash:0});
   const [wing,drive]=flightGear(g);
   Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,detach:null,firstContact:false});
   this.next=2+2*this.random()
@@ -148,13 +149,14 @@ class Run{
  get height(){return max(0,this.y-this.h(this.x))}
  launch(pull){
   if(this.launched)return;
-  this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(pull);
+  this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(Math.round(clamp(pull,0,1)*100)/100);
+  pull=Math.round(clamp(pull,0,1)*100)/100;
   const mass=1+wings[this.wing][3]+drives[this.drive][4];
-  const v=36*mult(this.g[0])*clamp(pull,0,1)/sqrt(mass);
+  const v=36*mult(this.g[0])*pull*(pull===1?1.05:1)/sqrt(mass);
   this.flightActive=this.wing>0&&pull>0;
   this.engineLeft=this.flightActive?drives[this.drive][3]:0;
   this.pull=clamp(pull,0,1);
-  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v;
+  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=abs(this.vx);
   if(this.pull===0){this.a=this.s(this.x);this.ground=true;this.noLaunch=true}
  }
  pedal(side,on,cancel=false){
@@ -175,7 +177,7 @@ class Run{
   if(this.ended)return;
   if(k===7&&this.fx[7]){this.emit('lost',k);return}
   this.hits[k]++;
-  if(k<3){
+  if(k===0||k===1||k===8){
    let i=this.slots.indexOf(null);if(i<0){i=3;this.emit('lost',this.slots[3])}
    this.revisions[i]++;this.slots[i]=k;if(i===3)this.temp=5
   }else{
@@ -210,11 +212,14 @@ class Run{
     this.emit('detach','Flugausrüstung abgeworfen!')
    }
   }
-  const s=this.s(this.x),e=abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
+  const bounce=!!this.fx[8],horizontal=this.vx;
+  const s=this.s(this.x),e=bounce?0:abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
   let v=this.vx*cos(s)+this.vy*sin(s);
   this.impact=n;this.error=e;this.y=this.h(this.x);
-  const turns=floor((abs(this.turn)+1e-9)/TAU),real=this.airtime>.24;
+  const turns=this.completedTurns+floor((abs(this.turn)+1e-9)/TAU),real=bounce||this.airtime>.24;
+  this.completedTurns=0;
   this.airtime=this.turn=this.w=0;this.springFlight=false;
+  if(bounce)this.fx[8]=0;
   if(e>=PI/2-1e-12){
    if(!this.fx[7]){this.ended=true;this.reason='Kopflandung · '+Math.round(e/rad)+'°';this.emit('crash',this.reason);return}
    this.fx[7]=0;this.bagFlash=.66;this.rescues++;this.a=s+20*rad;
@@ -222,12 +227,13 @@ class Run{
    this.ground=false;this.emit('bag','Airbag!');return
   }
   const hard=n/mult(this.g[7]),perfect=e<=8*rad,good=perfect||e<=25*rad&&hard<=16;
-  const eligible=real&&this.x>this.frontier+4;
+  const eligible=real&&(bounce||this.x>this.frontier+4);
   if(real){
+   this.flips+=turns;this.coins+=5*turns;
    this.landings++;this.squash=good?.45:1;
    if(good&&eligible){
-    this.clean++;if(perfect)this.perfect++;
-    this.flips+=turns;this.coins+=5*turns;
+    this.clean++;if(perfect){this.perfect++;this.landingBoost=.65}
+    
     v*=perfect?1+.13/(1+(abs(v)/35)**2): .97;
     v+=Math.sign(v||1)*(min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4)
    }else if(good)v*=.97;
@@ -239,6 +245,9 @@ class Run{
   }else v*=.997;
   if(this.g[9]&&real)this.stored=min(10,n*.45);
   this.roll(v,s);this.ground=true;
+  if(bounce){
+   this.vx=horizontal;this.vy=max(30,18+this.g[16],min(65,n*.95),horizontal*Math.tan(s)+30);this.ground=false;this.still=0;this.emit('spring','Flummi · perfekte Landung!');return
+  }
   if(this.fx[6]){
    this.fx[6]=0;this.vy+=15+this.g[16];this.ground=false;this.emit('spring','Boing!')
   }
@@ -285,6 +294,7 @@ class Run{
   const target=(Number(this.L)-Number(this.R))*TAU*(1+.2*this.g[8])/3;
   this.w+=(target-this.w)*dt*(this.L&&this.R?32:target?10:5);
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
+  while(abs(this.turn)>=TAU){this.completedTurns++;this.turn-=Math.sign(this.turn)*TAU;this.emit('good',this.completedTurns+'× Salto!')}
   const dragBase=.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
   const z=zone(this.x),g=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
@@ -315,24 +325,24 @@ class Run{
  step(){
   if(!this.launched||this.ended)return;
   this.age+=dt;
-  if(this.noLaunch){this.still+=dt;if(this.still>=3-1e-9){this.ended=true;this.reason='Kein Abschuss · 3 Sekunden'}return}
-  this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
+  if(this.noLaunch){this.still+=dt;if(this.still>=1-1e-9){this.ended=true;this.reason='Kein Abschuss · 1 Sekunde'}return}
+  this.landingBoost=max(0,this.landingBoost-dt);this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
   if(this.R)this.charge=min(1,this.charge+dt*4.65);
   if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
   else if(this.ground)this.groundStep();
   if(!this.ground)this.airStep();
-  this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,this.speed);
+  this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,abs(this.vx));
   if(this.nextGoal&&this.best>=this.nextGoal){let sum=0;while(this.best>=this.nextGoal){sum+=this.nextGoal;this.nextGoal=nextMilestone(this.nextGoal)}this.emit('milestone',sum)}
   const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
   if(this.ended)return;
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[1])||
      (this.ground&&this.speed<.08&&abs(gravity*(zone(this.x)===6?.65:zone(this.x)===7?.7+.25*(.5+.5*sin(this.x*.003)):1)*sin(this.a))<=(zone(this.x)===3?.35:1)*(1.56/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0)))){
    this.still+=dt;
-   if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
+   if(this.still>=1-1e-9){this.ended=true;this.reason='Stillstand · 1 Sekunde';return}
   }else this.still=0;
   if(this.temp&&(this.temp-=dt)<1e-9){this.temp=0;this.emit('lost',this.slots[3]);this.slots[3]=null}
-  for(let i=0;i<8;i++)if(this.fx[i]&&(this.fx[i]-=dt)<1e-9){
-   this.fx[i]=0;if(i===0||i===4||i===5)this.emit('off',i)
+  for(let i=0;i<this.fx.length;i++)if(this.fx[i]&&(this.fx[i]-=dt)<1e-9){
+   this.fx[i]=0;if(i===0||i===2||i===4||i===5)this.emit('off',i)
   }
   this.funds()
  }
@@ -349,7 +359,7 @@ function earn(s){
 function migrate(storage){
  const read=k=>JSON.parse(storage.getItem(k)||'null');
  const current=read('trashonaut.v2.4');
- if(current){if(current.schema!==4)throw Error('Schema');for(let i=WING;i<parts.length;i++){current.owned[i]=clamp(Number.isInteger(current.owned[i])?current.owned[i]:0,0,cap(i));current.gear[i]=clamp(Number.isInteger(current.gear[i])?current.gear[i]:0,0,current.owned[i])}if(!current.owned[WING])current.owned[DRIVE]=current.gear[DRIVE]=0;current.world=zone(Math.max(current.best||0,current.history?.best||0));if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
+ if(current){if(current.schema!==4)throw Error('Schema');for(let i=WING;i<parts.length;i++){current.owned[i]=clamp(Number.isInteger(current.owned[i])?current.owned[i]:0,0,cap(i));current.gear[i]=clamp(Number.isInteger(current.gear[i])?current.gear[i]:0,0,current.owned[i])}if(!current.owned[WING])current.owned[DRIVE]=current.gear[DRIVE]=0;current.world=zone(Math.max(current.best||0,current.history?.best||0));while(current.hits.length<items.length)current.hits.push(0);if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
  const beta=read('trashonaut.v2'),old=beta?beta.history:read('trashonaut.v1'),s=fresh();
  if(old){
   if(!Array.isArray(old.gear)||!Array.isArray(old.hits))throw Error('1.x');
@@ -382,9 +392,9 @@ function settle(s,r){
  if(r.report)return r.report;
  const distance=Math.round(r.best),record=distance>s.best,firstWorld=s.world<districts.length-1&&r.lastZone===districts.length-1;
  s.runs++;s.idle=s.idle||(r.ended&&r.inputs===0);s.best=max(s.best,distance);s.total+=distance;s.world=max(s.world,r.lastZone);
- s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*3.6));s.clean=max(s.clean,r.clean);
+ s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*1.8));s.clean=max(s.clean,r.clean);
  s.flips+=r.flips;s.goodTotal+=r.clean;s.rescues+=r.rescues;
- r.hits.forEach((v,i)=>s.hits[i]+=v);
+ r.hits.forEach((v,i)=>s.hits[i]=(s.hits[i]||0)+v);
  const awards=earn(s),distanceCoins=distancePay(distance),milestoneCoins=milestoneSum(s.milestoneBest||0,r.best),otherCoins=(r.ended?40:0)+r.clean*2+r.coins+(record&&r.ended?15:0)+awards.length*25;
  s.milestoneBest=max(s.milestoneBest||0,r.best);const payout=distanceCoins+milestoneCoins+otherCoins;
  s.cash+=payout;
@@ -393,4 +403,3 @@ function settle(s,r){
 return {Run,WING,DRIVE,wings,drives,unlocked,flightGear,totalLevels,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead,mult,stage,stages,nextMilestone,distancePay,milestoneSum}
 })();
 if(typeof module!=='undefined')module.exports=T;
-

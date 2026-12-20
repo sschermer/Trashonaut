@@ -2,6 +2,8 @@
 import struct
 import subprocess
 import time
+import sys
+from pathlib import Path
 
 
 def adb(*args):
@@ -45,7 +47,45 @@ def see(name, condition, seconds=30):
     raise RuntimeError('Bildschirm nicht erkannt: ' + name)
 
 
+def home(px):
+    return px(GOLD, 100, 300, 410, 60) > .45 and px(AQUA, 100, 396, 210, 41) > .45
+
+def hud():
+    # Static numeric currency and record text, excluding animated background.
+    raw=adb('exec-out','screencap')
+    width,height,fmt=struct.unpack_from('<III',raw)
+    data=raw[-width*height*4:]
+    result=bytearray()
+    for x0,x1 in [(66,144),(210,320)]:
+        for y in range(30,53):
+            for x in range(x0,x1):
+                pos=(y*height//540*width+x*width//1080)*4
+                result.extend(data[pos:pos+3])
+    return bytes(result)
+
 if __name__ == '__main__':
+    if len(sys.argv)>1:
+        if sys.argv[1]=='--capture-save':
+            # Prior smoke test left the result screen; Android back returns home.
+            adb('shell','input','keyevent','4')
+            see('Alter Spielstand im Hauptmenü',home,50)
+            time.sleep(2)
+            Path(sys.argv[2]).write_bytes(hud())
+        elif sys.argv[1]=='--check-save':
+            adb('shell','am','start','-W','-n','de.sschermer.trashonaut/.Game')
+            see('Aktualisierter Spielstand im Hauptmenü',home,50)
+            time.sleep(2)
+            before=Path(sys.argv[2]).read_bytes()
+            after=hud()
+            assert len(before)==len(after)
+            # Same signed app and stable HUD; tolerate small rendering variations.
+            diff=sum(abs(a-b)>16 for a,b in zip(before,after))/len(before)
+            assert diff<.025, f'Guthaben/Rekord weichen ab: {diff:.3f}'
+            print('Android OK: Guthaben und Rekord nach Update erhalten',flush=True)
+        else:
+            raise ValueError(sys.argv[1])
+        sys.exit(0)
+
     adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
     adb('shell', 'wm', 'dismiss-keyguard')
     adb('shell', 'am', 'start', '-W', '-n', 'de.sschermer.trashonaut/.Game')

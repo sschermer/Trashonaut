@@ -218,21 +218,15 @@ function sky(z,scroll,base,hero=false){
  c.fillStyle=d[6];c.fillRect(0,base+8,W,540);
  for(let x=-15;x<W+45;x+=48)oval(x,base+11,30,18+sin(x)*7,d[6])
 }
-function road(z,scroll,curve){
+function road(z,scroll,curve,zoom=9){
+ const unit=zoom/9;
  const d=zonePalette(z),a=-20,b=W+30;
  c.beginPath();c.moveTo(a,H+90);
  for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x));
- c.lineTo(b,H+90);paint(z>5?'#403058':'#87544a',ink,6);
+ c.lineTo(b,H+90);paint(z>5?'#403058':'#87544a',ink,6*unit);
  c.save();c.clip();
  for(let [y,col,l] of [[15,d[6],40],[8,ink,24],[7,d[5],19],[2,'#ffffff73',4]]){
-  c.beginPath();for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x)+y);paint(null,col,l)
- }
- for(let x=-scroll%43;x<W+40;x+=43){
-  let i=floor((x+scroll)/43);
-  const y=curve(x);
-  oval(x,y+47+8*sin(i*2),8,4,'#1c173549');
-  oval(x+15,y+79+sin(i)*13,5,3,'#ffc97366');
-  if(i%3===0){line(x,y+8,x+4,y+12,d[6],2);line(x+8,y+7,x+6,y+12,d[6],2)}
+  c.beginPath();for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x)+y*unit);paint(null,col,l*unit)
  }
  c.restore()
 }
@@ -259,16 +253,18 @@ function symbol(k,x,y,size){
   p('M-8 -9 V2 C-8 15 8 15 8 2 V-9',null,ink,9);p('M-8 -9 V2 C-8 15 8 15 8 2 V-9',null,'#f14343',5);
   for(let i of [-8,8])line(i,-9,i,-6,white,5);break;
  case 6:partIcon(2,0,0,.73);break;
+ case 8:oval(0,0,12,12,orange,ink,2);oval(-4,-5,4,3,cream);break;
  case 7:box(-12,-10,24,21,5,aqua,ink,2);line(-6,0,6,0,white,5);line(0,-6,0,6,white,5);break
  }
  end()
 }
 function token(id,x,y,k=1){
- at(x,y,k);oval(0,0,21,21,id<3?gold:aqua,ink,2.7);oval(0,0,17,17,cream,ink,1.6);symbol(id,0,0,1);end()
+ at(x,y,k);oval(0,0,21,21,(id===0||id===1||id===8)?gold:aqua,ink,2.7);oval(0,0,17,17,cream,ink,1.6);symbol(id,0,0,1);end()
 }
 function rig(r,x,y,size){
  const f=r.fx;
  at(x,y,size,-r.a);
+ if(r.landingBoost>0){c.save();c.globalAlpha=Math.min(1,r.landingBoost/.35);for(let i=0;i<5;i++){const y=-110+i*23;line(-85,y,-220-i*12,y,cream,8);line(-95,y,-205-i*12,y,aqua,4)}c.restore()}
  if(f[0]){
   at(-53,-63,1+ r.g[10]*.035,0);
   p('M0 0 L-149 -33 -128 -9 -180 -2 -147 8 -165 26Z',white,'#8bdcee',4);
@@ -304,6 +300,7 @@ function rig(r,x,y,size){
    p(path,null,ink,9);p(path,null,f[6]?gold:aqua,4);line(-16,53,16,53,ink,7);end()
   }
  }
+ if(f[8]){oval(0,-65,155,155,'#71e6ff38','#8ff5ff',6);oval(-65,-160,25,11,'#ffffffaa')}
  if(f[7])symbol(7,14,-62,1.95);
  if(r.bagFlash)oval(0,-75,115,127,'#ffffffe6',ink,6);
  end()

@@ -1,20 +1,20 @@
-# Trashonaut 2.2.0
+# Trashonaut 2.2.1
 
 Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Acht Welten vom Schrottplatz bis ins Dimensionschaos. Danach läuft die Rekordjagd weiter.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.2.0 (Versionscode 10) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.2.1 (Versionscode 16) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
 ## Flugschule
 
-- Am Gummiband halten und loslassen. Die Spannung pendelt alle 2,2 Sekunden; die Startgeschwindigkeit folgt stufenlos der Position des Zeigers von null bis zur maximalen Geschwindigkeit.
+- Am Gummiband halten und loslassen. Die Spannung pendelt alle 2,2 Sekunden; die Startgeschwindigkeit folgt in 1-%-Schritten der Position des Zeigers von null bis zur maximalen Geschwindigkeit.
 - Links am Boden bremsen, in der Luft rückwärts drehen. Rechts am Boden spannen und zum Springen loslassen, im Flug vorwärts drehen und vorspannen. Beide Pedale bremsen die Drehung. Ohne Bodenkontakt löst das Loslassen keinen Sprung aus. Volle Federspannung nach rund 0,22 s. Die Feder gibt einen vertikalen Impuls unabhängig vom Fahrtempo, ohne horizontalen Geschwindigkeitsabzug.
 - Die Räder möglichst parallel zum Hang aufsetzen. Die Anzeige nennt den Winkel zum Untergrund. Eine Präzisionslandung bis 8 Grad ist unabhängig von der Aufprallhärte perfekt und gibt bei neuer Weite Schub, gelandete Saltos zusätzlich Pfand. Ab 90 Grad hilft nur der automatische Einweg-Airbag. Jeder Fund hat dafür eine Chance von 2 Prozent.
-- Funde werden rechts außerhalb des aktuellen Bildausschnitts erzeugt. Gold umrandete Funde unten antippen. Der Löscher schiebt in Blickrichtung, Rohrfrei katapultiert nach oben. Den Schirm über sein aktives Symbol oben wieder schließen. Der vierte Platz verfällt nach fünf Sekunden oder rückt in eine freie Lücke. Türkise Funde wirken automatisch.
-- Bei Stillstand bleiben drei Sekunden, um wieder in Bewegung zu kommen. Ein Federabsprung ist auch bei Tempo null möglich; senkrechte Sprünge auf der Stelle setzen den Countdown nicht zurück. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
+- Funde werden rechts außerhalb des aktuellen Bildausschnitts erzeugt. Gold umrandete Funde unten antippen. Der Löscher schiebt in Blickrichtung, Rohrfrei katapultiert nach oben. Der Schirm ist automatisch fünf Sekunden aktiv; Flummi erzwingt beim nächsten Kontakt einen Rückprall. Der vierte Platz verfällt nach fünf Sekunden oder rückt in eine freie Lücke. Türkise Funde wirken automatisch.
+- Bei Stillstand bleibt eine Sekunde, um wieder in Bewegung zu kommen. Ein Federabsprung ist auch bei Tempo null möglich; senkrechte Sprünge auf der Stelle setzen den Countdown nicht zurück. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
 - In der Werkstatt sind gekaufte Stufen mit Plus und Minus frei einstellbar. Unter Extras lässt sich das Drehtempo anpassen und die Speicherung von Aufprallenergie kaufen. Unter Items gibt es sieben getrennte Ausbaureihen. Der Airbag ist nicht käuflich.
 
 ## Startflug
@@ -23,7 +23,7 @@ In der Werkstatt unter Flug gibt es sechs Tragflächen und sieben Flugantriebe. 
 
 ## Fortschritt und Einnahmen
 
-Die Verbesserungen von Abschuss, Rädern, Feder, Luftwiderstand und Dämpfung wirken stärker und greifen in der Physik ineinander. Die Reifen verbessern auch die Bremskraft. Die optische Entwicklungsstufe richtet sich nach den bisherigen Fahrzeug- und Item-Stufen; die goldene Tonne erfordert Vollausbau.
+Die Verbesserungen von Abschuss, Rädern, Feder, Luftwiderstand und Dämpfung wirken stärker und greifen in der Physik ineinander. Die Reifen verbessern auch die Bremskraft. Die optische Entwicklungsstufe richtet sich nach allen gekauften Stufen; die goldene Tonne erfordert Vollausbau.
 
 Die gefahrene Strecke bringt abschnittsweise mehr Pfand pro Meter. Einmalige Meilensteine beginnen bei 100 m; ab 10.000 m folgen sie alle 5.000 m. Die Auswertung trennt Strecke, Meilensteine und sonstige Prämien. Bei der Übernahme eines Spielstands gelten Meilensteine bis zum bisherigen Rekord als erreicht; es gibt dafür keine nachträgliche Auszahlung.
 
@@ -41,3 +41,13 @@ Die Node-Tests in tests/ prüfen Abschuss, Physik, Migration und 1.200 Vergleich
 
 Lilita One von Juan Montoreano. Schrift und SIL Open Font License liegen unter assets/Lilita.ttf und assets/OFL.txt.
 
+## 2.1.6
+R12: Gemeinsame Abschuss- und Fahrdarstellung. R13: Weltfeste Bodenstrukturen.
+
+### R23–R25
+Pedalhinweise stehen in der Flugschule. Rettungszeit nach Stillstand: eine Sekunde. Bei exakt 100 % Abschussstärke beträgt die Startgeschwindigkeit 105 % des regulären Maximums.
+
+### R26–R29
+Sichtbare Spuren beim perfekten Landeschub. Feuerlöscher folgt in der Luft der Tonnendrehung, am Boden dem Hang. Werkstatt zeigt aktive, gekaufte und nächste Stufe. Tempo zentral halbtransparent.
+
+Tempoanzeige: Betrag der Horizontalgeschwindigkeit × 1,8; rein visueller Skalierungsfaktor 0,5 gegenüber km/h. Historische Rekorde können noch alte Werte enthalten.
