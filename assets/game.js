@@ -187,8 +187,25 @@ function settings(){
   box(x-w/2,y,w,80,14,cream,ink,3);text(n,x-w/2+24,y+41,25,ink,'left');
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
- text('Spielstand und Einstellungen werden auf diesem Gerät gespeichert.',x,431,18,cream,'center',W-70,'',1,true);
- text('Trashonaut   •   2.1.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
+ text('Trashonaut   •   2.1.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+}
+function resetScreen(){
+ menuScreen('Spielstand zurücksetzen');
+ const x=W/2;
+ box(x-310,125,620,270,20,cream,ink,4);
+ text('Wirklich von vorne beginnen?',x,170,30,ink);
+ text('Upgrades, Guthaben, Rekorde und Statistiken',x,221,22,ink);
+ text('werden unwiderruflich gelöscht.',x,252,22,ink);
+ text('Musik, Sound und Fahrhinweise bleiben erhalten.',x,295,19,ink);
+ button(x-280,327,260,52,'Abbrechen',()=>go('settings'),aqua,22);
+ button(x+20,327,260,52,'Alles löschen',resetProgress,orange,22)
+}
+function resetProgress(){
+ const next=T.fresh();
+ for(const k of ['music','fx','tips'])next[k]=save[k];
+ try{localStorage.setItem('trashonaut.v2.4',JSON.stringify(next))}catch(e){tell('Spielstand konnte nicht gelöscht werden');return}
+ save=next;r=null;report=null;selected=page=detail=0;audio.sync();go('home');tell('Spielstand zurückgesetzt')
 }
 function help(){
  menuScreen('Flugschule');
@@ -386,6 +403,7 @@ function back(){
  if(state==='play')pause();
  else if(state==='launch'){unhook();go('home')}
  else if(state==='pause')resume();
+ else if(state==='reset')go('settings');
  else if(state==='settings'||state==='help'){go(returnTo);if(returnTo==='pause')audio.sleep()}
  else if(state!=='landing')go('home');
  return true
@@ -474,7 +492,7 @@ function draw(){
  buttons=[];
  switch(state){
  case 'home':home();break;case 'shop':workshop();break;case 'album':journal();break;
- case 'help':help();break;case 'settings':settings();break;case 'pause':pauseScreen();break;
+ case 'help':help();break;case 'settings':settings();break;case 'reset':resetScreen();break;case 'pause':pauseScreen();break;
  case 'launch':launcher();break;
  case 'play':case 'landing':playfield();break;case 'result':results();break
  }
