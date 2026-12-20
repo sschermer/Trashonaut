@@ -188,7 +188,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.1.3    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.1.4    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -210,11 +210,11 @@ function resetProgress(){
 function help(){
  menuScreen('Flugschule');
  const rows=[
- ['01','Halten und loslassen','Je weiter rechts, desto schneller. Verpasst? Weiter halten!'],
- ['02','Am Boden','Links bremst. Rechts kurz spannen und am Boden loslassen.'],
- ['03','In der Luft','Links dreht zurück, rechts vor. Beide stoppen die Drehung.'],
+ ['01','Halten und loslassen','Je weiter rechts, desto schneller. 100 %: +5 % Schub!'],
+ ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
+ ['03','In der Luft','Links dreht zurück, rechts vor. Beide Pedale stoppen die Drehung.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
- ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 3 s zum Retten!']
+ ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 1 s zum Retten!']
  ];
  rows.forEach(([j,label,desc],i)=>{
   let y=89+i*71;box(32,y,W-64,60,12,'#35516b');
@@ -306,9 +306,7 @@ function instruments(){
  }
  if(r.still||r.ended){
   box(W/2-162,83,324,52,16,ink,orange,3);
-  text(r.ended?r.reason:'Weiterkommen!   '+(3-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
- }else if(save.tips&&r.age<4&&!r.inputs){
-  text(r.ground?'Rechts spannen und lösen':'Beide Pedale stoppen die Drehung',W/2,88,18,cream,'center',W-542,ink,5)
+  text(r.ended?r.reason:'Weiterkommen!   '+max(0,1-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
  }
  for(let i=0;i<4;i++){
   const k=r.slots[i],[x,y]=slotPos(i);
@@ -364,7 +362,7 @@ function playfield(){
   const y=ry<230?ry+65:ry-122-17*(r.age-tag.tm);
   text(tag.label,rx,y,23,tag.col||gold,'center',250,ink,6)
  }
- if(state!=='launch'&&firedAt!==null&&r.age<2){box(W/2-85,75,170,54,14,ink);text(Math.round(r.pull*100)+' %',W/2,102,34,gold)}
+ if(state!=='launch'&&firedAt!==null&&r.age<2&&!r.still&&!r.ended){const label=r.pull===1?'100 % · Perfekt! +5 % Schub':Math.round(r.pull*100)+' %';box(W/2-210,75,420,54,14,ink);text(label,W/2,102,28,gold,'center',400)}
  if(state!=='launch'){c.save();c.globalAlpha=q;instruments();c.restore()}
 }
 function pause(){

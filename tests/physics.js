@@ -37,9 +37,9 @@ r.pedal('L',true);step(r,60);assert(r.w>0);r.pedal('R',true);step(r,36);assert(M
 r.a=0;r.vy=-5;r.land();assert(r.ground&&r.charge>0&&!r.stored);r.pedal('R',false);assert(!r.ground&&r.vy>0);
 r=setup();r.g[9]=1;r.vy=-7;r.land();assert(r.stored>0);
 for(let item of [0,1,2,5,7]){
- r=setup();r.vx=0;r.land();step(r,350);
- assert(!r.ended&&r.still>2.9&&!r.charge);
- r.collect(item);if(item<3)r.use(0);[1,2,1,0].forEach(k=>r.collect(k));
+ r=setup();r.vx=0;r.land();step(r,110);
+ assert(!r.ended&&r.still>.9&&!r.charge);
+ r.collect(item);if(item<2)r.use(0);[1,8,1,0].forEach(k=>r.collect(k));
  step(r,9);assert(!r.ended);step(r,1);assert.equal(r.ended,item>=2);
  if(item<2)assert.equal(r.still,0)
 }
@@ -65,8 +65,8 @@ for(const v of [0,5,50]){
  if(expectedPeak===undefined)expectedPeak=peak;else assert(Math.abs(peak-expectedPeak)<1e-8)
 }
 r=setup();r.ground=true;r.vx=0;r.vy=0;r.pedal('R',true);step(r,25);assert(r.charge<1);step(r,1);assert.equal(r.charge,1);
-r.pedal('R',false);assert(!r.ground&&r.vy===10);step(r,120);assert(!r.ended);
-while(!r.ended){if(r.ground){r.pedal('R',true);r.charge=1;r.pedal('R',false)}r.step();assert(r.age<4)}
+r.pedal('R',false);assert(!r.ground&&r.vy===10);step(r,60);assert(!r.ended);
+while(!r.ended){if(r.ground){r.pedal('R',true);r.charge=1;r.pedal('R',false)}r.step();assert(r.age<2)}
 // R04: canvas supplies right edge; pickups are positioned beyond it and retained until passed.
 r=setup();r.vx=12;r.age=5;r.next=0;r.spawnAhead=()=>310;r.funds();
 assert.equal(r.pickups.length,1);assert(r.pickups[0].x>=r.x+310);

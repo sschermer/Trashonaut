@@ -123,7 +123,7 @@ class Run{
   if(this.launched)return;
   this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(Math.round(clamp(pull,0,1)*100)/100);
   pull=Math.round(clamp(pull,0,1)*100)/100;
-  const v=36*mult(this.g[0])*pull;
+  const v=36*mult(this.g[0])*pull*(pull===1?1.05:1);
   this.pull=clamp(pull,0,1);
   this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v;
   if(this.pull===0){this.a=this.s(this.x);this.ground=true;this.noLaunch=true}
@@ -257,7 +257,7 @@ class Run{
  step(){
   if(!this.launched||this.ended)return;
   this.age+=dt;
-  if(this.noLaunch){this.still+=dt;if(this.still>=3-1e-9){this.ended=true;this.reason='Kein Abschuss · 3 Sekunden'}return}
+  if(this.noLaunch){this.still+=dt;if(this.still>=1-1e-9){this.ended=true;this.reason='Kein Abschuss · 1 Sekunde'}return}
   this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
   if(this.R)this.charge=min(1,this.charge+dt*4.65);
   if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
@@ -270,7 +270,7 @@ class Run{
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[1])||
      (this.ground&&this.speed<.08&&abs(gravity*(zone(this.x)===6?.65:zone(this.x)===7?.7+.25*(.5+.5*sin(this.x*.003)):1)*sin(this.a))<=(zone(this.x)===3?.35:1)*(1.56/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0)))){
    this.still+=dt;
-   if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
+   if(this.still>=1-1e-9){this.ended=true;this.reason='Stillstand · 1 Sekunde';return}
   }else this.still=0;
   if(this.temp&&(this.temp-=dt)<1e-9){this.temp=0;this.emit('lost',this.slots[3]);this.slots[3]=null}
   for(let i=0;i<this.fx.length;i++)if(this.fx[i]&&(this.fx[i]-=dt)<1e-9){

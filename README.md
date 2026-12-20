@@ -1,10 +1,10 @@
-# Trashonaut 2.1.3
+# Trashonaut 2.1.4
 
 Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Acht Welten vom Schrottplatz bis ins Dimensionschaos. Danach läuft die Rekordjagd weiter.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.1.3 (Versionscode 11) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.1.4 (Versionscode 13) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
@@ -37,5 +37,8 @@ Die Node-Tests in tests/ prüfen Abschuss, Physik, Migration und 1.200 Vergleich
 
 Lilita One von Juan Montoreano. Schrift und SIL Open Font License liegen unter assets/Lilita.ttf und assets/OFL.txt.
 
-## 2.1.3
+## 2.1.4
 R12: Gemeinsame Abschuss- und Fahrdarstellung. R13: Weltfeste Bodenstrukturen.
+
+### R23–R25
+Pedalhinweise stehen in der Flugschule. Rettungszeit nach Stillstand: eine Sekunde. Bei exakt 100 % Abschussstärke beträgt die Startgeschwindigkeit 105 % des regulären Maximums.
