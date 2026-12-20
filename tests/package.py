@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import os
 
 root = Path(__file__).resolve().parents[1]
-apk = root/'build/Trashonaut-2.2.1.apk'
+apk = root/'build/Trashonaut-2.2.2.apk'
 origin = 'https://appassets.androidplatform.net/'
 previous_apk = Path(os.environ['PREV_APK'])
 with ZipFile(previous_apk) as archive:
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         assert p.evaluate("save.best===0&&save.history.best===6500&&save.cash===578&&save.owned[9]===1")
         assert p.evaluate("JSON.parse(localStorage.getItem('trashonaut.v1'))")==legacy
     # Run the actual 2.1.6 release assets, persist a populated save, then load
-    # the actual 2.2.1 assets at exactly the same WebView origin.
+    # the actual 2.2.2 assets at exactly the same WebView origin.
     active_content=previous_content
     p.reload()
     p.wait_for_function('()=>buttons.length>0')
@@ -86,6 +86,6 @@ with sync_playwright() as pw:
         for key in before:
             if key not in ('gear','owned'):
                 assert after[key]==before[key],key
-    print('Actual 2.1.6 -> 2.2.1 WebView save migration: all fields preserved')
+    print('Actual 2.1.6 -> 2.2.2 WebView save migration: all fields preserved')
     assert not errors,errors
     browser.close()

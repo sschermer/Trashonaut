@@ -199,7 +199,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.2.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.2.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -223,7 +223,7 @@ function help(){
  const rows=[
  ['01','Halten und loslassen','Je weiter rechts, desto schneller. 100 %: +5 % Schub!'],
  ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
- ['03','In der Luft','Links dreht zurück, rechts vor. Beide Pedale stoppen die Drehung. Flügel: flach gleiten.'],
+ ['03','In der Luft','Links dreht zurück, rechts vor. Beide Pedale stoppen die Drehung. Flügel: +8° zur Flugbahn.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
  ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 1 s zum Retten!']
  ];
@@ -298,9 +298,11 @@ function instruments(){
  text(round(r.best)+' m',33,39,28,gold,'left',112);
  c.save();c.globalAlpha=.55;text(round(abs(r.vx)*1.8)+' km/h',W*.57,210,56,white,'center',W*.38,ink,5);c.restore();
  if(r.flightActive){
-  const y=260;
-  box(W/2-106,y,212,51,12,'#192438b8');
-  text(r.stall?'STRÖMUNGSABRISS!':'Startflug',W/2,y+14,17,r.stall?orange:aqua);
+  const y=260,deg=r.aoa*180/PI;
+  const status=r.stall?'Abriss · '+r.stallReason:r.flowRecovery<1?'Auftrieb '+round(100*r.flowRecovery)+' %':'Anstellwinkel';
+  const color=r.stall?'#ff7768':r.flowRecovery<1||abs(deg-8)>10?gold:aqua;
+  box(W/2-127,y,254,r.drive?51:30,12,'#192438e6');
+  text(status+'   '+(deg>0?'+':'')+deg.toFixed(1).replace('.',',')+'°',W/2,y+15,18,color,'center',242);
   if(r.drive){const ratio=r.engineLeft/T.drives[r.drive][3];box(W/2-89,y+30,178,11,5,'#506372');if(ratio>0)box(W/2-89,y+30,178*ratio,11,5,gold);text(r.engineLeft.toFixed(1)+' s',W/2,y+36,13,white,'center',120,ink,3)}
  }
  const angle=T.norm(r.a-r.s(r.x))*180/PI;

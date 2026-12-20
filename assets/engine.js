@@ -135,7 +135,7 @@ class Run{
    hits:Array(items.length).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(items.length).fill(0),
    duration:[3+.2*g[10],.42,5,.56,5+.1*g[14],8,Infinity,Infinity,Infinity],bagFlash:0,squash:0});
   const [wing,drive]=flightGear(g);
-  Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,detach:null,firstContact:false});
+  Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,stallReason:"",aoa:0,flowRecovery:1,pulloutTime:0,detach:null,firstContact:false});
   this.next=2+2*this.random()
  }
  h(x){
@@ -208,7 +208,7 @@ class Run{
    this.firstContact=true;
    if(this.flightActive){
     this.detach={x:this.x,y:this.y,a:this.a,vx:this.vx,vy:this.vy,age:this.age};
-    this.flightActive=false;this.engineLeft=0;this.stall=false;
+    this.flightActive=false;this.engineLeft=0;this.stall=false;this.stallReason="";this.flowRecovery=1;
     this.emit('detach','Flugausrüstung abgeworfen!')
    }
   }
@@ -270,11 +270,22 @@ class Run{
   const speed=this.speed,mass=1+wingMass+driveMass, flow=Math.atan2(this.vy,this.vx);
   const aoa=norm(this.a-flow), minSpeed=minimum/3.6;
   // Lift is perpendicular to velocity, drag opposite to it; wings cannot add energy.
-  const forward=this.vx>0&&cos(this.a)>0,angle=abs(aoa);
-  const angleFactor=clamp(1-abs(aoa-.14)/.55,0,1);
-  const speedFactor=clamp((speed/minSpeed-.72)/.28,0,1);
-  this.stall=!forward||speed<minSpeed||angle>.55;
-  const lift=forward?g*(.40+.085*this.wing)*min(1,(speed/minSpeed)**2)*angleFactor*speedFactor/(1+wingMass+driveMass*.25):0;
+  const forward=this.vx>0&&cos(this.a)>0;
+  this.aoa=aoa;
+  // Same limits for lift and warning, with a small re-entry margin.
+  const limit=.55, optimum=.14;
+  const angleLimit=this.stall?limit-.06:limit;
+  const speedLimit=minSpeed*(this.stall?1.04:1);
+  this.stallReason=!forward?'Richtung':aoa>=angleLimit?'Nase zu hoch':
+    aoa<=-angleLimit?'Nase zu tief':speed<=speedLimit?'Zu langsam':'';
+  this.stall=!!this.stallReason;
+  this.flowRecovery=this.stall?0:min(1,this.flowRecovery+dt/.4);
+  const angleFactor=clamp(1-abs(aoa-optimum)/(aoa<optimum?limit+optimum:limit-optimum),0,1);
+  const speedFactor=clamp((speed/minSpeed-1)/.25,0,1);
+  // A dive trades altitude for speed. Lift bends the velocity vector without adding energy.
+  this.pulloutTime=this.stall?2:max(0,this.pulloutTime-dt);
+  const pullout=1+.8*min(1,this.pulloutTime)*clamp(-sin(flow)*2,0,1)*clamp((speed/minSpeed-1)/2,0,1);
+  const lift=g*(.40+.085*this.wing)*angleFactor*speedFactor*this.flowRecovery*pullout/(1+wingMass+driveMass*.25);
   const resistance=lift/(ratio*1.7)+g*.10*(1-angleFactor)*speedFactor+wingMass*.025*speed;
   let ax=-sin(flow)*lift-cos(flow)*resistance,ay=cos(flow)*lift-sin(flow)*resistance;
   if(this.engineLeft>0){

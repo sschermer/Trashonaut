@@ -50,3 +50,27 @@ for(let cat of [0,5,10]){
  }
  assert(row.slice(1).every(v=>v>row[0]));console.log('Antriebe, Katapult',cat,row)
 }
+// Fixed initial dive, first with glide only, then with jet assistance.
+function recover(d){
+ const {r}=rig(6,d);r.y=500;r.vx=4;r.vy=-3;r.a=Math.atan2(-3,4)+.14;
+ r.step();assert.equal(r.stallReason,'Zu langsam');
+ let prior=0,partial=false;
+ for(let i=0;i<140;i++){
+  r.a=Math.atan2(r.vy,r.vx)+.14;r.step();
+  assert(r.flowRecovery>=prior);prior=r.flowRecovery;
+  if(prior>0&&prior<1)partial=true;
+ }
+ assert(partial&&r.flowRecovery===1&&!r.stall&&r.speed>5);
+ const speed=r.speed;
+ for(const angle of [.56,-.56]){
+  r.a=Math.atan2(r.vy,r.vx)+angle;r.flightForce(19);
+  assert(r.stall&&r.flowRecovery===0);
+  r.a=Math.atan2(r.vy,r.vx)+.14;r.flightForce(19);assert(!r.stall);
+ }
+ return speed
+}
+assert(recover(6)>recover(0));
+const jet=rig(6,6).r;jet.vx=55;jet.vy=-20;jet.a=Math.atan2(-20,55)+.14;
+jet.flightForce(19);assert(!jet.stall);
+jet.a=.3;jet.flightForce(19);assert.equal(jet.stallReason,'Nase zu hoch');
+console.log('Dive, jet, gradual recovery and renewed stall OK');

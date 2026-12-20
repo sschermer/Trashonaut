@@ -50,14 +50,14 @@ public final class UpgradeProbe extends Instrumentation {
             if(!ready)throw new AssertionError("Native game not ready: "+js(w,"JSON.stringify([location.href,document.readyState,typeof T,typeof state,typeof buttons])"));
             String phase=args.getString("phase","");
             if("seed".equals(phase)){
-                check(w,"(()=>{const old=T.fresh();old.cash=1432;old.best=1234;old.milestoneBest=1234;old.total=9876;old.top=77;old.alt=42;old.runs=12;old.world=T.zone(old.best);old.clean=3;old.flips=7;old.owned[0]=4;old.gear[0]=2;old.owned[10]=3;old.gear[10]=1;old.hits[8]=5;old.badges=['Probe'];old.music=false;old.fx=false;old.tips=false;save=old;store();const raw=localStorage.getItem('trashonaut.v2.4');localStorage.setItem('test.upgrade.expected',raw);return JSON.parse(raw).gear.length===17 && JSON.parse(raw).hits.length===9})()");
+                check(w,"(()=>{const old=T.fresh();old.owned[17]=6;old.gear[17]=5;old.owned[18]=7;old.gear[18]=6;old.cash=1432;old.best=1234;old.milestoneBest=1234;old.total=9876;old.top=77;old.alt=42;old.runs=12;old.world=T.zone(old.best);old.clean=3;old.flips=7;old.owned[0]=4;old.gear[0]=2;old.owned[10]=3;old.gear[10]=1;old.hits[8]=5;old.badges=['Probe'];old.music=false;old.fx=false;old.tips=false;save=old;store();const raw=localStorage.getItem('trashonaut.v2.4');localStorage.setItem('test.upgrade.expected',raw);return JSON.parse(raw).gear.length===19 && JSON.parse(raw).hits.length===9})()");
                 Thread.sleep(2000);
             } else if("verify".equals(phase)) {
-                check(w,"(()=>{const before=JSON.parse(localStorage.getItem('test.upgrade.expected'));const after=JSON.parse(localStorage.getItem('trashonaut.v2.4'));if(!before||!after)return false;return JSON.stringify(after.gear)===JSON.stringify(before.gear.concat([0,0]))&&JSON.stringify(after.owned)===JSON.stringify(before.owned.concat([0,0]))&&Object.keys(before).filter(k=>k!=='gear'&&k!=='owned').every(k=>JSON.stringify(before[k])===JSON.stringify(after[k]))&&save.cash===1432&&save.best===1234&&save.hits[8]===5})()");
+                check(w,"(()=>{const before=JSON.parse(localStorage.getItem('test.upgrade.expected'));const after=JSON.parse(localStorage.getItem('trashonaut.v2.4'));if(!before||!after)return false;return JSON.stringify(after.gear)===JSON.stringify(before.gear)&&JSON.stringify(after.owned)===JSON.stringify(before.owned)&&Object.keys(before).filter(k=>k!=='gear'&&k!=='owned').every(k=>JSON.stringify(before[k])===JSON.stringify(after[k]))&&save.gear[17]===5&&save.gear[18]===6&&save.cash===1432&&save.best===1234&&save.hits[8]===5})()");
             } else if(!"clean".equals(phase)) throw new AssertionError("Unknown phase");
             if(!"seed".equals(phase)){
                 check(w,"(()=>{start();return state==='launch'&&r.x===0&&r.age===0})()");
-                check(w,"(()=>{r.launch(.95);go('play');for(let i=0;i<120;i++)r.step();return r.best>0&&Number.isFinite(r.x+r.y)&&state==='play'})()");
+                check(w,"(()=>{r.launch(.95);go('play');instruments();for(let i=0;i<120;i++)r.step();return r.best>0&&Number.isFinite(r.x+r.y)&&state==='play'})()");
                 check(w,"(()=>{finish();return state==='result'||state==='landing'})()");
             }
             report.putString("stream","\nAndroid native probe OK: "+phase+"\n");
