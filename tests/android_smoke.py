@@ -55,8 +55,21 @@ if __name__ == '__main__':
     see('Katapult', lambda px: px(CREAM, 597, 104, 416, 100) > .45 and
         px(GOLD, 310, 463, 460, 45) > .5)
     x, y = str(width//2), str(height*9//10)
-    # A short, nonzero launch exercises the native input without depending on\n    # the randomly generated course and potentially minutes-long full-power runs.\n    adb('shell', 'input', 'swipe', x, y, x, y, '350')
+    adb('shell', 'input', 'swipe', x, y, x, y, '1100')
     see('Flug', lambda px: px(INK, 390, 23, 300, 31) > .42 and
         px(INK, 30, 25, 202, 47) > .38)
-    see('Auswertung', lambda px: px(AQUA, 336, 419, 249, 41) > .55 and
-        px(GOLD, 565, 419, 303, 41) > .55, 155)
+    # Full-power random terrain can take minutes to finish naturally. Exercise the
+    # native pause/finish controls instead; the packaged-browser and simulation
+    # tests independently require natural finishes.
+    def result(px):
+        return px(AQUA, 336, 419, 249, 41) > .55 and px(GOLD, 565, 419, 303, 41) > .55
+
+    def paused(px):
+        return px(GOLD, 340, 194, 400, 40) > .55 and px(CREAM, 290, 65, 50, 100) > .50
+
+    adb('shell', 'input', 'tap', str(width*1033//1080), str(height*44//540))
+    see('Pause oder Auswertung', lambda px: paused(px) or result(px))
+    current = frame()
+    if current and paused(current[2]):
+        adb('shell', 'input', 'tap', str(width//2), str(height*375//540))
+    see('Auswertung', result, 45)
