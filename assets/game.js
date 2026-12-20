@@ -199,7 +199,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.3.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.3.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -225,7 +225,7 @@ function help(){
  ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
  ['03','In der Luft','Links dreht zurück, rechts vor. Beide Pedale stoppen die Drehung. Flügel: +8° zur Flugbahn.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
- ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 1 s zum Retten!']
+ ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 3 s zum Retten!']
  ];
  rows.forEach(([j,label,desc],i)=>{
   let y=89+i*71;box(32,y,W-64,60,12,'#35516b');
@@ -328,7 +328,7 @@ function instruments(){
  }
  if(r.still||r.ended){
   box(W/2-162,83,324,52,16,ink,orange,3);
-  text(r.ended?r.reason:'Weiterkommen!   '+max(0,1-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
+  text(r.ended?r.reason:'Weiterkommen!   '+max(0,(r.noLaunch?1:3)-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
  }
  for(let i=0;i<4;i++){
   const k=r.slots[i],[x,y]=slotPos(i);

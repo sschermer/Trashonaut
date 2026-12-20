@@ -163,6 +163,7 @@ class Run{
   if(this.ended||!this.launched||this[side]===on)return;
   if(this.noLaunch)return;
   this[side]=on;if(on)this.inputs++;
+  if(!this.ground&&this.L===this.R)this.w=0;
   if(side!=='R'||on)return;
   const q=this.charge;this.charge=0;
   if(cancel||!this.ground||q<.12)return;
@@ -303,7 +304,7 @@ class Run{
  }
  airStep(){
   const target=(Number(this.L)-Number(this.R))*TAU*(1+.2*this.g[8])/3;
-  this.w+=(target-this.w)*dt*(this.L&&this.R?32:target?10:5);
+  this.w=target?this.w+(target-this.w)*dt*10:0;
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
   while(abs(this.turn)>=TAU){this.completedTurns++;this.turn-=Math.sign(this.turn)*TAU;this.emit('good',this.completedTurns+'× Salto!')}
   const dragBase=.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
@@ -349,7 +350,7 @@ class Run{
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[1])||
      (this.ground&&this.speed<.08&&abs(gravity*(zone(this.x)===6?.65:zone(this.x)===7?.7+.25*(.5+.5*sin(this.x*.003)):1)*sin(this.a))<=(zone(this.x)===3?.35:1)*(1.56/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0)))){
    this.still+=dt;
-   if(this.still>=1-1e-9){this.ended=true;this.reason='Stillstand · 1 Sekunde';return}
+   if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
   }else this.still=0;
   if(this.temp&&(this.temp-=dt)<1e-9){this.temp=0;this.emit('lost',this.slots[3]);this.slots[3]=null}
   for(let i=0;i<this.fx.length;i++)if(this.fx[i]&&(this.fx[i]-=dt)<1e-9){
