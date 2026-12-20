@@ -190,7 +190,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.1.5    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.1.6    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -284,7 +284,7 @@ function instruments(){
  const z=r.lastZone;
  box(18,16,231,65,16,ink);
  text(round(r.best)+' m',33,39,28,gold,'left',112);
- c.save();c.globalAlpha=.55;text(round(r.speed*3.6)+' km/h',W*.57,210,56,white,'center',W*.38,ink,5);c.restore();
+ c.save();c.globalAlpha=.55;text(round(abs(r.vx)*1.8)+' km/h',W*.57,210,56,white,'center',W*.38,ink,5);c.restore();
  const angle=T.norm(r.a-r.s(r.x))*180/PI;
  text('Höhe '+round(r.height)+' m',33,64,16,cream,'left',105);
  text('Hang '+round(angle)+'°',234,64,16,abs(angle)>=90?orange:aqua,'right',98);
@@ -393,7 +393,7 @@ function results(){
  text(report.firstWorld?'Alle Welten entdeckt!':report.awards.length?'Abzeichen: '+report.awards[0][0]:quips[(save.runs-1)%quips.length],cx,370,19,ink,'center',w*.49);
  const u=l+w*.52,v=l+w-36;
  text(report.distance+' m',u,109,58,ink,'left',v-u);
- text(T.districts[r.lastZone][1]+'    /    '+round(r.top*3.6)+' km/h',u,162,20,'#357279','left',v-u);
+ text(T.districts[r.lastZone][1]+'    /    '+round(r.top*1.8)+' km/h',u,162,20,'#357279','left',v-u);
  const numbers=[[r.reason,''],['Landungen · davon gut',r.landings+' / '+r.clean],['Saltos',r.flips+'   (+'+r.coins+' P)'],['Meilensteine','+'+report.milestoneCoins+' P']];
  for(let [i,[lab,val]]of numbers.entries()){
   text(lab,u,199+i*30,21,ink,'left');text(val,v,199+i*30,21,ink,'right')

@@ -125,7 +125,7 @@ class Run{
   pull=Math.round(clamp(pull,0,1)*100)/100;
   const v=36*mult(this.g[0])*pull*(pull===1?1.05:1);
   this.pull=clamp(pull,0,1);
-  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v;
+  this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=abs(this.vx);
   if(this.pull===0){this.a=this.s(this.x);this.ground=true;this.noLaunch=true}
  }
  pedal(side,on,cancel=false){
@@ -263,7 +263,7 @@ class Run{
   if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
   else if(this.ground)this.groundStep();
   if(!this.ground)this.airStep();
-  this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,this.speed);
+  this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,abs(this.vx));
   if(this.nextGoal&&this.best>=this.nextGoal){let sum=0;while(this.best>=this.nextGoal){sum+=this.nextGoal;this.nextGoal=nextMilestone(this.nextGoal)}this.emit('milestone',sum)}
   const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
   if(this.ended)return;
@@ -324,7 +324,7 @@ function settle(s,r){
  if(r.report)return r.report;
  const distance=Math.round(r.best),record=distance>s.best,firstWorld=s.world<districts.length-1&&r.lastZone===districts.length-1;
  s.runs++;s.idle=s.idle||(r.ended&&r.inputs===0);s.best=max(s.best,distance);s.total+=distance;s.world=max(s.world,r.lastZone);
- s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*3.6));s.clean=max(s.clean,r.clean);
+ s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*1.8));s.clean=max(s.clean,r.clean);
  s.flips+=r.flips;s.goodTotal+=r.clean;s.rescues+=r.rescues;
  r.hits.forEach((v,i)=>s.hits[i]=(s.hits[i]||0)+v);
  const awards=earn(s),distanceCoins=distancePay(distance),milestoneCoins=milestoneSum(s.milestoneBest||0,r.best),otherCoins=(r.ended?40:0)+r.clean*2+r.coins+(record&&r.ended?15:0)+awards.length*25;
