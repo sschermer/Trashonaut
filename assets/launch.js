@@ -80,6 +80,7 @@ function launcher(){
  at(post,baseY,k);box(-76,-16,152,24,7,ink);box(-69,-12,138,13,4,tint);
  for(let i=-1;i<=1;i++)oval(i*52,-6,4,4,ink);end();
  racer(x+shake,y,k,tilt,r.g,0,false,(fired||pull>.76)?1:0,0,sin(t*5)*1.5);
+ flightRig(x+shake,y,k,tilt,r.wing,r.drive,fired&&r.engineLeft>0);
  band(near,false);
  if(perfect){
   for(let j=0;j<6;j++)glint(x+cos(j*1.13)*121*k,y-116*k+sin(j*1.13)*124*k,8+sin(t*10+j)*3);
@@ -113,3 +114,4 @@ function launcher(){
  box(W/2-243,457,486,56,19,perfect?aqua:gold,ink,4);
  text(ready?(perfect?'Mehr hält das Gummi nicht aus!':'Halten, bis der Zeiger im Grün ist'):'Zum Spannen gedrückt halten',W/2,486,26,ink)
 }
+
