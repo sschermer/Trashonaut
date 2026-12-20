@@ -83,8 +83,48 @@ function buy(){
  let i=selected,l=save.owned[i];if(!T.unlocked(save,i)||l>=T.cap(i)||save.cash<T.cost(l))return;
  const oldStage=T.stage(save.owned);save.cash-=T.cost(l);save.owned[i]++;save.gear[i]=l+1;store();audio.play('buy');tell(T.stage(save.owned)>oldStage?'Neue Stufe: '+T.stages[T.stage(save.owned)]:'Eingebaut!  '+T.partName(i,l+1))
 }
+let branch=0;
+function specialShop(){
+ const a=save.special,i=branch,m=T.tech[i],l=a.owned[i],level=a.levels[i],mounted=a.slots.indexOf(i),ok=T.unlockedTech(save,i);
+ const w=W*.50-30,left=23,right=W*.50+8,rw=W-right-22,x=right+rw/2;
+ const change=fn=>()=>{fn();store()};
+ button(left,90,w,43,'‹  Zurück zur Werkstatt',()=>{selected=0},cream,19);
+ T.tech.forEach((v,j)=>{
+  const y=145+j*75,active=i===j,slot=a.slots.indexOf(j);
+  box(left,y,w,65,13,active?gold:cream,ink,3);
+  hot(left,y,w,65,()=>{branch=j});
+  token([9,11,10,12][j],left+33,y+32,.95);
+  text(v.name,left+65,y+21,21,ink,'left',w-78);
+  const label=!T.unlockedTech(save,j)?'Ab '+v.at+' m':slot<0?'Nicht montiert':T.sockets[slot]+' · Stufe '+a.levels[j];
+  text(label,left+65,y+45,16,'#27536a','left',w-181);
+  text(a.owned[j]+' / '+v.prices.length,left+w-16,y+45,17,ink,'right')
+ });
+ button(left,461,w,49,'Abflug!',start,gold,23);
+ box(right,90,rw,422,19,cream,ink,4);
+ text(m.name,x,118,24,ink,'center',rw-25);
+ text(m.hint,x,145,16,'#34536a','center',rw-20);
+ text('Aktiv '+(mounted<0?0:level)+' · '+m.effect(mounted<0?0:level),x,176,18,ink,'center',rw-24);
+ text('Gekauft '+l+' · '+m.effect(l),x,200,16,'#34536a','center',rw-24);
+ button(right+15,218,54,39,'−',level>0?change(()=>a.levels[i]--):null,aqua,23);
+ button(right+rw-69,218,54,39,'+',level<l?change(()=>a.levels[i]++):null,aqua,23);
+ text('Einstellung '+level+' / '+l,x,238,18,ink,'center',rw-150);
+ text(l===m.prices.length?'Komplett ausgebaut':'Nächste Stufe · '+m.effect(l+1),x,280,17,'#156858','center',rw-20);
+ const price=m.prices[l],canBuy=ok&&price&&save.cash>=price;
+ button(right+14,299,rw-28,45,!ok?'Ab '+m.at+' m · '+price+' P':price?'Kaufen · '+price+' P':'Maximum',canBuy?change(()=>{T.purchase(save,i);audio.play('buy')}):null,gold,20);
+ text('Platz antippen zum Einsetzen, Ersetzen oder Ablegen',x,368,15,ink,'center',rw-24);
+ const sw=(rw-34)/3;
+ T.sockets.forEach((name,j)=>{
+  const k=a.slots[j],bx=right+11+j*(sw+6),eligible=j===2||j===m.slot;
+  box(bx,388,sw,105,12,k===i?aqua:eligible?'#c5e1e4':'#c3c6c7',ink,2);
+  if(l&&eligible)hot(bx,388,sw,105,change(()=>T.equip(save,i,k===i?-1:j)));
+  text(name,bx+sw/2,406,17,ink,'center',sw-8);
+  if(k>=0)token([9,11,10,12][k],bx+sw/2,440,.83);
+  text(k<0?(eligible?'Frei':'Unpassend'):['Federung','TÜV','Turbo','Rennsport'][k]+' '+a.levels[k],bx+sw/2,475,16,ink,'center',sw-8)
+ })
+}
 function workshop(){
- menuScreen('Werkstatt');
+ menuScreen(selected===-1?'Schrottplatz-Technik':'Werkstatt');
+ if(selected===-1)return specialShop();
  const w=W*.54-21,cw=(w-14)/2,xx=W*.54+19,rw=W-xx-24;
  const tab=selected<8?0:selected<10?1:selected<T.WING?2:3,offset=[0,8,10,T.WING][tab];
  for(let j=0;j<4;j++)button(23+j*w/4,88,w/4-6,43,['Tonne','Extras','Items','Flug'][j],()=>{selected=[0,8,10,T.WING][j]},j===tab?gold:aqua,20);
@@ -130,6 +170,7 @@ function workshop(){
   button(xx+13,391,rw-26,46,'Kaufen & einbauen  ·  '+T.cost(l)+' P',save.cash>=T.cost(l)?buy:null,gold,20)
  }else text('Komplett ausgebaut!',x,399,24,'#117663');
  button(xx,469,rw,48,'Abflug!',start,gold,24);
+ button(23,469,w*.59-5,48,'Schrottplatz-Technik',()=>{selected=-1},aqua,19);
  button(23+w*.6,469,w*.39-4,48,'Album',album,cream,20)
 }
 function album(){page=0;detail=save.hits.slice(0,T.items.length).findIndex(n=>n>0);if(detail<0)detail=0;go('album')}
@@ -150,7 +191,7 @@ function journal(){
   }
   if(pages>1)button(W/2-127,463,254,45,'Weiter   '+(detail+1)+' / '+pages,()=>detail=(detail+1)%pages,aqua)
  }else if(page===0){
-  let list=T.items,offset=0,cols=3,rows=3;
+  let list=T.items,offset=0,cols=5,rows=3;
   let gap=(W*.54-20)/cols,dh=278/rows,w=W*.46-31,xx=W*.54+10,x=xx+w/2;
   for(let j=0;j<list.length;j++){
    let bx=19+j%cols*gap,by=168+floor(j/cols)*dh,cx=bx+(gap-8)*.5,cy=by+(dh-9)*.5;
@@ -167,7 +208,7 @@ function journal(){
    token(detail,x,242,2.1);
    text(n,x,324,26,ink,'center',w-32);text(joke,x,360,17,ink,'center',w-35,'',1,true);
    text(type,x,401,21,'#14806b','center',w-26);
-   text(((detail===0||detail===1||detail===8)?'Antippen':'Automatisch')+'  ·  '+count+'× entdeckt',x,451,19,ink)
+   text((T.manual(detail)?'Antippen':'Automatisch')+'  ·  '+count+'× entdeckt',x,451,19,ink)
   }else{
    text('?',x,265,80,'#859393');text('Noch unbekannt',x,344,26);text('Die Akte bleibt vorerst geschlossen.',x,381,18,ink,'center',w-30)
   }
@@ -183,7 +224,7 @@ function journal(){
    text(desc,x+51,y+53,16,save.badges.includes(n)?ink:'#b7d5de','left',w-63,'',1,true)
   })
  }else{
-  let stats=[['Rekord',round(save.best)+' m'],['Gesamtstrecke',(save.total/1000).toFixed(2).replace('.',',')+' km'],['Fahrten',save.runs],['Spitzentempo',round(save.top)+' km/h'],['Flughöhe',round(save.alt)+' m'],['Beste Landungen pro Fahrt',save.clean],['Gekaufte Stufen',save.owned.reduce((a,b)=>a+b)+'/'+T.totalLevels],['Funde',save.hits.reduce((a,b)=>a+b)],['Weitester Abschnitt',T.districts[save.world][1]],['Saltos',save.flips],['Gute Landungen',save.goodTotal],['Airbagrettungen',save.rescues]];
+  let stats=[['Rekord',round(save.best)+' m'],['Gesamtstrecke',(save.total/1000).toFixed(2).replace('.',',')+' km'],['Fahrten',save.runs],['Spitzentempo',round(save.top)+' km/h'],['Flughöhe',round(save.alt)+' m'],['Beste Landungen pro Fahrt',save.clean],['Gekaufte Stufen',(save.owned.reduce((a,b)=>a+b)+save.special.owned.reduce((a,b)=>a+b))+'/'+(T.totalLevels+18)],['Funde',save.hits.reduce((a,b)=>a+b)],['Weitester Abschnitt',T.districts[save.world][1]],['Saltos',save.flips],['Gute Landungen',save.goodTotal],['Airbagrettungen',save.rescues]];
   let w=(W-68)/3;
   stats.forEach(([n,v],i)=>{
    let x=22+i%3*(w+12),y=159+floor(i/3)*93;
@@ -201,7 +242,7 @@ function settings(){
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
  if(returnTo==='home'&&window.labTap)buttons.push({x:x-245,y:456,w:490,h:56,fn:window.labTap});
- text('Trashonaut   •   2.4.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.5.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -247,8 +288,8 @@ function eventMsg(kind,n){
  }
  if(kind==='milestone'){audio.play('record');messages.unshift({label:'Meilenstein  +'+n+' P',tm,k:null});messages.length=min(messages.length,3);shower(gold,15,true);return}
  if(['item','use','lost','off','zone'].includes(kind)){
-  const item=T.items[n],auto=n!==0&&n!==1&&n!==8,action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
-  const sound=['fire','pop','umbrella','power','balloon','magnet','spring','item','spring'][n];
+  const item=T.items[n],auto=!T.manual(n),action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
+  const sound=['fire','pop','umbrella','power','balloon','magnet','spring','item','spring','pad','bottle','stamp','soap','sack'][n];
   audio.play(kind==='zone'?'zone':kind==='off'||kind==='lost'?'off':kind==='use'||auto?sound:'item');
   const label=kind==='zone'?T.districts[n][2]:action+' · '+item[3];
   messages.unshift({label,tm,k:kind==='zone'?null:n});
@@ -280,7 +321,11 @@ function update(dt){
  while(acc>=T.dt&&!r.ended){
   previousView=viewState();
   r.spawnAhead=()=>T.spawnLead(W,zoom,nextZoom());
+  const oldBest=r.best;
   r.step();
+  if(!r.lab&&oldBest<3000)for(const tech of T.tech)if(oldBest<tech.at&&r.best>=tech.at&&!T.unlockedTech(save,T.tech.indexOf(tech))){
+   messages.unshift({label:'Neu · '+tech.name,tm:r.age,k:null});audio.play('buy')
+  }
   if(r.lab)r.lab.record();
   else if(!save.moonUnlocked&&r.best>=r.track.doc.portal){save.moonUnlocked=true;store();audio.play('record');shower(gold,26,true)}
   acc-=T.dt;
@@ -327,7 +372,7 @@ function instruments(){
  });
  for(let [i,m] of messages.slice(0,3).entries()){
   if(r.age-m.tm>2)continue;
-  const x=W-251,y=active>6?193+i*39:active>3?139+i*39:88+i*39;
+  const x=W-251,y=88+max(0,ceil(active/3)-1)*57+i*39;
   box(x,y,228,35,13,'#192438ed');
   if(m.k!==null)token(m.k,x+19,y+17,.68);
   text(m.label,x+39,y+18,18,cream,'left',177)

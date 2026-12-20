@@ -256,13 +256,18 @@ function symbol(k,x,y,size){
   p('M-8 -9 V2 C-8 15 8 15 8 2 V-9',null,ink,9);p('M-8 -9 V2 C-8 15 8 15 8 2 V-9',null,'#f14343',5);
   for(let i of [-8,8])line(i,-9,i,-6,white,5);break;
  case 6:partIcon(2,0,0,.73);break;
+ case 9:box(-14,-8,28,16,5,'#ffb3cb',ink,2);for(let i=-1;i<2;i++)oval(i*8,0,2,2,ink);break;
+ case 10:p('M-5 -12 H4 V-7 L8 -3 V10 H-8 V-3 L-5 -7Z',aqua,ink,2);line(-6,2,6,2,cream,5);p('M-4 10 L0 16 4 10Z',orange,ink,1);break;
+ case 11:oval(0,0,12,12,gold,ink,2);p('M-7 0 L-2 6 8 -6',null,ink,4);break;
+ case 12:box(-13,-4,25,12,6,'#73cee8',ink,2);oval(-6,-9,4,4,white,ink,1);oval(6,-10,3,3,white,ink,1);break;
+ case 13:p('M-6 -13 L6 -13 3 -7 Q21 12 0 12 Q-21 12 -3 -7Z','#455c83',ink,2);line(-5,-6,5,-6,gold,3);bolt(0,3,.4);break;
  case 8:oval(0,0,12,12,orange,ink,2);oval(-4,-5,4,3,cream);break;
  case 7:box(-12,-10,24,21,5,aqua,ink,2);line(-6,0,6,0,white,5);line(0,-6,0,6,white,5);break
  }
  end()
 }
 function token(id,x,y,k=1){
- at(x,y,k);oval(0,0,21,21,(id===0||id===1||id===8)?gold:aqua,ink,2.7);oval(0,0,17,17,cream,ink,1.6);symbol(id,0,0,1);end()
+ at(x,y,k);oval(0,0,21,21,T.manual(id)?gold:aqua,ink,2.7);oval(0,0,17,17,cream,ink,1.6);symbol(id,0,0,1);end()
 }
 function rig(r,x,y,size){
  const f=r.fx;
@@ -303,6 +308,11 @@ function rig(r,x,y,size){
    p(path,null,ink,9);p(path,null,f[6]?gold:aqua,4);line(-16,53,16,53,ink,7);end()
   }
  }
+ if(f[9]){box(-70,-12,140,21,9,'#ffb3cb',ink,4);for(let i=-2;i<=2;i++)oval(i*24,-2,3,3,ink)}
+ if(f[10]){symbol(10,-83,-72,2);p('M-90 -64 L-180 -50 -90 -38Z',t%0.1<.05?orange:gold,ink,3)}
+ if(f[11])symbol(11,40,-82,1.8);
+ if(f[12])for(let i=0;i<5;i++)oval(-52-(i*29+90*t)%110,-28+16*sin(t*9+i),9,9,'#c7ffff99',white,2);
+ if(f[13])symbol(13,-85,-65,3);
  if(f[8]){oval(0,-65,155,155,'#71e6ff38','#8ff5ff',6);oval(-65,-160,25,11,'#ffffffaa')}
  if(f[7])symbol(7,14,-62,1.95);
  if(r.bagFlash)oval(0,-75,115,127,'#ffffffe6',ink,6);

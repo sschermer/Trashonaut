@@ -1,4 +1,4 @@
-name: Android 2.4.0 prerelease
+name: Android 2.5.0 prerelease
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  APK: Trashonaut-2.4.0.apk
+  APK: Trashonaut-2.5.0.apk
   CERT: ff7a1afe3506e1f261c2abe629edade05439ab9a8f22dccb4ad0034184ba0a37
 jobs:
   verify:
@@ -30,6 +30,7 @@ jobs:
           node tests/progression.js
           node tests/flight.js
           node tests/track.js
+          node tests/special.js
           javac -d "$RUNNER_TEMP" java/Versions.java tests/VersionsTest.java
           java -ea -cp "$RUNNER_TEMP" de.sschermer.trashonaut.VersionsTest
       - name: Build Android 35
@@ -38,7 +39,7 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
           UNSIGNED_ONLY=1 bash build.sh
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='20' versionName='2.4.0'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='21' versionName='2.5.0'"
       - name: Sign with permanent beta certificate
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -70,10 +71,10 @@ jobs:
       - name: Verify published predecessor
         run: |
           export PREV_APK="$RUNNER_TEMP/prev.apk"
-          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.3.1/Trashonaut-2.3.1.apk" -o "$PREV_APK"
+          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.4.0/Trashonaut-2.4.0.apk" -o "$PREV_APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$PREV_APK" | grep -i "$CERT"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$PREV_APK" | grep "package: name='de.sschermer.trashonaut' versionCode='19' versionName='2.3.1'"
-      - name: Android 13 clean install and upgrade from 2.3.1
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$PREV_APK" | grep "package: name='de.sschermer.trashonaut' versionCode='20' versionName='2.4.0'"
+      - name: Android 13 clean install and upgrade from 2.4.0
         timeout-minutes: 10
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
@@ -124,7 +125,7 @@ jobs:
           adb install --no-incremental -r "$RUNNER_TEMP/probe/probe.apk"
           probe seed
           adb install --no-incremental -r "build/$APK"
-          adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=20 '
+          adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=21 '
           probe verify
       - name: Publish release and check public APK
         env:
@@ -133,9 +134,9 @@ jobs:
           set -euo pipefail
           cd build
           sha256sum -c "$APK.sha256"
-          gh release create v2.4.0 "$APK" "$APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.4.0" --notes "Schrottplatz mit 80 festen Modulen, Portal bei 5 km und Ziel bei 8 km. Käsemond ist vorgemerkt und noch nicht spielbar. Update von 2.3.1 mit Spielstanderhalt geprüft."
+          gh release create v2.5.0 "$APK" "$APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.5.0" --notes "Schrottplatz-Technik mit 18 Stufen, drei Plätzen und fünf zusätzlichen Fundstücken. Strecke unverändert. Update von 2.4.0 mit Spielstanderhalt geprüft."
           mkdir check
           cd check
-          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.4.0/$APK" -o "$APK"
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.5.0/$APK" -o "$APK"
           sha256sum -c "../$APK.sha256"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep -i "$CERT"

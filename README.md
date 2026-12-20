@@ -1,4 +1,4 @@
-# Trashonaut 2.4.0
+# Trashonaut 2.5.0
 
 Im Startflug zeigt die Anzeige den Winkel zur Flugbahn. Bei zu hoher Nase rechts dosiert absenken, bei zu tiefer Nase links anheben. Im Sinkflug Tempo aufbauen und zum Abfangen etwa +8° anstreben. Die Strömung baut sich nach einem Abriss über 0,4 Sekunden wieder auf.
 
@@ -6,7 +6,7 @@ Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Rest
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.4.0 (Versionscode 20) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.5.0 (Versionscode 21) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
@@ -53,3 +53,18 @@ Pedalhinweise stehen in der Flugschule. Rettungszeit nach Stillstand: drei Sekun
 Sichtbare Spuren beim perfekten Landeschub. Feuerlöscher folgt in der Luft der Tonnendrehung, am Boden dem Hang. Werkstatt zeigt aktive, gekaufte und nächste Stufe. Tempo zentral halbtransparent.
 
 Tempoanzeige: Betrag der Horizontalgeschwindigkeit × 1,8; rein visueller Skalierungsfaktor 0,5 gegenüber km/h. Historische Rekorde können noch alte Werte enthalten.
+
+## Schrottplatz-Technik
+
+In der Werkstatt unten links öffnen. Die beste Weite zählt einschließlich Flug und Fahrt. Bereits erreichte Marken werden übernommen.
+
+| Ab | Technologie | Maximale Wirkung | Preise je Stufe in Pfand |
+|---|---|---|---|
+| 500 m | Schwiegermutter-Federung | 25 % weniger Geschwindigkeitsverlust bei unsauberen Landungen, 15 % weniger Federsprung-Impuls | 750 / 2000 / 5250 / 12000 / 28000 |
+| 1000 m | TÜV-Verweigerer | 8° mehr Spielraum für gute Landungen | 2250 / 5000 / 10500 / 22500 |
+| 2000 m | Pfandflaschen-Turbolader | 20 % mehr Schub für Löscher, Rakete und Drucksack | 6500 / 13000 / 23000 / 40000 / 70000 |
+| 3000 m | Rennsport-Mülltonne | 20 % weniger Rollwiderstand | 11000 / 21000 / 36000 / 58000 |
+
+Beim Kauf wird ein freier passender Platz belegt. Bei voller Belegung die Technologie auswählen und den gewünschten Platz antippen. Erneutes Antippen legt sie ab. Die Stufe lässt sich jederzeit kostenlos reduzieren und wieder erhöhen.
+
+Goldene Fundstücke zum Antippen sind jetzt auch die Pfandflaschenrakete und der druckbetankte Müllsack. Oma Ernas Matratze, TÜV-Plakette und Schmierseife wirken automatisch. Der Airbag bleibt die Rettung bei Kopflandung.

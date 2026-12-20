@@ -3,7 +3,7 @@
 let pull=0, firedAt=null, drawSince=null, bandTier=-1;
 function start(){
  go('launch');report=null;burst=[];messages=[];tag=null;bestPassed=false;
- r=new T.Run(save.gear,Math.floor(Math.random()*4294967296),eventMsg);
+ r=new T.Run(save.gear,Math.floor(Math.random()*4294967296),eventMsg,Track.official,save.special);
  r.nextGoal=T.nextMilestone(save.milestoneBest||0);zoom=9;camY=r.y;pull=0;firedAt=drawSince=null;bandTier=-1
 }
 function windUp(time){
