@@ -1,12 +1,12 @@
-# Trashonaut 2.2.2
+# Trashonaut 2.4.0
 
 Im Startflug zeigt die Anzeige den Winkel zur Flugbahn. Bei zu hoher Nase rechts dosiert absenken, bei zu tiefer Nase links anheben. Im Sinkflug Tempo aufbauen und zum Abfangen etwa +8° anstreben. Die Strömung baut sich nach einem Abriss über 0,4 Sekunden wieder auf.
 
-Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Acht Welten vom Schrottplatz bis ins Dimensionschaos. Danach läuft die Rekordjagd weiter.
+Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Die Teststrecke führt über 80 feste Module bis 8 km. Bei 5 km wird der Zugang zum späteren Käsemond gespeichert. Flug und Fahrt zählen gemeinsam.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.2.2 (Versionscode 17) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.4.0 (Versionscode 20) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
@@ -16,7 +16,7 @@ Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitH
 - Links am Boden bremsen, in der Luft rückwärts drehen. Rechts am Boden spannen und zum Springen loslassen, im Flug vorwärts drehen und vorspannen. Beide Pedale bremsen die Drehung. Ohne Bodenkontakt löst das Loslassen keinen Sprung aus. Volle Federspannung nach rund 0,22 s. Die Feder gibt einen vertikalen Impuls unabhängig vom Fahrtempo, ohne horizontalen Geschwindigkeitsabzug.
 - Die Räder möglichst parallel zum Hang aufsetzen. Die Anzeige nennt den Winkel zum Untergrund. Eine Präzisionslandung bis 8 Grad ist unabhängig von der Aufprallhärte perfekt und gibt bei neuer Weite Schub, gelandete Saltos zusätzlich Pfand. Ab 90 Grad hilft nur der automatische Einweg-Airbag. Jeder Fund hat dafür eine Chance von 2 Prozent.
 - Funde werden rechts außerhalb des aktuellen Bildausschnitts erzeugt. Gold umrandete Funde unten antippen. Der Löscher schiebt in Blickrichtung, Rohrfrei katapultiert nach oben. Der Schirm ist automatisch fünf Sekunden aktiv; Flummi erzwingt beim nächsten Kontakt einen Rückprall. Der vierte Platz verfällt nach fünf Sekunden oder rückt in eine freie Lücke. Türkise Funde wirken automatisch.
-- Bei Stillstand bleibt eine Sekunde, um wieder in Bewegung zu kommen. Ein Federabsprung ist auch bei Tempo null möglich; senkrechte Sprünge auf der Stelle setzen den Countdown nicht zurück. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
+- Bei Stillstand bleiben drei Sekunden, um wieder in Bewegung zu kommen. Ein Federabsprung ist auch bei Tempo null möglich; senkrechte Sprünge auf der Stelle setzen den Countdown nicht zurück. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
 - In der Werkstatt sind gekaufte Stufen mit Plus und Minus frei einstellbar. Unter Extras lässt sich das Drehtempo anpassen und die Speicherung von Aufprallenergie kaufen. Unter Items gibt es sieben getrennte Ausbaureihen. Der Airbag ist nicht käuflich.
 
 ## Startflug
@@ -47,7 +47,7 @@ Lilita One von Juan Montoreano. Schrift und SIL Open Font License liegen unter a
 R12: Gemeinsame Abschuss- und Fahrdarstellung. R13: Weltfeste Bodenstrukturen.
 
 ### R23–R25
-Pedalhinweise stehen in der Flugschule. Rettungszeit nach Stillstand: eine Sekunde. Bei exakt 100 % Abschussstärke beträgt die Startgeschwindigkeit 105 % des regulären Maximums.
+Pedalhinweise stehen in der Flugschule. Rettungszeit nach Stillstand: drei Sekunden. Bei exakt 100 % Abschussstärke beträgt die Startgeschwindigkeit 105 % des regulären Maximums.
 
 ### R26–R29
 Sichtbare Spuren beim perfekten Landeschub. Feuerlöscher folgt in der Luft der Tonnendrehung, am Boden dem Hang. Werkstatt zeigt aktive, gekaufte und nächste Stufe. Tempo zentral halbtransparent.

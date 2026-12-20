@@ -7,7 +7,7 @@ for(let k of ['cash','music','fx','total','runs','tips'])assert.equal(s[k],legac
 assert.equal(s.best+s.clean+s.top+s.alt,0);
 assert.deepEqual(s.owned.slice(0,8),legacy.owned);assert.deepEqual(s.gear.slice(0,8),legacy.gear);
 assert.equal(s.owned[9],1);assert.equal(s.gear[9],0);
-assert.equal(s.history.best,6500);assert.equal(s.world,5);assert(s.badges.includes('Tiefflieger')&&s.badges.includes('Überflieger'));
+assert.equal(s.history.best,6500);assert.equal(s.world,7);assert(s.badges.includes('Tiefflieger')&&s.badges.includes('Überflieger'));
 assert.deepEqual(s.history.finds,[['Diät-Limo',5],['Göttlicher Eingriff',5]]);assert(!s.hits.some(Boolean));
 s.cash=42;data['trashonaut.v2.4']=JSON.stringify(s);assert.deepEqual(T.migrate(storage),s);assert.equal(data['trashonaut.v1'],JSON.stringify(legacy));
 data={'trashonaut.v2':JSON.stringify({gear:{rotation:4,rotationSetting:2,fire:3,kangaroo:1,magnet:7},cash:123,top:50,clean:7,best:600,badges:['Erste Fahrt']}),'trashonaut.beta.sound':'false'};

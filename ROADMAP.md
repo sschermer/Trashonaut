@@ -6,3 +6,11 @@
 - 2.6 Käsemond mit eigener Streckenabnahme.
 - 2.7 Balance und Spieltests. 2.8 optionale Geisterfahrt, Abzeichen und Kosmetik.
 - 2.9 Abschlussprüfung ohne Editor. 3.0 erst nach eigener Freigabe. Kreativmodus bleibt offen.
+
+## 2.4.0 · Schrottplatz zur Streckenabnahme
+
+80 feste Module über 8 km, davon 3 km Meisterstrecke. Portal bei 5 km, Flug und Fahrt zählen zusammen. Der Zugang wird gespeichert. Die Mondstrecke kommt nach der Abnahme. 8 km sind ein Entwurfswert. Für die Balance echte Fahrten mit verschiedenen Ausbaustufen sammeln.
+
+Interne Testfassung mit verschlüsseltem Editor. JSON-Schema 1 enthält geordnete Module mit Formversion, Länge, Wölbung, Anstieg, Scheitel, Belag, Deko, Ereignis und Item sowie Weltphysik und Ziele. Geometrie in Viertelmeterschritten, glatte Modulgrenzen. Fahrbericht mit Konfiguration, Verlauf und Aufprallwerten. Testfahrten haben eine eigene Strecke und buchen keine Erfolge. Zur Übernahme die exportierte Welt unverändert durch Track.compile prüfen und als Standarddaten übernehmen.
+
+Vor regulärer Veröffentlichung lab.js, Script-Einbindung, Blob-Freigabe, Testzugang und TrackFiles samt Java-Registrierung entfernen und APK-Inhalt prüfen.

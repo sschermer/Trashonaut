@@ -13,6 +13,7 @@ import java.io.ByteArrayInputStream;
 
 public final class Game extends Activity {
     private WebView web;
+    private TrackFiles tracks;
     private Updates updates;
     private static final String HOST = "appassets.androidplatform.net";
 
@@ -22,8 +23,6 @@ public final class Game extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff192438);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.setLongClickable(false);
-        web.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { return true; } });
         WebSettings settings = web.getSettings();
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -32,6 +31,7 @@ public final class Game extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         updates=new Updates(this);
         web.addJavascriptInterface(updates, "TrashUpdates");
+        tracks=new TrackFiles(this,web);web.addJavascriptInterface(tracks,"TrackFiles");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail reason) {
                 if (view == web) {
@@ -79,6 +79,7 @@ public final class Game extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent data){
         super.onActivityResult(request,result,data);
+        if(tracks!=null&&tracks.result(request,result,data))return;
         updates.result(request,result);
     }
     private void immersive() {

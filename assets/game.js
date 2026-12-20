@@ -5,6 +5,7 @@ function store(){
  if(!persistent)return;
  try{localStorage.setItem('trashonaut.v2.4',JSON.stringify(save))}catch(e){persistent=false}
 }
+if(save.moonUnlocked==null&&Math.max(save.best,save.history?.best||0)>=5000)save.moonUnlocked=true;
 store();
 const fingers=new Map();
 let state='home',returnTo='home',r=null,report=null,selected=0,page=0,detail=0,
@@ -72,7 +73,7 @@ function home(){
  if(touch&&touch.y<84&&touch.dy>10)sticker(W/2,83,1.3,touch.dy>72?'Loslassen!':'Weiter ziehen',aqua);
  let next=T.nextMilestone(save.milestoneBest||0);
  if(save.best>0){
-  const goal='Nächstes Ziel: '+next+' m';
+  const goal=save.moonUnlocked?'Käsemond · freigeschaltet':next>=5000?'Portal bei 5.000 m':'Nächstes Ziel: '+next+' m';
   box(rx-136,463,272,46,16,ink);text(goal,rx,487,20,cream,'center',255)
  }else sticker(rx,483,.95,'Ziel: 100 m',cream)
  text(T.stages[T.stage(save.owned)],rx,433,18,cream,'center',255,ink,4)
@@ -182,7 +183,7 @@ function journal(){
    text(desc,x+51,y+53,16,save.badges.includes(n)?ink:'#b7d5de','left',w-63,'',1,true)
   })
  }else{
-  let stats=[['Rekord',round(save.best)+' m'],['Gesamtstrecke',(save.total/1000).toFixed(2).replace('.',',')+' km'],['Fahrten',save.runs],['Spitzentempo',round(save.top)+' km/h'],['Flughöhe',round(save.alt)+' m'],['Beste Landungen pro Fahrt',save.clean],['Gekaufte Stufen',save.owned.reduce((a,b)=>a+b)+'/'+T.totalLevels],['Funde',save.hits.reduce((a,b)=>a+b)],['Weiteste Welt',T.districts[save.world][1]],['Saltos',save.flips],['Gute Landungen',save.goodTotal],['Airbagrettungen',save.rescues]];
+  let stats=[['Rekord',round(save.best)+' m'],['Gesamtstrecke',(save.total/1000).toFixed(2).replace('.',',')+' km'],['Fahrten',save.runs],['Spitzentempo',round(save.top)+' km/h'],['Flughöhe',round(save.alt)+' m'],['Beste Landungen pro Fahrt',save.clean],['Gekaufte Stufen',save.owned.reduce((a,b)=>a+b)+'/'+T.totalLevels],['Funde',save.hits.reduce((a,b)=>a+b)],['Weitester Abschnitt',T.districts[save.world][1]],['Saltos',save.flips],['Gute Landungen',save.goodTotal],['Airbagrettungen',save.rescues]];
   let w=(W-68)/3;
   stats.forEach(([n,v],i)=>{
    let x=22+i%3*(w+12),y=159+floor(i/3)*93;
@@ -199,7 +200,8 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.3.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ if(returnTo==='home'&&window.labTap)buttons.push({x:x-245,y:456,w:490,h:56,fn:window.labTap});
+ text('Trashonaut   •   2.4.0    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -223,7 +225,7 @@ function help(){
  const rows=[
  ['01','Halten und loslassen','Je weiter rechts, desto schneller. 100 %: +5 % Schub!'],
  ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
- ['03','In der Luft','Links dreht zurück, rechts vor. Beide Pedale stoppen die Drehung. Flügel: +8° zur Flugbahn.'],
+ ['03','In der Luft','Links dreht zurück, rechts vor. Loslassen oder beide stoppt sofort. Flügel: +8° zur Flugbahn.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
  ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 3 s zum Retten!']
  ];
@@ -260,6 +262,7 @@ function eventMsg(kind,n){
 }
 function finish(){
  if(!r||report)return;
+ if(r.lab){r.lab.done();return}
  report=T.settle(save,r);store();go(r.ended?'landing':'result');doneAt=t;
  audio.play(report.record?'record':'end')
 }
@@ -277,10 +280,13 @@ function update(dt){
  while(acc>=T.dt&&!r.ended){
   previousView=viewState();
   r.spawnAhead=()=>T.spawnLead(W,zoom,nextZoom());
-  r.step();acc-=T.dt;
+  r.step();
+  if(r.lab)r.lab.record();
+  else if(!save.moonUnlocked&&r.best>=r.track.doc.portal){save.moonUnlocked=true;store();audio.play('record');shower(gold,26,true)}
+  acc-=T.dt;
   zoom=nextZoom();
   camY+=(r.h(r.x)-camY)*.046;
-  if(save.best>0&&!bestPassed&&r.best>save.best+.5){
+  if(!r.lab&&save.best>0&&!bestPassed&&r.best>save.best+.5){
    bestPassed=true;messages.unshift({label:'Neuer Rekord!',tm:r.age,k:null});shower(gold,18,true)
   }
  }
@@ -345,6 +351,32 @@ function instruments(){
  pedal('L');pedal('R');
  if(r.stored)text('Känguru bereit',W-110,390,19,gold,'center',167,ink,5)
 }
+function drawTrack(track,scroll,curve,k){
+ const lastIndex=track.index((scroll+W+130)/k);
+ for(let i=track.index((scroll-130)/k);i<=lastIndex;i++){
+  const mark=track.markers[i],m=mark.m,x=mark.x*k-scroll,y=curve(x);
+  if(m.decor!=='Keins'){
+   at(x+35,curve(x+35)+3,.7);
+   if(m.decor==='Reifen')for(let j=0;j<3;j++)oval(j*23,-17-j%2*26,18,18,'#546476',ink,9);
+   if(m.decor==='Container'){box(-46,-43,92,44,4,'#478e89',ink,4);for(let n=-35;n<45;n+=15)line(n,-39,n,-6,ink,3)}
+   if(m.decor==='Fass'){box(-17,-47,34,48,7,orange,ink,4);line(-16,-25,16,-25,cream,6)}
+   if(m.decor==='Kran'){line(0,0,0,-125,ink,12);line(-54,-120,48,-120,gold,10);line(-48,-120,-48,-72,ink,3);oval(-48,-68,9,9,orange,ink,4)}
+   end()
+  }
+  if(m.event==='Schutthaufen'){
+   for(let j=-2;j<=2;j++)oval(x+j*8,y-4,9,17-5*abs(j),'#b27550',ink,2);
+   sticker(x-45,y-78,.61,'Schutt −15 %',orange)
+  }else if(m.event.endsWith('wind'))sticker(x,y-90,.7,m.event,aqua);
+  if(m.surface!=='Beton')sticker(x+56,y-54,.52,m.surface,cream)
+ }
+ for(const [pos,label] of [[track.doc.portal,'KÄSEMOND'],[track.doc.finish,'ZIEL']]){
+  const x=pos*k-scroll;if(x< -100||x>W+100)continue;
+  const y=clamp(curve(x),206,490);
+  oval(x,y-70,47,83,'#68e0db55',ink,14);oval(x,y-70,47,83,null,aqua,7);
+  for(let j=0;j<8;j++)glint(x+47*cos(t+j*.785),y-70+83*sin(t+j*.785),6,gold);
+  sticker(x,y-169,1,label,gold)
+ }
+}
 function playfield(){
  const f=state==='play'&&previousView?clamp(acc/T.dt,0,1):1,prev=previousView||viewState();
  const mix=(a,b)=>a+(b-a)*f,px=mix(prev.x,r.x),py=mix(prev.y,r.y),pa=mix(prev.a,r.a),pz=mix(prev.zoom,zoom),pc=mix(prev.camY,camY);
@@ -364,7 +396,9 @@ function playfield(){
   let x=save.best*displayZoom-scroll,y=curve(x);
   if(x>-100&&x<W+50){line(x,y-128,x,y,ink,5);box(x-3,y-128,84,31,3,gold,ink,3);text('BESTE',x+39,y-111,18)}
  }
+ drawTrack(r.track,scroll,curve,displayZoom);
  road(z,scroll,curve,displayZoom);
+ if(r.lab)text('TESTFAHRT',W/2,135,18,gold,'center',165,ink,4);
  drawLaunchFork(-scroll,curve,displayZoom);
  for(const m of r.pickups){
   const x=m.x*displayZoom-scroll,y=sy-m.y*displayZoom-26;
@@ -405,7 +439,7 @@ function pauseScreen(){
  button(x-209,269,202,56,'Flugschule',()=>{returnTo='pause';go('help')},aqua,21);
  button(x+7,269,202,56,'Einstellungen',()=>{returnTo='pause';go('settings')},aqua,21);
  button(x-209,349,418,53,'Fahrt beenden',finish,cream,23);
- text('Die Strecke zählt. Die Zielprämie entfällt.',x,449,18,'#526976')
+ text(r.lab?'Testfahrt · kein Pfand oder Rekord':'Die Strecke zählt. Die Zielprämie entfällt.',x,449,18,'#526976')
 }
 const quips=['Das war so nicht mit dem TÜV abgesprochen.','Der Deckel hat alles gegeben.','Restmüll mit Fernweh.','Die Versicherung möchte das Video sehen.','So nah war der Boden noch nie.','Die Nachbarn sammeln Unterschriften.','Das Protokoll riecht nach Banane.'];
 function results(){
@@ -415,7 +449,7 @@ function results(){
  let cx=l+w*.278;
  oval(cx,329,113,13,'#15243821');racer(cx,322,.91,-.12,r.g,0,false,report.record?0:2,2);
  sticker(cx,95,1.28,report.firstWorld?'WELTENBUMMLER!':report.record?'NEUER REKORD!':'FEIERABEND',report.record?gold:aqua);
- text(report.firstWorld?'Alle Welten entdeckt!':report.awards.length?'Abzeichen: '+report.awards[0][0]:quips[(save.runs-1)%quips.length],cx,370,19,ink,'center',w*.49);
+ text(report.firstWorld?'Alle Abschnitte entdeckt!':report.awards.length?'Abzeichen: '+report.awards[0][0]:quips[(save.runs-1)%quips.length],cx,370,19,ink,'center',w*.49);
  const u=l+w*.52,v=l+w-36;
  text(report.distance+' m',u,109,58,ink,'left',v-u);
  text(T.districts[r.lastZone][1]+'    /    '+round(r.top*1.8)+' km/h',u,162,20,'#357279','left',v-u);

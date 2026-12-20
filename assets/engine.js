@@ -2,15 +2,16 @@
 // A fixed time step keeps launch, suspension and item checks independent of refresh rate.
 const T = (() => {
 const {abs,min,max,sin,cos,sqrt,floor,PI}=Math, clamp=(n,a,b)=>max(a,min(b,n))
+const tracks=typeof module!=='undefined'?require('./track'):Track;
 const districts=[
  [0,'Schrottplatz','Hier beginnt die Reise.','#58cfe9','#ffedb9','#74c966','#377d64'],
- [500,'Wiesenlandschaft','Grünzeug mit Vorfahrt.','#62c3f5','#ffe6ab','#a8db71','#53884e'],
- [1000,'Wüste','Sand im Getriebe inklusive.','#f2b56c','#ffe4a0','#dfa859','#aa7443'],
- [2000,'Eislandschaft','Bremsweg auf eigene Gefahr.','#8fccea','#f3ffff','#dcf7ff','#92bdd2'],
- [3500,'Gebirge','Bitte den Berg zurückgeben.','#77abe8','#f6f7ff','#efffff','#5c9bbb'],
- [5000,'Vulkanlandschaft','Der Boden ist leicht vorgewärmt.','#a65d63','#ffc080','#d27642','#733f40'],
- [7500,'Außerirdische Landschaft','Schwerkraft im Sonderangebot.','#764ca2','#f99976','#fa9460','#904456'],
- [10000,'Dimensionschaos','Physik vorübergehend außer Betrieb.','#2c175f','#ff66ac','#60f5cd','#4761a0']
+ [500,'Schrottplatz · Sortierung','Bitte sortenrein landen.','#75cfde','#fff5bc','#d5ba68','#7e8757'],
+ [1000,'Recyclinganlage','Zweite Chance für erste Fehler.','#80cbe7','#fceabe','#66c1a8','#407974'],
+ [2000,'Reifenfriedhof','Hier ruht der Grip.','#fab679','#ffeabe','#879195','#465367'],
+ [3000,'Verlassene Fabrik','Letzte Schicht.','#e69d76','#ffdea0','#d49463','#855849'],
+ [4000,'Schrottberge','Gipfel aus Altmetall.','#af8391','#ffc080','#d27642','#733f40'],
+ [5000,'Meisterstrecke','Käsemond freigeschaltet!','#785897','#f99976','#fa9460','#904456'],
+ [6500,'Zielgerade','Noch 1.500 m bis zum Feierabend.','#403366','#ed93ac','#60f5cd','#4761a0']
 ];
 const parts=[
  ['Katapult','Mehr Startschub','Weckglas-Gummi','Einmachgummi XL','Garagentor auf Krawall','Schleudersitz vom Sperrmüll','Kommunales Katapult','CERN für Kleinteile'],
@@ -88,7 +89,7 @@ const badges=[
  ['Überflieger','30 m über dem Boden',s=>s.alt>=30],
  ['Fahrtenbuch','10 Fahrten abschließen',s=>s.runs>=10],
  ['Tonnenweise PS','Ein Bauteil auf Stufe 10',s=>s.owned.includes(10)],
- ['Ortsunkundig','Alle zehn Welten erreichen',s=>s.world>=districts.length-1],
+ ['Ortsunkundig','Alle Schrottplatzabschnitte erreichen',s=>s.world>=districts.length-1],
  ['Fundbüro','Alle 9 Fundstücke entdecken',s=>s.hits.every(Boolean)],
  ['Augenzeuge','Einen Airbag auslösen',s=>s.rescues>0],
  ['Fernverkehr','100 km insgesamt fahren',s=>s.total>=100000],
@@ -124,10 +125,10 @@ const norm=a=>Math.atan2(sin(a),cos(a));
 const spawnLead=(width,z,nextZ)=>(width*.70+48)/min(z,nextZ);
 const kind=random=>random()<.02?7:[0,1,2,3,4,5,6,8][floor(random()*8)];
 class Run{
- constructor(gear,seed,emit=()=>{}){
-  const g=parts.map((_,i)=>gear[i]||0),random=rng(seed^0x753a82cc);
-  // Random phases and wavelengths, continuous across district boundaries.
-  this.hills=[[4.1,.046],[1.6,.096],[6,.017],[.55,.14]].map(([a,f])=>[a,f*(.85+.28*random()),TAU*random()]);
+ constructor(gear,seed,emit=()=>{},track=tracks.official){
+  const g=parts.map((_,i)=>gear[i]||0);
+  this.track=track;
+  this.marker=0;
   Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
    age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springFlight:false,
    ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landingBoost:0,landings:0,
@@ -138,12 +139,7 @@ class Run{
   Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,stallReason:"",aoa:0,flowRecovery:1,pulloutTime:0,detach:null,firstContact:false});
   this.next=2+2*this.random()
  }
- h(x){
-  const factors=[.65,.8,1.15,.65,1.55,1.75,1.1,1.35],z=zone(x),boundary=districts[z][0];
-  const blend=z?clamp((x-boundary)/100,0,1):1,fade=blend*blend*(3-2*blend);
-  const amplitude=z?factors[z-1]+(factors[z]-factors[z-1])*fade:factors[0];
-  let y=0;for(const [a,f,p] of this.hills)y+=a*sin(x*f+p);return y*amplitude
- }
+ h(x){return this.track.h(x)}
  s(x){const h=.04;return Math.atan((this.h(x+h)-this.h(x-h))/(2*h))}
  get speed(){return Math.hypot(this.vx,this.vy)}
  get height(){return max(0,this.y-this.h(this.x))}
@@ -254,9 +250,9 @@ class Run{
   }
  }
  groundStep(){
-  const s=this.a,z=zone(this.x),ice=z===3?.35:1,friction=ice*(1.55/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0));
+  const s=this.a,ice=this.track.grip(this.x),friction=ice*(1.55/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0));
   let v=this.vx*cos(s)+this.vy*sin(s);
-  const grav=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
+  const grav=gravity*this.track.doc.physics.gravity;
   v+=(-grav*sin(s)-.0024/mult(this.g[4])*v*abs(v)-Math.sign(v)*.009*max(0,abs(v)-18)**2+(this.fx[0]?16:0))*dt;
   v=Math.sign(v)*max(0,abs(v)-friction*dt);
   const dx=v*cos(s)*dt,x=this.x+dx,ns=this.s(x);
@@ -286,7 +282,7 @@ class Run{
   // A dive trades altitude for speed. Lift bends the velocity vector without adding energy.
   this.pulloutTime=this.stall?2:max(0,this.pulloutTime-dt);
   const pullout=1+.8*min(1,this.pulloutTime)*clamp(-sin(flow)*2,0,1)*clamp((speed/minSpeed-1)/2,0,1);
-  const lift=g*(.40+.085*this.wing)*angleFactor*speedFactor*this.flowRecovery*pullout/(1+wingMass+driveMass*.25);
+  const lift=this.track.doc.physics.air*g*(.40+.085*this.wing)*angleFactor*speedFactor*this.flowRecovery*pullout/(1+wingMass+driveMass*.25);
   const resistance=lift/(ratio*1.7)+g*.10*(1-angleFactor)*speedFactor+wingMass*.025*speed;
   let ax=-sin(flow)*lift-cos(flow)*resistance,ay=cos(flow)*lift-sin(flow)*resistance;
   if(this.engineLeft>0){
@@ -307,12 +303,14 @@ class Run{
   this.w=target?this.w+(target-this.w)*dt*10:0;
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
   while(abs(this.turn)>=TAU){this.completedTurns++;this.turn-=Math.sign(this.turn)*TAU;this.emit('good',this.completedTurns+'× Salto!')}
-  const dragBase=.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
+  const dragBase=this.track.doc.physics.air*.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
-  const z=zone(this.x),g=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
+  const g=gravity*this.track.doc.physics.gravity;
   const [ax,ay]=this.flightForce(g);
   const fastDrag=this.firstContact?Math.sign(this.vx)*.009*max(0,abs(this.vx)-18)**2:0;
-  this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx+ax-fastDrag)*dt;
+  const wind=this.track.at(this.x).event;
+  const gust=wind==='Rückenwind'?3:wind==='Gegenwind'?-3:0;
+  this.vx+=(gust+(this.fx[0]?13*cos(this.a):0)-drag*this.vx+ax-fastDrag)*dt;
   this.vy+=((this.fx[0]?13*sin(this.a):0)+ay+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
   if(this.fx[2]&&this.vy<0)this.vy*=Math.exp(-gravity*dt/(3.8-.1*this.g[12]));
   const steps=Math.ceil(max(1,this.speed*dt/.32));
@@ -325,7 +323,8 @@ class Run{
   if(this.age>=this.next&&!this.still&&this.x>=this.best-.5&&this.vx>2){
    const f=this.random,k=kind(f),x=this.x+max(9,this.vx*1.03,this.spawnAhead?this.spawnAhead():90);
    const y=max(this.h(x)+1.2,this.ground?this.h(x):this.y+this.vy-9.5)+(f()<.65?0:4+f()*5);
-   this.pickups.push({x,y,k});this.generated++;this.next=this.age+2+2*f()
+   if(x<this.track.doc.finish&&this.track.at(x).event==='Funde'){this.pickups.push({x,y,k});this.generated++}
+   this.next=this.age+2+2*f()
   }
   for(let i=this.pickups.length-1;i>=0;i--){
    const p=this.pickups[i],dx=this.x-p.x,dy=this.y-p.y,d=Math.hypot(dx,dy);
@@ -343,12 +342,22 @@ class Run{
   if(this.still&&!this.fx[0]&&this.ground&&this.speed<.32)this.roll(0,this.a);
   else if(this.ground)this.groundStep();
   if(!this.ground)this.airStep();
+  const tr=this.track;
+  while(this.marker<tr.markers.length&&tr.markers[this.marker].x<=this.x+200){
+   const {x,m}=tr.markers[this.marker++];
+   if(m.event==='Item'&&x>=this.x)this.pickups.push({x,y:this.h(x)+1.4,k:m.item});
+  }
+  const i=tr.index(this.x),mark=tr.markers[i];
+  if(mark.m.event==='Schutthaufen'&&this.best<mark.x&&this.x>=mark.x&&this.height<2){
+   this.vx*=.85;this.emit('land','Schutt · Tempo −15 %')
+  }
+  if(this.x>=tr.doc.finish){this.x=tr.doc.finish;this.ended=true;this.reason='Ziel erreicht!'}
   this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,abs(this.vx));
   if(this.nextGoal&&this.best>=this.nextGoal){let sum=0;while(this.best>=this.nextGoal){sum+=this.nextGoal;this.nextGoal=nextMilestone(this.nextGoal)}this.emit('milestone',sum)}
   const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
   if(this.ended)return;
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[1])||
-     (this.ground&&this.speed<.08&&abs(gravity*(zone(this.x)===6?.65:zone(this.x)===7?.7+.25*(.5+.5*sin(this.x*.003)):1)*sin(this.a))<=(zone(this.x)===3?.35:1)*(1.56/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0)))){
+     (this.ground&&this.speed<.08&&abs(gravity*this.track.doc.physics.gravity*sin(this.a))<=this.track.grip(this.x)*(1.56/mult(this.g[1])+(this.L&&!this.still?14*mult(this.g[1]):0)))){
    this.still+=dt;
    if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
   }else this.still=0;
@@ -403,6 +412,7 @@ function migrate(storage){
 function settle(s,r){
  if(r.report)return r.report;
  const distance=Math.round(r.best),record=distance>s.best,firstWorld=s.world<districts.length-1&&r.lastZone===districts.length-1;
+ if(r.best>=r.track.doc.portal)s.moonUnlocked=true;else if(!s.moonUnlocked)s.moonUnlocked=false;
  s.runs++;s.idle=s.idle||(r.ended&&r.inputs===0);s.best=max(s.best,distance);s.total+=distance;s.world=max(s.world,r.lastZone);
  s.alt=max(s.alt,Math.round(r.alt));s.top=max(s.top,Math.round(r.top*1.8));s.clean=max(s.clean,r.clean);
  s.flips+=r.flips;s.goodTotal+=r.clean;s.rescues+=r.rescues;

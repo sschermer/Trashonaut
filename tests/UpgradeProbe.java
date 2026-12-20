@@ -56,6 +56,11 @@ public final class UpgradeProbe extends Instrumentation {
                 check(w,"(()=>{const before=JSON.parse(localStorage.getItem('test.upgrade.expected'));const after=JSON.parse(localStorage.getItem('trashonaut.v2.4'));if(!before||!after)return false;return JSON.stringify(after.gear)===JSON.stringify(before.gear)&&JSON.stringify(after.owned)===JSON.stringify(before.owned)&&Object.keys(before).filter(k=>k!=='gear'&&k!=='owned').every(k=>JSON.stringify(before[k])===JSON.stringify(after[k]))&&save.gear[17]===5&&save.gear[18]===6&&save.cash===1432&&save.best===1234&&save.hits[8]===5})()");
             } else if(!"clean".equals(phase)) throw new AssertionError("Unknown phase");
             if(!"seed".equals(phase)){
+                check(w,"typeof TrackFiles.saveFile==='function' && typeof TrackFiles.openFile==='function' && typeof window.labTap==='function' && !!crypto.subtle");
+                check(w,"(()=>{let s=document.createElement('script');s.src=URL.createObjectURL(new Blob(['window.blobLoaded=true'],{type:'text/javascript'}));document.head.append(s);return true})()");
+                for(int n=0;n<40&&!"true".equals(js(w,"window.blobLoaded"));n++)Thread.sleep(100);
+                check(w,"window.blobLoaded");
+                check(w,"(()=>{start();r.launch(1);go('play');for(let x of [0,500,1300,2200,3200,4100,5001,6800,7999]){r.x=x;r.y=r.h(x)+3;r.lastZone=T.zone(x);draw()}return true})()");
                 check(w,"(()=>{start();return state==='launch'&&r.x===0&&r.age===0})()");
                 check(w,"(()=>{r.launch(.95);go('play');instruments();for(let i=0;i<120;i++)r.step();return r.best>0&&Number.isFinite(r.x+r.y)&&state==='play'})()");
                 check(w,"(()=>{finish();return state==='result'||state==='landing'})()");
