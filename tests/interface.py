@@ -109,6 +109,22 @@ with sync_playwright() as pw:
         assert ev('r.g[0]===1 && !r.launched')
         ev('gameBack()')
         screen('home')
+        ev("""() => {
+            save.cash=10000;shop();selected=T.DRIVE;draw();
+            buy();
+            if(save.owned[T.DRIVE]!==0)throw Error('locked drive bought');
+            selected=T.WING;buy();selected=T.DRIVE;buy();draw();
+            if(save.gear[T.WING]!==1||save.gear[T.DRIVE]!==1)throw Error('flight purchase');
+            save.gear[T.WING]=0;store();start();r.launch(1);
+            if(r.flightActive||r.drive)throw Error('inactive wings');
+            save.gear[T.WING]=1;store();start();r.launch(1);go('play');draw();
+            if(!r.flightActive||r.engineLeft<=0)throw Error('rig not active');
+            r.land();draw();if(r.flightActive||!r.detach)throw Error('rig not detached');
+            go('home')
+        }""")
+        p.reload()
+        screen('home')
+        assert ev('save.owned[T.WING]===1&&save.owned[T.DRIVE]===1&&save.gear[T.WING]===1')
         ev('()=>{save.hits.fill(0);save.hits[7]=1;album()}')
         screen('album')
         for n in range(4):
@@ -135,3 +151,4 @@ with sync_playwright() as pw:
         print(width,'ok')
         p.close()
     browser.close()
+
