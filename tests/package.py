@@ -59,6 +59,13 @@ with sync_playwright() as pw:
         p.wait_for_function('()=>buttons.length>0')
         assert p.evaluate("save.best===0&&save.history.best===6500&&save.cash===578&&save.owned[9]===1")
         assert p.evaluate("JSON.parse(localStorage.getItem('trashonaut.v1'))")==legacy
+    # Simulate the currently released 2.1.0 save with its original 17 upgrade IDs.
+    p.evaluate("""()=>{const old=T.fresh();old.gear.length=old.owned.length=17;
+        old.cash=1432;old.best=1234;old.owned[0]=4;old.gear[0]=2;old.runs=12;
+        localStorage.setItem('trashonaut.v2.4',JSON.stringify(old))}""")
+    p.reload()
+    p.wait_for_function('()=>buttons.length>0')
+    assert p.evaluate("save.gear.length===19&&save.owned.length===19&&save.gear[0]===2&&save.owned[0]===4&&save.cash===1432&&save.best===1234&&save.runs===12&&save.owned[17]===0&&save.owned[18]===0")
     assert not errors,errors
     browser.close()
 
