@@ -26,6 +26,8 @@ const audio=(()=>{
  }
  function play(id){
   if(!ac||paused||!save.fx)return;
+  if(id==='detach'){tone(320,48,.46,.32,'sawtooth');tone(490,90,.23,.19,'triangle');return}
+  if(id==='engineOff'){tone(180,45,.4,.21,'triangle');return}
   if(id==='wind'){tone(95,174,.22,.21,'triangle');return}
   if(id.startsWith('tension')){
    const f=[0,196,247,294,392][Number(id.slice(-1))];
@@ -53,6 +55,11 @@ const audio=(()=>{
  function tick(){
   if(ac&&!paused&&save.fx&&state==='play'&&ac.currentTime>nextRig){
    nextRig=ac.currentTime+.32;
+   if(r.flightActive&&r.engineLeft>0){
+    if(r.drive<=2){tone(680+r.drive*110,240,.12,.17,'triangle');tone(400,270,.14,.12,'square',effects,ac.currentTime+.14)}
+    else if(r.drive<6)tone(65+r.drive*25,72+r.drive*25,.31,.15,'sawtooth');
+    else tone(74,49,.31,.17,'sawtooth')
+   }
    if(r.fx[0])play('fire');
    if(r.fx[5])tone(110,115,.35,.095)
   }
@@ -73,3 +80,4 @@ const audio=(()=>{
  }
  return {tick,wake,sleep,sync,play}
 })();
+
