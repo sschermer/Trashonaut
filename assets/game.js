@@ -237,7 +237,7 @@ function nextZoom(){
  return zoom+(target-zoom)*(target<zoom?.095:.041)
 }
 function update(dt){
- if(state==='launch'){animateLaunch();return}
+ if(state==='launch'){animateLaunch();if(state==='launch')return}
  if(state==='landing'){if(t-doneAt>.84)go('result');return}
  if(state!=='play')return;
  acc+=dt;
@@ -306,22 +306,25 @@ function instruments(){
  if(r.stored)text('Känguru bereit',W-110,390,19,gold,'center',167,ink,5)
 }
 function playfield(){
- const z=r.lastZone,rx=W*.30,ground=r.h(r.x),h=r.height;
- const level=375+clamp((camY-ground)*zoom,-25,19),ry=max(168,level-h*zoom);
- const sy=ry+r.y*zoom,scroll=r.x*zoom-rx,rs=clamp(.24+.025*zoom,.32,.49);
- const curve=x=>sy-r.h((scroll+x)/zoom)*zoom;
+ const z=r.lastZone,ground=r.h(r.x),h=r.height;
+ const q=launchBlend(),v=1-q,displayZoom=zoom*(1+v),rx=W*.30+W*.10*v;
+ const level=375+clamp((camY-ground)*zoom,-25,19)+45*v;
+ const ry=max(168,level-h*displayZoom),sy=ry+r.y*displayZoom,scroll=r.x*displayZoom-rx,rs=clamp(.24+.025*zoom,.32,.49)*(1+v);
+ const offset=launchOffset()*v;
+ const curve=x=>sy-r.h((scroll+x)/displayZoom)*displayZoom;
  sky(z,r.x*5,level-48);
- for(let i=max(1,ceil(scroll/zoom/100));i*100*zoom<scroll+W+36;i+=max(1,ceil(104/(zoom*100)))){
-  const x=i*100*zoom-scroll,y=curve(x);
+ for(let i=max(1,ceil(scroll/displayZoom/100));i*100*displayZoom<scroll+W+36;i+=max(1,ceil(104/(displayZoom*100)))){
+  const x=i*100*displayZoom-scroll,y=curve(x);
   line(x,y,x,y-64,ink,5);box(x-37,y-76,74,28,5,cream,ink,3);text(i*100+' m',x,y-61,16,ink,'center',67)
  }
  if(save.best>0){
-  let x=save.best*zoom-scroll,y=curve(x);
+  let x=save.best*displayZoom-scroll,y=curve(x);
   if(x>-100&&x<W+50){line(x,y-128,x,y,ink,5);box(x-3,y-128,84,31,3,gold,ink,3);text('BESTE',x+39,y-111,18)}
  }
- road(z,scroll,curve);
+ road(z,scroll,curve,displayZoom);
+ drawLaunchFork(-scroll,curve,displayZoom);
  for(const m of r.pickups){
-  const x=m.x*zoom-scroll,y=sy-m.y*zoom-26;
+  const x=m.x*displayZoom-scroll,y=sy-m.y*displayZoom-26;
   if(x>W+30||x< -30)continue;
   if(r.fx[5]&&Math.hypot(m.x-r.x,m.y-r.y)<17+2*r.g[15])line(x,y,rx,ry-26,aqua,4);
   oval(x,y,27+sin(t*6)*2,27+sin(t*6)*2,'#ffffceaa');token(m.k,x,y,1);glint(x+16,y-16,6+sin(t*7)*2)
@@ -332,13 +335,13 @@ function playfield(){
   const y=curve(rx),a=r.s(r.x);
   line(rx-32*cos(a),y+32*sin(a),rx+32*cos(a),y-32*sin(a),aqua,6)
  }
- racer(rx,ry-2,rs,-r.a,r.g,0,false,r.ended?2:r.vy< -14||r.fx[0]?1:0,r.x*.6,r.charge*10+r.squash*21);
- rig(r,rx,ry-2,rs);
+ racer(rx+offset,ry-2,rs,-r.a,r.g,0,false,r.ended?2:r.vy< -14||r.fx[0]?1:0,r.x*.6,r.charge*10+r.squash*21);
+ rig(r,rx+offset,ry-2,rs);
  if(tag&&r.age-tag.tm<1.17){
   const y=ry<230?ry+65:ry-122-17*(r.age-tag.tm);
   text(tag.label,rx,y,23,tag.col||gold,'center',250,ink,6)
  }
- instruments()
+ if(state!=='launch'){c.save();c.globalAlpha=q;instruments();c.restore()}
 }
 function pause(){
  if(state!=='play')return;r.pedal("L",false,true);r.pedal("R",false,true);go('pause');audio.sleep()
