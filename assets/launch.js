@@ -12,7 +12,7 @@ function windUp(time){
 }
 function releaseBand(time){
  if(drawSince===null||firedAt!==null)return;
- pull=T.tension((time-drawSince)/1000);
+ pull=Math.round(T.tension((time-drawSince)/1000)*100)/100;
  drawSince=null;firedAt=t;
  r.launch(pull);audio.play('twang');go('play');fade=0;
  tag={label:r.grade?grades[r.grade]:'Abflug!',tm:0};

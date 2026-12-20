@@ -26,11 +26,11 @@ for(let v of [0,20]){
 let bags=0;
 for(let seed=1;seed<=200000;seed++)if(T.kind(T.rng(Math.imul(seed,2751883)))===7)bags++;
 console.log('Airbag',bags,'/ 200000');assert(Math.abs(bags-4000)<200);
-let r=setup();[0,1,0,2].forEach(k=>r.collect(k));assert.equal(r.temp,5);
-r.use(1);assert.deepEqual(r.slots,[0,2,0,null]);r.use(0);r.use(2);assert.deepEqual(r.slots,[null,2,0,null]);
-r.collect(1);r.collect(2);r.collect(1);assert.equal(r.slots[3],1);step(r,52);r.use(3);assert.equal(r.slots[3],null);
+let r=setup();[0,1,0,8].forEach(k=>r.collect(k));assert.equal(r.temp,5);
+r.use(1);assert.deepEqual(r.slots,[0,8,0,null]);r.use(0);r.use(2);assert.deepEqual(r.slots,[null,8,0,null]);
+r.collect(1);r.collect(8);r.collect(1);assert.equal(r.slots[3],1);step(r,52);r.use(3);assert.equal(r.slots[3],null);
 r.collect(1);r.collect(5);step(r,240);r.collect(5);assert.equal(r.fx[5],8);step(r,359);assert.equal(r.slots[3],1);step(r,1);assert.equal(r.slots[3],null);
-r.use(1);assert(r.fx[2]);r.close();assert(!r.fx[2]);
+r.collect(2);assert(r.fx[2]);r.close();assert(!r.fx[2]);
 r=setup();r.y=200;r.pedal('R',true);step(r,96);assert(r.w<0&&r.charge===1);
 let vy=r.vy;r.pedal('R',false);assert.equal(vy,r.vy);assert(r.w<0);step(r,20);assert(r.w<0);
 r.pedal('L',true);step(r,60);assert(r.w>0);r.pedal('R',true);step(r,36);assert(Math.abs(r.w)<.001);
@@ -79,5 +79,5 @@ console.log('Contacts, turns, inventory, rescue, rollback and payout OK')
 
 // R14–R17
 r=setup();r.y=1000;r.g[8]=10;r.pedal('L',true);step(r,150);assert(r.completedTurns>=1);r.a=0;r.land();assert(r.flips>=1);
-r=setup();r.y=1000;r.collect(2);r.use(0);step(r,601);assert.equal(r.fx[2],0);
-r=setup();r.collect(8);r.vy=-30;r.land();assert(!r.ground&&!r.fx[8]&&r.vy>=12);
+r=setup();r.y=1000;r.collect(2);step(r,601);assert.equal(r.fx[2],0);
+r=setup();r.collect(8);assert(!r.fx[8]);r.use(0);r.a=Math.PI;r.vy=-30;r.turn=2*Math.PI;r.collect(7);r.collect(6);r.land();assert(!r.ended&&!r.ground&&!r.fx[8]&&r.vy>=30&&r.vx===20&&r.perfect===1&&r.flips===1&&r.fx[7]&&r.fx[6]);

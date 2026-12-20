@@ -121,8 +121,9 @@ class Run{
  get height(){return max(0,this.y-this.h(this.x))}
  launch(pull){
   if(this.launched)return;
-  this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(pull);
-  const v=36*mult(this.g[0])*clamp(pull,0,1);
+  this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(Math.round(clamp(pull,0,1)*100)/100);
+  pull=Math.round(clamp(pull,0,1)*100)/100;
+  const v=36*mult(this.g[0])*pull;
   this.pull=clamp(pull,0,1);
   this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v;
   if(this.pull===0){this.a=this.s(this.x);this.ground=true;this.noLaunch=true}
@@ -145,7 +146,7 @@ class Run{
   if(this.ended)return;
   if(k===7&&this.fx[7]){this.emit('lost',k);return}
   this.hits[k]++;
-  if(k<3){
+  if(k===0||k===1||k===8){
    let i=this.slots.indexOf(null);if(i<0){i=3;this.emit('lost',this.slots[3])}
    this.revisions[i]++;this.slots[i]=k;if(i===3)this.temp=5
   }else{
@@ -171,13 +172,14 @@ class Run{
  close(){if(this.fx[2]&&!this.ended){this.inputs++;this.fx[2]=0;this.emit('off',2)}}
  roll(v,s){this.vx=v*cos(s);this.vy=v*sin(s);this.a=s}
  land(){
-  const s=this.s(this.x),e=abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
+  const bounce=!!this.fx[8],horizontal=this.vx;
+  const s=this.s(this.x),e=bounce?0:abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
   let v=this.vx*cos(s)+this.vy*sin(s);
   this.impact=n;this.error=e;this.y=this.h(this.x);
-  const turns=this.completedTurns+floor((abs(this.turn)+1e-9)/TAU),real=this.airtime>.24;
+  const turns=this.completedTurns+floor((abs(this.turn)+1e-9)/TAU),real=bounce||this.airtime>.24;
   this.completedTurns=0;
   this.airtime=this.turn=this.w=0;this.springFlight=false;
-  if(this.fx[8]){this.fx[8]=0;this.vy=max(12,n*.85);this.ground=false;this.emit('spring','Flummi!');return}
+  if(bounce)this.fx[8]=0;
   if(e>=PI/2-1e-12){
    if(!this.fx[7]){this.ended=true;this.reason='Kopflandung · '+Math.round(e/rad)+'°';this.emit('crash',this.reason);return}
    this.fx[7]=0;this.bagFlash=.66;this.rescues++;this.a=s+20*rad;
@@ -185,7 +187,7 @@ class Run{
    this.ground=false;this.emit('bag','Airbag!');return
   }
   const hard=n/mult(this.g[7]),perfect=e<=8*rad,good=perfect||e<=25*rad&&hard<=16;
-  const eligible=real&&this.x>this.frontier+4;
+  const eligible=real&&(bounce||this.x>this.frontier+4);
   if(real){
    this.flips+=turns;this.coins+=5*turns;
    this.landings++;this.squash=good?.45:1;
@@ -203,6 +205,9 @@ class Run{
   }else v*=.997;
   if(this.g[9]&&real)this.stored=min(10,n*.45);
   this.roll(v,s);this.ground=true;
+  if(bounce){
+   this.vx=horizontal;this.vy=max(30,18+this.g[16],min(65,n*.95),horizontal*Math.tan(s)+30);this.ground=false;this.still=0;this.emit('spring','Flummi · perfekte Landung!');return
+  }
   if(this.fx[6]){
    this.fx[6]=0;this.vy+=15+this.g[16];this.ground=false;this.emit('spring','Boing!')
   }

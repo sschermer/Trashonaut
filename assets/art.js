@@ -228,14 +228,6 @@ function road(z,scroll,curve,zoom=9){
  for(let [y,col,l] of [[15,d[6],40],[8,ink,24],[7,d[5],19],[2,'#ffffff73',4]]){
   c.beginPath();for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x)+y*unit);paint(null,col,l*unit)
  }
- const spacing=43*unit;
- for(let i=floor((scroll-40*unit)/spacing);i*spacing-scroll<W+40*unit;i++){
-  const x=i*spacing-scroll;
-  const y=curve(x);
-  oval(x,y+(47+8*sin(i*2))*unit,8*unit,4*unit,'#1c173549');
-  oval(x+15*unit,curve(x+15*unit)+(79+sin(i)*13)*unit,5*unit,3*unit,'#ffc97366');
-  if(i%3===0){line(x,y+8*unit,x+4*unit,y+12*unit,d[6],2*unit);line(x+8*unit,y+7*unit,x+6*unit,y+12*unit,d[6],2*unit)}
- }
  c.restore()
 }
 function sticker(x,y,k,s,col=gold){
@@ -267,7 +259,7 @@ function symbol(k,x,y,size){
  end()
 }
 function token(id,x,y,k=1){
- at(x,y,k);oval(0,0,21,21,id<3?gold:aqua,ink,2.7);oval(0,0,17,17,cream,ink,1.6);symbol(id,0,0,1);end()
+ at(x,y,k);oval(0,0,21,21,(id===0||id===1||id===8)?gold:aqua,ink,2.7);oval(0,0,17,17,cream,ink,1.6);symbol(id,0,0,1);end()
 }
 function rig(r,x,y,size){
  const f=r.fx;
@@ -307,6 +299,7 @@ function rig(r,x,y,size){
    p(path,null,ink,9);p(path,null,f[6]?gold:aqua,4);line(-16,53,16,53,ink,7);end()
   }
  }
+ if(f[8]){oval(0,-65,155,155,'#71e6ff38','#8ff5ff',6);oval(-65,-160,25,11,'#ffffffaa')}
  if(f[7])symbol(7,14,-62,1.95);
  if(r.bagFlash)oval(0,-75,115,127,'#ffffffe6',ink,6);
  end()

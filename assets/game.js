@@ -155,7 +155,7 @@ function journal(){
    token(detail,x,242,2.1);
    text(n,x,324,26,ink,'center',w-32);text(joke,x,360,17,ink,'center',w-35,'',1,true);
    text(type,x,401,21,'#14806b','center',w-26);
-   text((detail<3?'Antippen':'Automatisch')+'  ·  '+count+'× entdeckt',x,451,19,ink)
+   text(((detail===0||detail===1||detail===8)?'Antippen':'Automatisch')+'  ·  '+count+'× entdeckt',x,451,19,ink)
   }else{
    text('?',x,265,80,'#859393');text('Noch unbekannt',x,344,26);text('Die Akte bleibt vorerst geschlossen.',x,381,18,ink,'center',w-30)
   }
@@ -188,7 +188,7 @@ function settings(){
   button(x+w/2-156,y+13,138,50,save[k]?'An':'Aus',()=>{save[k]=!save[k];audio.sync();store();if(save[k])audio.play('item')},save[k]?aqua:'#bec9cd',22)
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
- text('Trashonaut   •   2.1.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   2.1.3    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -231,7 +231,7 @@ function eventMsg(kind,n){
  const tm=r.age;
  if(kind==='milestone'){audio.play('record');messages.unshift({label:'Meilenstein  +'+n+' P',tm,k:null});messages.length=min(messages.length,3);shower(gold,15,true);return}
  if(['item','use','lost','off','zone'].includes(kind)){
-  const item=T.items[n],auto=n>=3,action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
+  const item=T.items[n],auto=n!==0&&n!==1&&n!==8,action=kind==='lost'?'Verfallen':kind==='off'?'Beendet':kind==='use'||auto?'Aktiv':'Gefunden';
   const sound=['fire','pop','umbrella','power','balloon','magnet','spring','item','spring'][n];
   audio.play(kind==='zone'?'zone':kind==='off'||kind==='lost'?'off':kind==='use'||auto?sound:'item');
   const label=kind==='zone'?T.districts[n][2]:action+' · '+item[3];
@@ -295,7 +295,7 @@ function instruments(){
   const x=W-119-(active%3)*57,y=45+floor(active/3)*57;active++;
   oval(x,y,27,27,ink);token(i,x,y,.91);
   ring(x,y,23,isFinite(v)?v/r.duration[i]:1,aqua);
-  if(i===2){text('ZU',x+16,y+17,14,cream,'center',26,ink,4);hot(x-27,y-27,54,54,()=>r.close())}
+
  });
  for(let [i,m] of messages.slice(0,3).entries()){
   if(r.age-m.tm>2)continue;
@@ -364,6 +364,7 @@ function playfield(){
   const y=ry<230?ry+65:ry-122-17*(r.age-tag.tm);
   text(tag.label,rx,y,23,tag.col||gold,'center',250,ink,6)
  }
+ if(state!=='launch'&&firedAt!==null&&r.age<2){box(W/2-85,75,170,54,14,ink);text(Math.round(r.pull*100)+' %',W/2,102,34,gold)}
  if(state!=='launch'){c.save();c.globalAlpha=q;instruments();c.restore()}
 }
 function pause(){
