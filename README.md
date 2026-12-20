@@ -1,10 +1,10 @@
-# Trashonaut 2.1.0
+# Trashonaut 2.2.0
 
 Ein deutsches Offline-Spiel für Android im Querformat. Ein Waschbär, eine Restmülltonne und ein Werkstattbudget in Pfand. Acht Welten vom Schrottplatz bis ins Dimensionschaos. Danach läuft die Rekordjagd weiter.
 
 ## Installation
 
-Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.1.0 (Versionscode 9) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
+Die APK liegt unter [GitHub Releases](https://github.com/sschermer/Trashonaut/releases). 2.2.0 (Versionscode 10) verwendet unverändert das permanente Zertifikat der Betas 1 bis 4. Das bisherige Spielstandformat bleibt erhalten. **Die Versionen 1.0 und 1.1 verwenden ein anderes Zertifikat.** Android blockiert das direkte Update. Eine Deinstallation oder das Löschen der App-Daten vernichtet den lokalen Spielstand. Bestehende 1.x-Installationen mit Spielfortschritt bitte behalten.
 
 Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitHub-Releases inklusive Vorabversionen ab. Nach Bestätigung lädt sie die APK, prüft Paket, Versionsname, höheren Versionscode und identische Signatur. Android fragt vor der Installation nach. Die Freigabe zur Installation aus dieser Quelle ist nur dafür erforderlich. Das Spiel selbst kommt ohne Netzwerk aus.
 
@@ -17,9 +17,13 @@ Im Hauptmenü vom oberen Rand nach unten ziehen. Die App fragt öffentliche GitH
 - Bei Stillstand bleiben drei Sekunden, um wieder in Bewegung zu kommen. Ein Federabsprung ist auch bei Tempo null möglich; senkrechte Sprünge auf der Stelle setzen den Countdown nicht zurück. Es zählt die größte erreichte Weite. Rückwärtsrollen und mehrfaches Befahren bringen keine doppelten Meter.
 - In der Werkstatt sind gekaufte Stufen mit Plus und Minus frei einstellbar. Unter Extras lässt sich das Drehtempo anpassen und die Speicherung von Aufprallenergie kaufen. Unter Items gibt es sieben getrennte Ausbaureihen. Der Airbag ist nicht käuflich.
 
+## Startflug
+
+In der Werkstatt unter Flug gibt es sechs Tragflächen und sieben Flugantriebe. Der erste Flügelkauf schaltet den Antriebszweig dauerhaft frei. Die montierten Stufen sind unabhängig wählbar; ohne montierte Flügel bleibt der Antrieb abgeschaltet. Beide Teile sind beim Abschuss bereits befestigt und belegen keine Fundstückplätze. Masse beeinflusst die Startenergie, Flügel liefern geschwindigkeits- und anstellwinkelabhängigen Auftrieb. Die Gleitklasse ist ein nominaler Arcade-Parameter, kein exaktes reales Gleitverhältnis. Vögel bremsen das Sinken, Motoren drücken in Blickrichtung. Alle Antriebe haben eine begrenzte Laufzeit; bei hoher Geschwindigkeit fällt die Schubkraft. Nach dem ersten Kontakt mit dem Gelände fällt die Ausrüstung ab, auch wenn der Airbag rettet. Beim nächsten Abschuss wird sie wieder montiert.
+
 ## Fortschritt und Einnahmen
 
-Die Verbesserungen von Abschuss, Rädern, Feder, Luftwiderstand und Dämpfung wirken stärker und greifen in der Physik ineinander. Die Reifen verbessern auch die Bremskraft. Die optische Entwicklungsstufe richtet sich nach allen gekauften Stufen; die goldene Tonne erfordert Vollausbau.
+Die Verbesserungen von Abschuss, Rädern, Feder, Luftwiderstand und Dämpfung wirken stärker und greifen in der Physik ineinander. Die Reifen verbessern auch die Bremskraft. Die optische Entwicklungsstufe richtet sich nach den bisherigen Fahrzeug- und Item-Stufen; die goldene Tonne erfordert Vollausbau.
 
 Die gefahrene Strecke bringt abschnittsweise mehr Pfand pro Meter. Einmalige Meilensteine beginnen bei 100 m; ab 10.000 m folgen sie alle 5.000 m. Die Auswertung trennt Strecke, Meilensteine und sonstige Prämien. Bei der Übernahme eines Spielstands gelten Meilensteine bis zum bisherigen Rekord als erreicht; es gibt dafür keine nachträgliche Auszahlung.
 
@@ -36,3 +40,4 @@ Linux mit JDK 17, zip, Android SDK Platform 35 und Build Tools 35.0.0. ANDROID_H
 Die Node-Tests in tests/ prüfen Abschuss, Physik, Migration und 1.200 Vergleichsfahrten. Die Strategien sind reproduzierbare Testeingaben. Die Zeitgrenze der Simulation dient nur der Fehlererkennung. Die Android-App hat keine Rundengrenze. tests/interface.py und tests/package.py benötigen Playwright und Chromium, optional über CHROME. tests/android_smoke.py benötigt einen Android-Emulator mit adb. GitHub Actions prüft die signierte Fassung und veröffentlicht das Prerelease erst nach den Tests.
 
 Lilita One von Juan Montoreano. Schrift und SIL Open Font License liegen unter assets/Lilita.ttf und assets/OFL.txt.
+
