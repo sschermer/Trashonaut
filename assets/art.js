@@ -218,21 +218,23 @@ function sky(z,scroll,base,hero=false){
  c.fillStyle=d[6];c.fillRect(0,base+8,W,540);
  for(let x=-15;x<W+45;x+=48)oval(x,base+11,30,18+sin(x)*7,d[6])
 }
-function road(z,scroll,curve){
+function road(z,scroll,curve,zoom=9){
+ const unit=zoom/9;
  const d=zonePalette(z),a=-20,b=W+30;
  c.beginPath();c.moveTo(a,H+90);
  for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x));
- c.lineTo(b,H+90);paint(z>5?'#403058':'#87544a',ink,6);
+ c.lineTo(b,H+90);paint(z>5?'#403058':'#87544a',ink,6*unit);
  c.save();c.clip();
  for(let [y,col,l] of [[15,d[6],40],[8,ink,24],[7,d[5],19],[2,'#ffffff73',4]]){
-  c.beginPath();for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x)+y);paint(null,col,l)
+  c.beginPath();for(let x=a;x<=b;x+=5)c.lineTo(x,curve(x)+y*unit);paint(null,col,l*unit)
  }
- for(let x=-scroll%43;x<W+40;x+=43){
-  let i=floor((x+scroll)/43);
+ const spacing=43*unit;
+ for(let i=floor((scroll-40*unit)/spacing);i*spacing-scroll<W+40*unit;i++){
+  const x=i*spacing-scroll;
   const y=curve(x);
-  oval(x,y+47+8*sin(i*2),8,4,'#1c173549');
-  oval(x+15,y+79+sin(i)*13,5,3,'#ffc97366');
-  if(i%3===0){line(x,y+8,x+4,y+12,d[6],2);line(x+8,y+7,x+6,y+12,d[6],2)}
+  oval(x,y+(47+8*sin(i*2))*unit,8*unit,4*unit,'#1c173549');
+  oval(x+15*unit,curve(x+15*unit)+(79+sin(i)*13)*unit,5*unit,3*unit,'#ffc97366');
+  if(i%3===0){line(x,y+8*unit,x+4*unit,y+12*unit,d[6],2*unit);line(x+8*unit,y+7*unit,x+6*unit,y+12*unit,d[6],2*unit)}
  }
  c.restore()
 }
