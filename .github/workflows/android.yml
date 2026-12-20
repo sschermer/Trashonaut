@@ -61,7 +61,7 @@ jobs:
           export CHROME="$(which google-chrome)"
           python3 tests/interface.py
           python3 tests/package.py
-      - name: Android 13 clean install and upgrade from 2.0.2
+      - name: Android 13 clean install and upgrade from 2.1.0
         timeout-minutes: 10
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
@@ -98,7 +98,7 @@ jobs:
           adb install "build/$APK"
           python3 tests/android_smoke.py || { adb logcat -d -t 200 -s AndroidRuntime chromium ActivityTaskManager | tail -50; exit 1; }
           adb uninstall de.sschermer.trashonaut
-          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.0.2/Trashonaut-2.0.2.apk" -o "$RUNNER_TEMP/prev.apk"
+          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.1.0/Trashonaut-2.1.0.apk" -o "$RUNNER_TEMP/prev.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/prev.apk" | grep -i "$CERT"
           adb install "$RUNNER_TEMP/prev.apk"
           adb shell am start -W -n de.sschermer.trashonaut/.Game
@@ -122,5 +122,4 @@ jobs:
           sha256sum -c "../$APK.sha256"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep -i "$CERT"
 
-# Retry package test with CSP-compatible wait predicate.
 
