@@ -55,6 +55,17 @@ jobs:
           grep -i "$CERT" cert.txt
           "$tools/zipalign" -c 4 "build/$APK"
           (cd build && sha256sum "$APK" > "$APK.sha256")
+          # A same-certificate, separate test-only instrumentation APK; never published.
+          probe="$RUNNER_TEMP/probe"
+          mkdir -p "$probe/classes"
+          platform="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -classpath "$platform" -d "$probe/classes" tests/UpgradeProbe.java
+          "$tools/d8" --min-api 26 --lib "$platform" --output "$probe" "$probe/classes/de/sschermer/trashonaut/testprobe/UpgradeProbe.class"
+          "$tools/aapt2" link -I "$platform" --manifest tests/upgrade-probe-manifest.xml -o "$probe/unsigned.apk"
+          (cd "$probe" && zip -q unsigned.apk classes.dex)
+          "$tools/zipalign" -f 4 "$probe/unsigned.apk" "$probe/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias trashonaut --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out "$probe/probe.apk" "$probe/aligned.apk"
+
       - name: Chromium touch and packaged WebView assets
         run: |
           python3 -m pip install playwright
@@ -99,17 +110,26 @@ jobs:
           timeout 160 adb wait-for-device || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
           timeout 160 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell settings put secure immersive_mode_confirmations confirmed
-          adb install "build/$APK"
-          python3 tests/android_smoke.py || { adb logcat -d -t 200 -s AndroidRuntime chromium ActivityTaskManager | tail -50; exit 1; }
+          set -euo pipefail
+          adb shell svc power stayon true
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb install --no-incremental "build/$APK"
+          adb install --no-incremental "$RUNNER_TEMP/probe/probe.apk"
+          probe() {
+            adb shell am instrument -w -e phase "$1" de.sschermer.trashonaut.testprobe/.UpgradeProbe | tee "$RUNNER_TEMP/probe-$1.log"
+            grep -q "Android native probe OK: $1" "$RUNNER_TEMP/probe-$1.log"
+            grep -q 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/probe-$1.log"
+          }
+          probe clean
           adb uninstall de.sschermer.trashonaut
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/prev.apk" | grep -i "$CERT"
-          adb install "$RUNNER_TEMP/prev.apk"
-          python3 tests/android_smoke.py
-          python3 tests/android_smoke.py --capture-save "$RUNNER_TEMP/old-hud.bin"
-          adb install -r "build/$APK"
+          adb install --no-incremental "$RUNNER_TEMP/prev.apk"
+          adb install --no-incremental -r "$RUNNER_TEMP/probe/probe.apk"
+          probe seed
+          adb install --no-incremental -r "build/$APK"
           adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=16 '
-          python3 tests/android_smoke.py --check-save "$RUNNER_TEMP/old-hud.bin"
-          python3 tests/android_smoke.py
+          probe verify
       - name: Balance on 1200 runs
         run: node tests/simulation.js
       - name: Publish prerelease and check public APK
