@@ -41,6 +41,7 @@ def see(name, condition, seconds=30):
             print('Android OK:', name, flush=True)
             return current[:2]
         time.sleep(.45)
+    subprocess.call(['adb', 'logcat', '-d', '-t', '200', '-s', 'AndroidRuntime', 'chromium', 'ActivityTaskManager'])
     raise RuntimeError('Bildschirm nicht erkannt: ' + name)
 
 
@@ -54,7 +55,7 @@ if __name__ == '__main__':
     see('Katapult', lambda px: px(CREAM, 597, 104, 416, 100) > .45 and
         px(GOLD, 310, 463, 460, 45) > .5)
     x, y = str(width//2), str(height*9//10)
-    adb('shell', 'input', 'swipe', x, y, x, y, '1100')
+    # A short, nonzero launch exercises the native input without depending on\n    # the randomly generated course and potentially minutes-long full-power runs.\n    adb('shell', 'input', 'swipe', x, y, x, y, '350')
     see('Flug', lambda px: px(INK, 390, 23, 300, 31) > .42 and
         px(INK, 30, 25, 202, 47) > .38)
     see('Auswertung', lambda px: px(AQUA, 336, 419, 249, 41) > .55 and
