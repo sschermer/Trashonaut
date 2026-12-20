@@ -322,3 +322,49 @@ function pedal(side){
  if(right&&r.charge)box(-59,31,118*r.charge,6,3,gold);
  end()
 }
+
+
+// The temporary launch rig is visibly separate from body, lid and landing booster.
+function flightIcon(i,x,y,k){
+ at(x,y,k);
+ if(i===T.WING){p('M-20 1 L-10 -12 23 -4 13 9 -15 12Z',aqua,ink,3);line(-10,-5,13,2,ink,2)}
+ else{box(-12,-10,24,20,4,orange,ink,3);line(10,0,20,0,ink,3);oval(21,0,3,17,aqua,ink,3)}
+ end()
+}
+function flightRig(x,y,k,ang,wing,drive,powered,fall=0){
+ if(!wing)return;
+ at(x,y,k,ang);
+ if(fall)c.globalAlpha=clamp(1-fall/1.6,0,1);
+ at(0,-64-fall*45,1,fall*2);
+ const span=90+wing*14,fill=['','#d6ae74','#f48f8f','#ae8051','#f6f1c9','#bbc9d2','#52667a'][wing];
+ p('M-20 -2 L'+(-span)+' -27 '+(-span+19)+' -55 62 -8 19 17Z',fill,ink,4);
+ p('M-7 5 L'+(-span+14)+' 31 '+(-span+31)+' 51 77 17 26 -6Z',fill,ink,4);
+ for(let i=0;i<wing;i++)line(-40-i*13,1,-57-i*13,26,wing===6?'#90b4c3':'#6f685c',3);
+ line(-22,5,21,6,ink,6);end();
+ if(drive){
+  at(-48-fall*45,-155+fall*65,1,fall*3);
+  if(drive<=2){
+   for(let j=0;j<2;j++){
+    at(j*68,-j*23,drive===1?.7:1);
+    line(0,22,48,95,ink,3);oval(0,5,28,16,drive===1?'#99a6ae':cream,ink,3);
+    const flap=powered?round(sin(t*22+j)*24):4;
+    p('M-13 5 Q-55 '+(-24+flap)+' -42 '+(-38+flap)+' Q-10 -20 9 2Z',drive===1?'#647991':white,ink,3);
+    if(drive===2)box(14,-35,12,39,6,cream,ink,3);
+    oval(23,drive===1?-8:-34,12,12,cream,ink,3);
+    p('M33 '+(drive===1?-10:-36)+' l18 6 -18 6Z',orange,ink,2);oval(26,drive===1?-11:-37,2.7,2.7,ink);end()
+   }
+  }else if(drive<6){
+   box(-35,-15,69,32,8,drive===3?orange:drive===4?'#a1bb73':'#8fa6c3',ink,4);
+   if(drive===4)box(-21,-29,32,18,4,cream,ink,3);
+   line(33,0,49,0,ink,6);
+   at(49,0,1,powered?t*38:0);for(let i=0;i<2;i++){c.rotate(PI/2);oval(0,0,7,42,cream,ink,3)}oval(0,0,8,8,gold,ink,3);end()
+  }else{
+   box(-53,-20,98,40,9,drive===6?'#9babba':'#c97663',ink,4);
+   box(-58,-24,18,48,5,ink);oval(43,0,6,17,'#334967',ink,3);
+   if(drive===7)p('M-28 -21 L-48 -45 15 -21 M-28 21 L-48 45 15 21',orange,ink,3);
+   if(powered){p('M-57 -15 L'+(-133-round(sin(t*31)*20))+' 0 -57 15Z',orange,ink,3);oval(-77,0,25,9,gold)}
+  }
+  end()
+ }
+ end()
+}
