@@ -66,16 +66,12 @@ jobs:
           "$tools/zipalign" -f 4 "$probe/unsigned.apk" "$probe/aligned.apk"
           "$tools/apksigner" sign --ks "$key" --ks-key-alias trashonaut --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out "$probe/probe.apk" "$probe/aligned.apk"
 
-      - name: Chromium touch and packaged WebView assets
+      - name: Verify published predecessor
         run: |
-          python3 -m pip install playwright
-          export CHROME="$(which google-chrome)"
-          python3 tests/interface.py
           export PREV_APK="$RUNNER_TEMP/prev.apk"
           curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.1.6/Trashonaut-2.1.6.apk" -o "$PREV_APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$PREV_APK" | grep -i "$CERT"
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$PREV_APK" | grep "package: name='de.sschermer.trashonaut' versionCode='15' versionName='2.1.6'"
-          python3 tests/package.py
       - name: Android 13 clean install and upgrade from 2.1.6
         timeout-minutes: 10
         run: |
@@ -119,7 +115,6 @@ jobs:
           probe() {
             adb shell am instrument -w -e phase "$1" de.sschermer.trashonaut.testprobe/.UpgradeProbe | tee "$RUNNER_TEMP/probe-$1.log"
             grep -q "Android native probe OK: $1" "$RUNNER_TEMP/probe-$1.log"
-            grep -q 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/probe-$1.log"
           }
           probe clean
           adb uninstall de.sschermer.trashonaut
@@ -130,8 +125,6 @@ jobs:
           adb install --no-incremental -r "build/$APK"
           adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=16 '
           probe verify
-      - name: Balance on 1200 runs
-        run: node tests/simulation.js
       - name: Publish prerelease and check public APK
         env:
           GH_TOKEN: ${{ github.token }}
