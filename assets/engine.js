@@ -46,8 +46,33 @@ const items=[
 ];
 parts.push(['Rotation','Schneller drehen · mit ± dosieren'],['Känguru mit TÜV','Speichert Aufprallkraft bis zum Sprung'],
  ...items.slice(0,7).map((v,i)=>[v[3],['Längerer Schub','Kräftigerer Druckstoß','Langsamer sinken','Stärkerer Stromstoß','Längerer Auftrieb','Größerer Fangradius','Stärkerer Rücksprung'][i]]));
-const cap=i=>i===9?1:10;
-const value=(i,l)=>[
+// Append only: existing installed upgrades and item IDs remain unchanged.
+const WING=17, DRIVE=18;
+const wings=[
+ ['Keine Tragflächen',0,0,0],
+ ['Pappflügel',1,50,.05],['Regenschirmflügel',2,45,.08],
+ ['Sperrholzflügel',3,40,.14],['Segelflugtragflächen',5,35,.12],
+ ['Aluminiumtragflächen',7,30,.10],['Carbontragflächen',10,25,.07]
+]; // name, nominal glide ratio, minimum speed km/h, relative mass
+const drives=[
+ ['Kein Flugantrieb',0,0,0,0,''],['Zwei Brieftauben',5,4,4,.04,'Navigation ohne Gewähr.'],
+ ['Gänsegespann',7,5,6,.10,'Laut und erstaunlich ausdauernd.'],
+ ['Akkuschrauberpropeller',7,0,7,.10,'18 Volt Selbstüberschätzung.'],
+ ['Rasenmähermotor',10,0,8,.12,'Nicht während der Mittagsruhe.'],
+ ['Flugzeugpropeller',15,0,10,.15,'TÜV-Termin noch offen.'],
+ ['Düsentriebwerk',22,0,8,.18,'Verbrauch auf Anfrage.'],
+ ['Ausrangierte Rakete',34,0,5,.20,'Rückgabe ausgeschlossen.']
+]; // name, forward acceleration, body-up acceleration, seconds, relative mass, quip
+parts.push(['Tragflächen','Auftrieb im Startflug'],['Flugantrieb','Nur bis zum ersten Bodenkontakt']);
+const cap=i=>i===WING?wings.length-1:i===DRIVE?drives.length-1:i===9?1:10;
+const unlocked=(s,i)=>i!==DRIVE||s.owned[WING]>0;
+const flightGear=g=>[clamp(g[WING]||0,0,cap(WING)),g[WING]?clamp(g[DRIVE]||0,0,cap(DRIVE)):0];
+function flightValue(i,l){
+ if(i===WING){const [,ratio,speed,mass]=wings[l];return l? 'Gleitklasse '+ratio+':1 · ab '+speed+' km/h · +'+Math.round(mass*100)+'% Masse':'Kein Auftrieb'}
+ const [,push,lift,duration,mass]=drives[l];return l? (lift?push+' vor / '+lift+' auf':push+' vor')+' m/s² · '+duration+' s · +'+Math.round(mass*100)+'% Masse':'Kein Schub'
+}
+
+const value=(i,l)=>i>=WING?flightValue(i,l):[
  (36*mult(l)).toFixed(1)+' m/s', (1.55/mult(l)).toFixed(2)+' m/s² Rollverlust',
  (10*mult(l)).toFixed(1)+' m/s Sprung', (100/mult(l)).toFixed(0)+' % Sinkwiderstand',(100/mult(l)).toFixed(0)+' % Luftwiderstand',
  '+'+(5*(mult(l)-1)).toFixed(1)+' % Landeschub', (100*mult(l)).toFixed(0)+' % Speicherleistung',(100/mult(l)).toFixed(0)+' % Aufprallhärte',
@@ -72,12 +97,13 @@ const badges=[
 const cost=lv=>Math.round((300*Math.pow(1.72,lv))/5)*5;
 const mult=lv=>Math.pow(4,lv/10);
 const stages=['Schrottkiste','Bastlerkarre','Schrottmobil','Schrottrakete','Trashonaut','Ultimate Trashonaut'];
-const stage=owned=>Math.min(5,Math.floor(5*owned.reduce((a,b)=>a+b,0)/161));
+const stage=owned=>Math.min(5,Math.floor(5*owned.slice(0,WING).reduce((a,b)=>a+b,0)/161));
+const totalLevels=parts.reduce((sum,_,i)=>sum+cap(i),0);
 const milestones=[100,250,500,1000,2000,3500,5000,7500,10000];
 function nextMilestone(best){return milestones.find(v=>v>best)||Math.max(15000,(Math.floor(best/5000)+1)*5000)}
 function distancePay(d){let total=0,last=0;for(const [end,rate] of [[500,1],[1000,2],[2000,3],[3500,4],[5000,5],[7500,6],[10000,8],[Infinity,10]]){let segment=Math.max(0,Math.min(d,end)-last);total+=segment*rate;last=end;if(d<=end)break}return Math.round(total)}
 function milestoneSum(oldBest,newBest){let n=nextMilestone(oldBest),sum=0;while(n<=newBest){sum+=n;n=nextMilestone(n)}return sum}
-const partName=(i,l)=>parts[i][2+Math.ceil(l/2)]||parts[i][0];
+const partName=(i,l)=>i===WING?wings[l][0]:i===DRIVE?drives[l][0]:parts[i][2+Math.ceil(l/2)]||parts[i][0];
 function zone(x){let z=0;while(z<districts.length-1&&x>=districts[z+1][0])z++;return z}
 function rng(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
 // One complete sweep takes 2.2 s. Timing is in seconds, independent of frame rate.
@@ -107,6 +133,8 @@ class Run{
    flips:0,coins:0,rescues:0,impact:0,error:0,lastZone:0,revisions:[0,0,0,0],slots:[null,null,null,null],temp:0,
    hits:Array(8).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(8).fill(0),
    duration:[3+.2*g[10],.42,Infinity,.56,5+.1*g[14],8,Infinity,Infinity],bagFlash:0,squash:0});
+  const [wing,drive]=flightGear(g);
+  Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,detach:null,firstContact:false});
   this.next=2+2*this.random()
  }
  h(x){
@@ -121,7 +149,10 @@ class Run{
  launch(pull){
   if(this.launched)return;
   this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(pull);
-  const v=36*mult(this.g[0])*clamp(pull,0,1);
+  const mass=1+wings[this.wing][3]+drives[this.drive][4];
+  const v=36*mult(this.g[0])*clamp(pull,0,1)/sqrt(mass);
+  this.flightActive=this.wing>0&&pull>0;
+  this.engineLeft=this.flightActive?drives[this.drive][3]:0;
   this.pull=clamp(pull,0,1);
   this.vx=v*cos(this.a);this.vy=v*sin(this.a);this.top=v;
   if(this.pull===0){this.a=this.s(this.x);this.ground=true;this.noLaunch=true}
@@ -170,6 +201,15 @@ class Run{
  close(){if(this.fx[2]&&!this.ended){this.inputs++;this.fx[2]=0;this.emit('off',2)}}
  roll(v,s){this.vx=v*cos(s);this.vy=v*sin(s);this.a=s}
  land(){
+  // First actual contact, including a crash or airbag rescue, ends the start rig.
+  if(!this.firstContact){
+   this.firstContact=true;
+   if(this.flightActive){
+    this.detach={x:this.x,y:this.y,a:this.a,vx:this.vx,vy:this.vy,age:this.age};
+    this.flightActive=false;this.engineLeft=0;this.stall=false;
+    this.emit('detach','Flugausrüstung abgeworfen!')
+   }
+  }
   const s=this.s(this.x),e=abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
   let v=this.vx*cos(s)+this.vy*sin(s);
   this.impact=n;this.error=e;this.y=this.h(this.x);
@@ -188,7 +228,7 @@ class Run{
    if(good&&eligible){
     this.clean++;if(perfect)this.perfect++;
     this.flips+=turns;this.coins+=5*turns;
-    v*=perfect?1.09: .97;
+    v*=perfect?1+.13/(1+(abs(v)/35)**2): .97;
     v+=Math.sign(v||1)*(min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4)
    }else if(good)v*=.97;
    else v*=clamp(.97-e*.66-hard*.012,0,.72);
@@ -215,15 +255,42 @@ class Run{
   }
   this.x=x;this.y=this.h(x);this.roll(v,ns)
  }
+ flightForce(g){
+  if(!this.flightActive)return [0,0];
+  const [,ratio,minimum,wingMass]=wings[this.wing], [,push,up,,driveMass]=drives[this.drive];
+  const speed=this.speed,mass=1+wingMass+driveMass, flow=Math.atan2(this.vy,this.vx);
+  const aoa=norm(this.a-flow), minSpeed=minimum/3.6;
+  // Lift is perpendicular to velocity, drag opposite to it; wings cannot add energy.
+  const forward=this.vx>0&&cos(this.a)>0,angle=abs(aoa);
+  const angleFactor=clamp(1-abs(aoa-.14)/.55,0,1);
+  const speedFactor=clamp((speed/minSpeed-.72)/.28,0,1);
+  this.stall=!forward||speed<minSpeed||angle>.55;
+  const lift=forward?g*(.40+.085*this.wing)*min(1,(speed/minSpeed)**2)*angleFactor*speedFactor/(1+wingMass+driveMass*.25):0;
+  const resistance=lift/(ratio*1.7)+g*.10*(1-angleFactor)*speedFactor+wingMass*.025*speed;
+  let ax=-sin(flow)*lift-cos(flow)*resistance,ay=cos(flow)*lift-sin(flow)*resistance;
+  if(this.engineLeft>0){
+   const fraction=min(1,this.engineLeft/dt);
+   // Power falls at high airspeed rather than introducing an unlimited speed source.
+   const throttle=clamp(1-speed/(90+12*this.g[0]),0,1)*fraction/mass;
+   // Birds help counter sink, rather than pulling the nose into a vertical climb.
+   const birdLift=up*clamp(-this.vy/5,0,1);
+   ax+=push*cos(this.a)*throttle;
+   ay+=(push*sin(this.a)+birdLift)*throttle;
+   this.engineLeft=max(0,this.engineLeft-dt);
+   if(this.engineLeft<1e-8){this.engineLeft=0;this.emit('engineOff','Flugantrieb erschöpft!')}
+  }
+  return [ax,ay]
+ }
  airStep(){
   const target=(Number(this.L)-Number(this.R))*TAU*(1+.2*this.g[8])/3;
   this.w+=(target-this.w)*dt*(this.L&&this.R?32:target?10:5);
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
   const dragBase=.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
-  this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx)*dt;
   const z=zone(this.x),g=gravity*(z===6?.65:z===7?.7+.25*(.5+.5*sin(this.x*.003)):1);
-  this.vy+=((this.fx[0]?13*sin(this.a):0)+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
+  const [ax,ay]=this.flightForce(g);
+  this.vx+=((this.fx[0]?13*cos(this.a):0)-drag*this.vx+ax)*dt;
+  this.vy+=((this.fx[0]?13*sin(this.a):0)+ay+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
   if(this.fx[2]&&this.vy<0)this.vy*=Math.exp(-gravity*dt/(3.8-.1*this.g[12]));
   const steps=Math.ceil(max(1,this.speed*dt/.32));
   for(let i=0;i<steps;i++){
@@ -281,7 +348,7 @@ function earn(s){
 function migrate(storage){
  const read=k=>JSON.parse(storage.getItem(k)||'null');
  const current=read('trashonaut.v2.4');
- if(current){if(current.schema!==4)throw Error('Schema');current.world=zone(Math.max(current.best||0,current.history?.best||0));if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
+ if(current){if(current.schema!==4)throw Error('Schema');for(let i=WING;i<parts.length;i++){current.owned[i]=clamp(Number.isInteger(current.owned[i])?current.owned[i]:0,0,cap(i));current.gear[i]=clamp(Number.isInteger(current.gear[i])?current.gear[i]:0,0,current.owned[i])}if(!current.owned[WING])current.owned[DRIVE]=current.gear[DRIVE]=0;current.world=zone(Math.max(current.best||0,current.history?.best||0));if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
  const beta=read('trashonaut.v2'),old=beta?beta.history:read('trashonaut.v1'),s=fresh();
  if(old){
   if(!Array.isArray(old.gear)||!Array.isArray(old.hits))throw Error('1.x');
@@ -322,6 +389,7 @@ function settle(s,r){
  s.cash+=payout;
  return r.report={distance,record,payout,awards,firstWorld,distanceCoins,milestoneCoins,otherCoins}
 }
-return {Run,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead,mult,stage,stages,nextMilestone,distancePay,milestoneSum}
+return {Run,WING,DRIVE,wings,drives,unlocked,flightGear,totalLevels,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead,mult,stage,stages,nextMilestone,distancePay,milestoneSum}
 })();
 if(typeof module!=='undefined')module.exports=T;
+
