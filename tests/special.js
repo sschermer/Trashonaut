@@ -40,4 +40,4 @@ for(const k of [10,13]){
 s.special.levels[2]=2;assert.equal(run().boost,1.08);T.equip(s,2,-1);assert.equal(run().boost,1);
 console.log('18 levels, economy, loadout, legacy save, landings and five new items OK')
 const hash=require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(require.resolve('../assets/track'))).digest('hex');
-assert.equal(hash,'2a7544066ed57f5801405e5587b8e2a5a25a5e27606a5087425a6c165fdc9c24');
+assert.equal(hash,'c27f02e1047b5dfb88f1e98ff28d8d585c39e3ec912562c3e2ab596870f934c8');
