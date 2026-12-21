@@ -21,3 +21,5 @@ assert.equal(finish.best,8000);assert(finish.ended);
 const old=T.fresh();old.best=5100;old.moonUnlocked=true;
 assert(T.migrate({getItem:()=>JSON.stringify(old)}).moonUnlocked);
 console.log('Fixed geometry, JSON, airborne portal and finish OK')
+
+for(const physics of [{gravity:.01,air:0,friction:.01},{gravity:10,air:10,friction:20},{gravity:1,air:1,friction:3.5}]){const d=Track.initial();d.physics=physics;const tr=Track.compile(JSON.parse(JSON.stringify(d)));assert.deepEqual(tr.doc.physics,physics);assert.equal(tr.grip(0),physics.friction);const run=new T.Run([],1,()=>{},tr);assert.equal(run.track,tr);}
