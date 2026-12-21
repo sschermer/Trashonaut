@@ -31,7 +31,7 @@ function compile(doc){
  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
  const num=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
  check(doc?.schema===1&&doc.id==='schrottplatz'&&Number.isSafeInteger(doc.revision),'Unbekannte Weltversion');
- check(['gravity','air','friction'].every(k=>num(doc.physics?.[k],.2,2)),'Physik ungültig');
+ check(num(doc.physics?.gravity,.01,10)&&num(doc.physics?.air,0,10)&&num(doc.physics?.friction,.01,20),'Physik ungültig');
  check(Array.isArray(doc.modules)&&doc.modules.length>0&&doc.modules.length<=400,'1 bis 400 Module erforderlich');
  check(num(doc.finish,20,40000)&&Number.isInteger(doc.finish)&&num(doc.portal,1,doc.finish),'Portal oder Ziel außerhalb der Strecke');
  check(JSON.stringify(doc.sections)===JSON.stringify([0,500,1000,2000,3000,4000,5000,6500])&&JSON.stringify(doc.milestones)==='[500,1000,2000,3000]','Abschnitte passen nicht zum Schrottplatz');
