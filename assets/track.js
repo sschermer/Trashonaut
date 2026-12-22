@@ -41,7 +41,7 @@ function compile(doc){
  doc.modules.forEach((m,i)=>{
   const label='Modul '+(i+1);
   check(m.version===1&&shapes.includes(m.type)&&Object.keys(surfaces).includes(m.surface)&&decor.includes(m.decor)&&events.includes(m.event),label+' unbekannt');
-  check(Number.isInteger(m.length)&&num(m.length,20,500)&&num(m.height,-50,50)&&num(m.rise,-50,50)&&num(m.peak,.15,.85)&&Number.isInteger(m.item)&&num(m.item,0,8),label+' ungültig');
+  check(Number.isInteger(m.length)&&num(m.length,20,500)&&num(m.height,-50,50)&&num(m.rise,-50,50)&&num(m.peak,.15,.85)&&Number.isInteger(m.item)&&num(m.item,0,13),label+' ungültig');
   starts.push(x);
   for(let k=0;k<=4*m.length;k++){
    const t=k/(4*m.length),p=m.peak,u=t<p?t/p:(1-t)/(1-p);
