@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),T=require('../assets/engine');
 function setup(s=0){
- const r=new T.Run([],81);r.s=()=>s;r.h=x=>Math.tan(s)*x;r.launch(1);
+ const Track=require('../assets/track'),doc=Track.initial();doc.physics.friction=1;const r=new T.Run([],81,()=>{},Track.compile(doc));r.s=()=>s;r.h=x=>Math.tan(s)*x;r.launch(1);
  Object.assign(r,{x:10,y:10*Math.tan(s),vx:20,vy:0,a:s,airtime:1,next:Infinity});return r
 }
 function step(r,n){while(n--)r.step()}
@@ -68,7 +68,7 @@ r=setup();r.ground=true;r.vx=0;r.vy=0;r.pedal('R',true);step(r,25);assert(r.char
 r.pedal('R',false);assert(!r.ground&&r.vy===10);step(r,60);assert(!r.ended);
 while(!r.ended){if(r.ground){r.pedal('R',true);r.charge=1;r.pedal('R',false)}r.step();assert(r.age<4)}
 // R04: canvas supplies right edge; pickups are positioned beyond it and retained until passed.
-r=setup();r.vx=12;r.age=5;r.next=0;r.spawnAhead=()=>310;r.funds();
+r=setup();r.vx=12;r.age=5;r.next=0;r.spawnAhead=()=>310;r.x=2000;r.funds();
 assert.equal(r.pickups.length,1);assert(r.pickups[0].x>=r.x+310);
 for(const width of [860,1080,1320])for(const zoom of [1,4,10])for(const next of [zoom*.9,zoom*1.1]){
  const lead=T.spawnLead(width,zoom,next);
