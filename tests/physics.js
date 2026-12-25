@@ -10,12 +10,12 @@ for(let slope of [0,.34,-.38])for(let sign of [1,-1])for(let angle of [89.9,90,9
  assert.equal(r.ended,angle>=90);assert.equal(r.ground,!r.ended)
 }
 for(let fall of [-5,-16,-35]){
- const r=setup();r.vy=fall;r.land();assert.equal(r.clean,1);assert.equal(r.perfect,1);assert(r.vx>20)
+ const r=setup();r.vy=fall;r.land();assert.equal(r.clean,1);assert.equal(r.perfect,1);assert(fall===-5?r.vx<20:r.vx>20)
 }
 for(let turns of [-2,-1,-.999,0,.8,1,2])for(let bad of [false,true]){
  const r=setup();r.turn=turns*2*Math.PI;r.a=bad?.9:0;r.land();
  assert.equal(r.flips,Math.floor(Math.abs(turns)));assert.equal(r.coins,r.flips*5);
- if(r.flips&&!bad)assert(r.vx>21.8)
+ if(r.flips&&!bad)assert(r.vx<=20)
 }
 for(let v of [0,20]){
  const r=setup(.13);r.vx=v;r.turn=2*Math.PI;r.collect(7);r.collect(7);r.collect(6);r.a+=Math.PI;r.land();
@@ -84,3 +84,14 @@ r=setup();r.collect(8);assert(!r.fx[8]);r.use(0);r.a=Math.PI;r.vy=-30;r.turn=2*M
 
 for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){const r=setup();r.y=1000;r.a=a;r.vx=r.vy=0;r.fx[0]=1;r.airStep();const g=9.81;assert(Math.abs(r.vx-13*Math.cos(a)*T.dt)<1e-8);}
 r=setup();r.land();assert(r.landingBoost>0);
+
+// Repeated spring hops on flat terrain must lose speed.
+for(const q of [.15,.25,.5,1]){
+ const r=setup();r.ground=true;r.vx=20;r.vy=0;r.a=0;r.funds=()=>{};
+ let hops=0;while(!r.ended&&r.age<180){
+  if(r.ground&&r.vx>.32){r.pedal('R',true);r.charge=q;r.pedal('R',false);hops++}
+  r.a=0;r.step();assert(r.vx<=20+1e-8);
+ }
+ assert(r.ended&&hops>0);
+}
+console.log('Repeated spring hops lose speed and terminate');
