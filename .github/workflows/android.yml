@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/android.yml', 'tests/android_smoke.py', 'tests/special.js', 'tests/UpgradeProbe.java']
+    paths: ['tests/physics.js', 'tests/track.js', 'assets/track.js', 'assets/engine.js', '.github/workflows/android.yml', 'tests/android_smoke.py', 'tests/special.js', 'tests/UpgradeProbe.java']
 permissions:
   contents: write
 env:
