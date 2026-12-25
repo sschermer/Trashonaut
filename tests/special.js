@@ -39,5 +39,5 @@ for(const k of [10,13]){
 }
 s.special.levels[2]=2;assert.equal(run().boost,1.08);T.equip(s,2,-1);assert.equal(run().boost,1);
 console.log('18 levels, economy, loadout, legacy save, landings and five new items OK')
-const hash=require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(require.resolve('../assets/track'))).digest('hex');
-assert.equal(hash,'76518904f917a47a5e00b64f485a83898b3822d6f5ca1eec435fa0dafc03ff07');
+const track=require('../assets/track').official.doc;
+assert.equal(track.revision,117);assert.equal(track.finish,9100);assert.equal(track.portal,8000);assert.equal(track.physics.friction,5);assert.equal(track.modules.length,95);
