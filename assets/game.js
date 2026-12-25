@@ -5,7 +5,7 @@ function store(){
  if(!persistent)return;
  try{localStorage.setItem('trashonaut.v2.4',JSON.stringify(save))}catch(e){persistent=false}
 }
-if(save.moonUnlocked==null&&Math.max(save.best,save.history?.best||0)>=5000)save.moonUnlocked=true;
+if(save.moonUnlocked==null&&Math.max(save.best,save.history?.best||0)>=Track.official.doc.portal)save.moonUnlocked=true;
 store();
 const fingers=new Map();
 let state='home',returnTo='home',r=null,report=null,selected=0,page=0,detail=0,
@@ -73,7 +73,7 @@ function home(){
  if(touch&&touch.y<84&&touch.dy>10)sticker(W/2,83,1.3,touch.dy>72?'Loslassen!':'Weiter ziehen',aqua);
  let next=T.nextMilestone(save.milestoneBest||0);
  if(save.best>0){
-  const goal=save.moonUnlocked?'Käsemond · freigeschaltet':next>=5000?'Portal bei 5.000 m':'Nächstes Ziel: '+next+' m';
+  const goal=save.moonUnlocked?'Käsemond · freigeschaltet':next>=5000?'Portal bei '+Track.official.doc.portal.toLocaleString('de-DE')+' m':'Nächstes Ziel: '+next+' m';
   box(rx-136,463,272,46,16,ink);text(goal,rx,487,20,cream,'center',255)
  }else sticker(rx,483,.95,'Ziel: 100 m',cream)
  text(T.stages[T.stage(save.owned)],rx,433,18,cream,'center',255,ink,4)
