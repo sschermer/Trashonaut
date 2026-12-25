@@ -246,7 +246,7 @@ class Run{
     this.emit('detach','Flugausrüstung abgeworfen!')
    }
   }
-  const bounce=!!this.fx[8],horizontal=this.vx;
+  const bounce=!!this.fx[8],horizontal=this.vx,spring=this.springFlight,flightTime=this.airtime;
   const s=this.s(this.x),e=bounce?0:abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
   let v=this.vx*cos(s)+this.vy*sin(s);
   this.impact=n;this.error=e;this.y=this.h(this.x);
@@ -270,8 +270,11 @@ class Run{
    if(good&&eligible){
     this.clean++;if(perfect){this.perfect++;this.landingBoost=.65}
     
-    v*=perfect?1+.13/(1+(abs(v)/35)**2): .97;
-    v+=Math.sign(v||1)*(min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4)
+    const scale=clamp((n-5)/7,0,1)*clamp((flightTime-.35)/.65,0,1);
+    const base=abs(v)*(perfect?.985:.97);
+    const desired=abs(v)*(perfect?.13/(1+(abs(v)/35)**2):0)+min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4;
+    const limit=sqrt(base*base+.35*n*n);
+    v=Math.sign(v||1)*(spring?base:min(base+scale*desired,limit))
    }else if(good)v*=.97;
    else v*=clamp(.97-e*.66-hard*.012,0,.72);
    if(abs(v)<abs(incoming)){
