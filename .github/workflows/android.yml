@@ -1,4 +1,4 @@
-name: Android 2.5.3 prerelease
+name: Android 2.5.4 prerelease
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  APK: Trashonaut-2.5.3.apk
+  APK: Trashonaut-2.5.4.apk
   CERT: ff7a1afe3506e1f261c2abe629edade05439ab9a8f22dccb4ad0034184ba0a37
 jobs:
   verify:
@@ -40,7 +40,7 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
           UNSIGNED_ONLY=1 bash build.sh
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='24' versionName='2.5.3'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/Trashonaut-unsigned.apk | grep "package: name='de.sschermer.trashonaut' versionCode='25' versionName='2.5.4'"
       - name: Sign with permanent beta certificate
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -72,10 +72,10 @@ jobs:
       - name: Verify published predecessor
         run: |
           export PREV_APK="$RUNNER_TEMP/prev.apk"
-          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.5.2/Trashonaut-2.5.2.apk" -o "$PREV_APK"
+          curl -fsSL "https://github.com/sschermer/Trashonaut/releases/download/v2.5.3/Trashonaut-2.5.3.apk" -o "$PREV_APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$PREV_APK" | grep -i "$CERT"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$PREV_APK" | grep "package: name='de.sschermer.trashonaut' versionCode='23' versionName='2.5.2'"
-      - name: Android 13 clean install and upgrade from 2.5.2
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$PREV_APK" | grep "package: name='de.sschermer.trashonaut' versionCode='24' versionName='2.5.3'"
+      - name: Android 13 clean install and upgrade from 2.5.3
         timeout-minutes: 10
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
@@ -126,7 +126,7 @@ jobs:
           adb install --no-incremental -r "$RUNNER_TEMP/probe/probe.apk"
           probe seed
           adb install --no-incremental -r "build/$APK"
-          adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=24 '
+          adb shell dumpsys package de.sschermer.trashonaut | grep 'versionCode=25 '
           probe verify
       - name: Publish release and check public APK
         env:
@@ -135,9 +135,9 @@ jobs:
           set -euo pipefail
           cd build
           sha256sum -c "$APK.sha256"
-          gh release create v2.5.3 "$APK" "$APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.5.3" --notes "Landungsphysik: begrenzter Landungsbonus und keine Beschleunigung durch Federspruenge."
+          gh release create v2.5.4 "$APK" "$APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Trashonaut 2.5.4" --notes "Schrottplatz Revision 117, Portal bei 8000 m, manuelle Items ab 2000 m."
           mkdir check
           cd check
-          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.5.3/$APK" -o "$APK"
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.5.4/$APK" -o "$APK"
           sha256sum -c "../$APK.sha256"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep -i "$CERT"
