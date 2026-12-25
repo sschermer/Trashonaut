@@ -10,7 +10,7 @@ const districts=[
  [2000,'Reifenfriedhof','Hier ruht der Grip.','#fab679','#ffeabe','#879195','#465367'],
  [3000,'Verlassene Fabrik','Letzte Schicht.','#e69d76','#ffdea0','#d49463','#855849'],
  [4000,'Schrottberge','Gipfel aus Altmetall.','#af8391','#ffc080','#d27642','#733f40'],
- [5000,'Meisterstrecke','Käsemond freigeschaltet!','#785897','#f99976','#fa9460','#904456'],
+ [5000,'Meisterstrecke','Weiter zum Käsemond!','#785897','#f99976','#fa9460','#904456'],
  [6500,'Zielgerade','Noch 1.500 m bis zum Feierabend.','#403366','#ed93ac','#60f5cd','#4761a0']
 ];
 const parts=[
@@ -371,7 +371,7 @@ class Run{
   if(this.age>=this.next&&!this.still&&this.x>=this.best-.5&&this.vx>2){
    const f=this.random,k=kind(f),x=this.x+max(9,this.vx*1.03,this.spawnAhead?this.spawnAhead():90);
    const y=max(this.h(x)+1.2,this.ground?this.h(x):this.y+this.vy-9.5)+(f()<.65?0:4+f()*5);
-   if(x<this.track.doc.finish&&this.track.at(x).event==='Funde'){this.pickups.push({x,y,k});this.generated++}
+   if(x<this.track.doc.finish&&this.track.at(x).event==='Funde'&&(x>=2000||!manual(k))){this.pickups.push({x,y,k});this.generated++}
    this.next=this.age+2+2*f()
   }
   for(let i=this.pickups.length-1;i>=0;i--){
@@ -393,7 +393,7 @@ class Run{
   const tr=this.track;
   while(this.marker<tr.markers.length&&tr.markers[this.marker].x<=this.x+200){
    const {x,m}=tr.markers[this.marker++];
-   if(m.event==='Item'&&x>=this.x)this.pickups.push({x,y:this.h(x)+1.4,k:m.item});
+   if(m.event==='Item'&&x>=this.x&&(x>=2000||!manual(m.item)))this.pickups.push({x,y:this.h(x)+1.4,k:m.item});
   }
   const i=tr.index(this.x),mark=tr.markers[i];
   if(mark.m.event==='Schutthaufen'&&this.best<mark.x&&this.x>=mark.x&&this.height<2){
