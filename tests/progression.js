@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),T=require('../assets/engine');
 for(const [x,p] of [[0,0],[250,250],[500,500],[1000,1500],[2000,4500],[5000,18000],[10000,53000],[12000,73000]])assert.equal(T.distancePay(x),p);
 assert.equal(T.milestoneSum(0,1000),1850);assert.equal(T.milestoneSum(1000,1000),0);assert.equal(T.milestoneSum(1000,2500),2000);
 assert.equal(T.mult(0),1);assert.equal(T.mult(5),2);assert.equal(T.mult(10),4);
-for(const [x,z] of [[0,0],[500,1],[1000,2],[2000,3],[3000,4],[4000,5],[5000,6],[6500,7],[10000,7],[20000,7]])assert.equal(T.zone(x),z);
+for(const [x,z] of [[0,0],[500,1],[1000,2],[2000,3],[3000,4],[4000,5],[5000,6],[6500,7],[10000,8],[20000,8]])assert.equal(T.zone(x),z);
 assert.equal(T.stage(Array(17).fill(0)),0);assert.equal(T.stage(T.parts.map((_,i)=>T.cap(i))),5);
 const r=new T.Run([],1);for(const d of [500,1000,2000,3500,5000,7500,10000])assert(Math.abs(r.h(d-.001)-r.h(d+.001))<.1);
 let old=T.fresh();old.best=1100;old.cash=500;old.world=4;delete old.milestoneBest;let data={'trashonaut.v2.4':JSON.stringify(old)};

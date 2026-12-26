@@ -23,3 +23,15 @@ assert(T.migrate({getItem:()=>JSON.stringify(old)}).moonUnlocked);
 console.log('Fixed geometry, JSON, airborne portal and finish OK')
 
 for(const physics of [{gravity:.01,air:0,friction:.01},{gravity:10,air:10,friction:20},{gravity:1,air:1,friction:3.5}]){const d=Track.initial();d.physics=physics;const tr=Track.compile(JSON.parse(JSON.stringify(d)));assert.deepEqual(tr.doc.physics,physics);assert.equal(tr.grip(0),physics.friction);const run=new T.Run([],1,()=>{},tr);assert.equal(run.track,tr);}
+for(const mark of Track.official.markers.filter(m=>m.deck)){
+ const {x,deck}=mark;
+ const r=new T.Run([],1);r.launch(1);
+ Object.assign(r,{x,y:deck.top+.5,vx:15,vy:-90,a:0});
+ r.step();assert.equal(r.platform,deck);assert(r.ground);
+ Object.assign(r,{platform:null,ground:false,y:deck.top-2.1,vy:40});
+ r.step();assert(r.vy<0&&r.y<=deck.top-2);
+ Object.assign(r,{y:r.h(x)+1,vy:0});r.step();assert(r.y<deck.top-2&&r.vx>0)
+}
+const legacyGear=T.fresh();legacyGear.cash=23;legacyGear.owned[12]=2;legacyGear.owned[16]=1;
+function reload(s){return T.migrate({getItem:()=>JSON.stringify(s)})}
+assert.equal(reload(reload(legacyGear)).cash,23+2*T.cost(0)+T.cost(1));

@@ -5,13 +5,13 @@ const {abs,min,max,sin,cos,sqrt,floor,PI}=Math, clamp=(n,a,b)=>max(a,min(b,n))
 const tracks=typeof module!=='undefined'?require('./track'):Track;
 const districts=[
  [0,'Schrottplatz','Hier beginnt die Reise.','#58cfe9','#ffedb9','#74c966','#377d64'],
- [500,'Schrottplatz · Sortierung','Bitte sortenrein landen.','#75cfde','#fff5bc','#d5ba68','#7e8757'],
- [1000,'Recyclinganlage','Zweite Chance für erste Fehler.','#80cbe7','#fceabe','#66c1a8','#407974'],
- [2000,'Reifenfriedhof','Hier ruht der Grip.','#fab679','#ffeabe','#879195','#465367'],
- [3000,'Verlassene Fabrik','Letzte Schicht.','#e69d76','#ffdea0','#d49463','#855849'],
+ [500,'Altreifenlager','Bitte sortenrein landen.','#75cfde','#fff5bc','#d5ba68','#7e8757'],
+ [1000,'Containerstraße','Zweite Chance für erste Fehler.','#80cbe7','#fceabe','#66c1a8','#407974'],
+ [2000,'Autopresse','Hier ruht der Grip.','#fab679','#ffeabe','#879195','#465367'],
+ [3000,'Förderbandanlage','Letzte Schicht.','#e69d76','#ffdea0','#d49463','#855849'],
  [4000,'Schrottberge','Gipfel aus Altmetall.','#af8391','#ffc080','#d27642','#733f40'],
- [5000,'Meisterstrecke','Weiter zum Käsemond!','#785897','#f99976','#fa9460','#904456'],
- [6500,'Zielgerade','Noch 1.500 m bis zum Feierabend.','#403366','#ed93ac','#60f5cd','#4761a0']
+ [5000,'Krananlage','Weiter zum Käsemond!','#785897','#f99976','#fa9460','#904456'],
+ [6500,'Hochofen','Noch 1.500 m bis zum Feierabend.','#403366','#ed93ac','#60f5cd','#4761a0'],[8000,'Ehrenrunde','Hinter dem Portal!','#615196','#ffd28b','#5ce5ba','#284e67']
 ];
 const parts=[
  ['Katapult','Mehr Startschub','Weckglas-Gummi','Einmachgummi XL','Garagentor auf Krawall','Schleudersitz vom Sperrmüll','Kommunales Katapult','CERN für Kleinteile'],
@@ -46,7 +46,7 @@ const items=[
  ['Rundum-sorglos-Paket','Für den Fall der Fälle.','Rettet einmal bei Kopflandung','Airbag'],
  ['Flummi','Die Erdanziehung hat kurz Urlaub.','Nächster Aufprall wird zum Rückprall','Flummi'],
  ['Oma Ernas Matratze','Nur sonntags frisch bezogen.','Halbiert den nächsten unsauberen Landeverlust','Matratze'],
- ['Pfandflaschenrakete','Einweg mit Rückstoß.','1,6 Sekunden Vorwärtsschub','Rakete'],
+ ['Pfandflaschenrakete','Einweg mit Rückstoß.','1,6 s Bodenschub bis zum Absprung','Rakete'],
  ['TÜV-Plakette','Bis zur nächsten Bodenprobe gültig.','Nächste aufrechte Landung zählt als perfekt','TÜV'],
  ['Schmierseife','Sauber bis in die Radlager.','6 Sekunden 65 % weniger Rollwiderstand','Seife'],
  ['Druckbetankter Müllsack','Vorsicht beim Zuknoten.','Sofortiger Schub nach vorn und oben','Drucksack']
@@ -65,14 +65,14 @@ const drives=[
  ['Kein Flugantrieb',0,0,0,0,''],['Zwei Brieftauben',5,4,4,.04,'Navigation ohne Gewähr.'],
  ['Gänsegespann',7,5,6,.10,'Laut und erstaunlich ausdauernd.'],
  ['Akkuschrauberpropeller',7,0,7,.10,'18 Volt Selbstüberschätzung.'],
- ['Rasenmähermotor',10,0,8,.12,'Nicht während der Mittagsruhe.'],
- ['Flugzeugpropeller',15,0,10,.15,'TÜV-Termin noch offen.'],
+ ['Rasenmähermotor',14,0,8,.12,'Nicht während der Mittagsruhe.'],
+ ['Flugzeugpropeller',18,0,10,.15,'TÜV-Termin noch offen.'],
  ['Düsentriebwerk',22,0,8,.18,'Verbrauch auf Anfrage.'],
  ['Ausrangierte Rakete',34,0,5,.20,'Rückgabe ausgeschlossen.']
 ]; // name, forward acceleration, body-up acceleration, seconds, relative mass, quip
-parts.push(['Tragflächen','Auftrieb im Startflug'],['Flugantrieb','Nur bis zum ersten Bodenkontakt']);
-const cap=i=>i===WING?wings.length-1:i===DRIVE?drives.length-1:i===9?1:10;
-const unlocked=(s,i)=>i!==DRIVE||s.owned[WING]>0;
+parts.push(['Tragflächen','Dauerhaft · für jeden Sprung'],['Flugantrieb','Schub in der Luft halten']);
+const cap=i=>i===12||i===16?0:i===WING?wings.length-1:i===DRIVE?drives.length-1:i===9?1:10;
+const unlocked=(s,i)=>cap(i)>0&&(i!==DRIVE||s.owned[WING]>0);
 const flightGear=g=>[clamp(g[WING]||0,0,cap(WING)),g[WING]?clamp(g[DRIVE]||0,0,cap(DRIVE)):0];
 function flightValue(i,l){
  if(i===WING){const [,ratio,speed,mass]=wings[l];return l? 'Gleitklasse '+ratio+':1 · ab '+speed+' km/h · +'+Math.round(mass*100)+'% Masse':'Kein Auftrieb'}
@@ -80,9 +80,9 @@ function flightValue(i,l){
 }
 
 const value=(i,l)=>i>=WING?flightValue(i,l):[
- (36*mult(l)).toFixed(1)+' m/s', (1.55/mult(l)).toFixed(2)+' m/s² Rollverlust',
- (10*mult(l)).toFixed(1)+' m/s Sprung', (100/mult(l)).toFixed(0)+' % Sinkwiderstand',(100/mult(l)).toFixed(0)+' % Luftwiderstand',
- '+'+(5*(mult(l)-1)).toFixed(1)+' % Landeschub', (100*mult(l)).toFixed(0)+' % Speicherleistung',(100/mult(l)).toFixed(0)+' % Aufprallhärte',
+ (36*(1+.145*l)).toFixed(1)+' m/s', (1.55/mult(l)).toFixed(2)+' m/s² Rollverlust',
+ (7+.85*l).toFixed(1)+' m/s Federziel', (100/mult(l)).toFixed(0)+' % Sinkwiderstand',(100/mult(l)).toFixed(0)+' % Luftwiderstand',
+ '+'+(5*(mult(l)-1)).toFixed(1)+' % Landeschub', (100+1.8*l).toFixed(0)+' % Federkraft',(100/mult(l)).toFixed(0)+' % Aufprallhärte',
  (3/(1+.2*l)).toFixed(2)+' s pro Salto',l?'Speicher aktiv':'Ohne Speicher',
  (3+.2*l).toFixed(2)+' s', (17+l)+' m/s', (3.8-.1*l).toFixed(1)+' m/s Sinktempo',
  '+'+(11+l)+' m/s',(5+.1*l).toFixed(1)+' s', (17+2*l)+' m', (15+l)+' m/s'
@@ -95,7 +95,7 @@ const badges=[
  ['Fahrtenbuch','10 Fahrten abschließen',s=>s.runs>=10],
  ['Tonnenweise PS','Ein Bauteil auf Stufe 10',s=>s.owned.includes(10)],
  ['Ortsunkundig','Alle Schrottplatzabschnitte erreichen',s=>s.world>=districts.length-1],
- ['Fundbüro','Alle 14 Fundstücke entdecken',s=>s.hits.every(Boolean)],
+ ['Fundbüro','Alle 9 Fundstücke entdecken',s=>activeItems.every(i=>s.hits[i])],
  ['Augenzeuge','Einen Airbag auslösen',s=>s.rescues>0],
  ['Fernverkehr','100 km insgesamt fahren',s=>s.total>=100000],
  ['Vollausstattung','Alle 80 Stufen kaufen',s=>s.owned.slice(0,8).every(x=>x===10)],
@@ -104,7 +104,7 @@ const badges=[
 const cost=lv=>Math.round((300*Math.pow(1.72,lv))/5)*5;
 const mult=lv=>Math.pow(4,lv/10);
 const stages=['Schrottkiste','Bastlerkarre','Schrottmobil','Schrottrakete','Trashonaut','Ultimate Trashonaut'];
-const stage=owned=>Math.min(5,Math.floor(5*owned.slice(0,WING).reduce((a,b)=>a+b,0)/161));
+const stage=owned=>Math.min(5,Math.floor(5*owned.slice(0,WING).reduce((a,b)=>a+b,0)/141));
 const totalLevels=parts.reduce((sum,_,i)=>sum+cap(i),0);
 const milestones=[100,250,500,1000,2000,3500,5000,7500,10000];
 function nextMilestone(best){return milestones.find(v=>v>best)||Math.max(15000,(Math.floor(best/5000)+1)*5000)}
@@ -132,7 +132,7 @@ const sockets=['Flug','Fahrwerk','Universal'];
 const tech=[
  {name:'Schwiegermutter-Federung',at:500,slot:1,prices:[750,2000,5250,12000,28000],effect:l=>'Aufprallverlust −'+5*l+' % · Sprung −'+3*l+' %',hint:'Schont das Tempo bei unsauberen Landungen.'},
  {name:'TÜV-Verweigerer',at:1000,slot:0,prices:[2250,5000,10500,22500],effect:l=>'Landetoleranz +'+2*l+'°',hint:'Mehr Spielraum für gute Landungen. Kopf bleibt Kopf.'},
- {name:'Pfandflaschen-Turbolader',at:2000,slot:0,prices:[6500,13000,23000,40000,70000],effect:l=>'Schub +'+4*l+' %',hint:'Verstärkt Löscher, Rakete und Drucksack.'},
+ {name:'Pfandflaschen-Turbolader',at:2000,slot:0,prices:[6500,13000,23000,40000,70000],effect:l=>'Schub +'+4*l+' %',hint:'Verstärkt Löscher und Bodenrakete.'},
  {name:'Rennsport-Mülltonne',at:3000,slot:1,prices:[11000,21000,36000,58000],effect:l=>'Rollwiderstand −'+5*l+' %',hint:'Rollt länger. Die Bremse bleibt unverändert.'}
 ];
 const techFresh=()=>({owned:[0,0,0,0],levels:[0,0,0,0],slots:[-1,-1,-1]});
@@ -155,15 +155,22 @@ function purchase(s,i){
  }
  return true
 }
-const manual=k=>[0,1,8,10,13].includes(k);
-const kind=random=>random()<.02?7:[0,1,2,3,4,5,6,8,9,10,11,12,13][floor(random()*13)];
+const manual=k=>[0,1,10].includes(k);
+const activeItems=[0,1,3,4,5,7,9,10,12];
+// One draw per candidate. Unassigned probability deliberately leaves a gap.
+function kind(random){
+ let p=random();
+ for(const [id,weight] of [[7,2],[0,7],[1,7],[3,6],[4,7],[5,8],[9,9],[10,7],[12,10]])
+  if((p-=weight/100)<0)return id;
+ return -1
+}
 class Run{
  constructor(gear,seed,emit=()=>{},track=tracks.official,special=techFresh()){
   this.mods=tech.map((m,i)=>special.slots.includes(i)?clamp(special.levels[i],0,min(special.owned[i],m.prices.length)):0);
   this.boost=1+.04*this.mods[2];
   const g=parts.map((_,i)=>gear[i]||0);
   this.track=track;
-  this.marker=0;
+  this.marker=0;this.thrust=false;this.platform=null;this.lastHook=null;
   Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
    age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springFlight:false,
    ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landingBoost:0,landings:0,
@@ -174,16 +181,16 @@ class Run{
   Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,stallReason:"",aoa:0,flowRecovery:1,pulloutTime:0,detach:null,firstContact:false});
   this.next=2+2*this.random()
  }
- h(x){return this.track.h(x)}
+ h(x){return this.platform?this.platform.top:this.track.h(x)}
  s(x){const h=.04;return Math.atan((this.h(x+h)-this.h(x-h))/(2*h))}
  get speed(){return Math.hypot(this.vx,this.vy)}
  get height(){return max(0,this.y-this.h(this.x))}
  launch(pull){
   if(this.launched)return;
-  this.a=max(this.a,this.s(0)+.06);this.launched=true;this.grade=grade(Math.round(clamp(pull,0,1)*100)/100);
+  this.a=max(.30,this.s(0)+.06);this.launched=true;this.grade=grade(Math.round(clamp(pull,0,1)*100)/100);
   pull=Math.round(clamp(pull,0,1)*100)/100;
   const mass=1+wings[this.wing][3]+drives[this.drive][4];
-  const v=36*mult(this.g[0])*pull*(pull===1?1.05:1)/sqrt(mass);
+  const v=36*(1+.145*this.g[0])*pull*(pull===1?1.05:1)/sqrt(mass);
   this.flightActive=this.wing>0&&pull>0;
   this.engineLeft=this.flightActive?drives[this.drive][3]:0;
   this.pull=clamp(pull,0,1);
@@ -198,15 +205,17 @@ class Run{
   if(side!=='R'||on)return;
   const q=this.charge;this.charge=0;
   if(cancel||!this.ground||q<.12)return;
-  // Vertical spring impulse, independent of travel speed; preserve horizontal velocity.
-  const jump=10*mult(this.g[2])*q*Math.sqrt(mult(this.g[6]));
-  const j=Math.hypot(jump,this.stored*q)*(1-.03*this.mods[0]);
-  this.stored=0;this.vy+=j;this.springFlight=true;
+  // The spring supplies a small base impulse. Higher jumps consume forward kinetic energy.
+  const target=(7+.85*this.g[2])*q*(1+.018*this.g[6])*(1-.03*this.mods[0]);
+  const v=this.speed,energy=min(v*v*.65,target*target*.85);
+  const j=sqrt((4*q)**2+energy+(this.stored*q)**2);
+  this.roll(Math.sign(this.vx)*sqrt(max(0,v*v-energy)),this.a);
+  this.fx[10]=0;this.stored=0;this.vy+=j;this.springFlight=true;this.platform=null;
   if(abs(this.vx)<.08&&!this.still)this.still=dt;
   this.ground=false;this.emit('hop','Feder los!')
  }
  collect(k){
-  if(this.ended)return;
+  if(this.ended||!activeItems.includes(k))return;
   if(k===7&&this.fx[7]){this.emit('lost',k);return}
   this.hits[k]++;
   if(manual(k)){
@@ -215,55 +224,45 @@ class Run{
   }else{
    this.fx[k]=this.duration[k];
    if(k===3){
-    const j=11+this.g[13];
+    const j=(11+this.g[13])*clamp(1-this.speed/52,0,1);
     if(this.ground)this.roll(Math.sign(this.vx||1)*(this.speed+j),this.a);
     else this.vx+=Math.sign(this.vx||1)*j
    }
-   if(k===4)this.ground=false
+   if(k===4){this.ground=false;this.platform=null}
   }
   this.emit('item',k)
  }
  locked(k){return k!=null&&this.fx[k]>0}
  use(i){
   const k=this.slots[i];
-  if(k==null||this.ended||this.locked(k))return;
+  if(k===10&&!this.ground){this.emit("soft","Rakete nur am Boden");return}
+  if(!manual(k)||this.ended||this.locked(k))return;
   this.inputs++;this.fx[k]=this.duration[k];this.revisions[i]++;this.slots[i]=null;
-  if(k===1){this.vy+=17+this.g[11];this.ground=false;this.still=0}
+  if(k===1){this.platform=null;this.vy+=17+this.g[11];this.ground=false;this.still=0}
   if(k===10)this.still=0;
-  if(k===13){this.vx+=12*this.boost;this.vy=max(0,this.vy)+12*this.boost;this.ground=false;this.still=0}
   if(i<3&&this.slots[3]!=null){this.slots[i]=this.slots[3];this.slots[3]=null}
   this.temp=0;this.emit('use',k)
  }
- close(){if(this.fx[2]&&!this.ended){this.inputs++;this.fx[2]=0;this.emit('off',2)}}
  roll(v,s){this.vx=v*cos(s);this.vy=v*sin(s);this.a=s}
  land(){
-  // First actual contact, including a crash or airbag rescue, ends the start rig.
-  if(!this.firstContact){
-   this.firstContact=true;
-   if(this.flightActive){
-    this.detach={x:this.x,y:this.y,a:this.a,vx:this.vx,vy:this.vy,age:this.age};
-    this.flightActive=false;this.engineLeft=0;this.stall=false;this.stallReason="";this.flowRecovery=1;
-    this.emit('detach','Flugausrüstung abgeworfen!')
-   }
-  }
-  const bounce=!!this.fx[8],horizontal=this.vx,spring=this.springFlight,flightTime=this.airtime;
-  const s=this.s(this.x),e=bounce?0:abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
+  this.firstContact=true;this.stall=false;this.stallReason='';this.flowRecovery=1;
+  const spring=this.springFlight,flightTime=this.airtime;
+  const s=this.s(this.x),e=abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
   let v=this.vx*cos(s)+this.vy*sin(s);
   this.impact=n;this.error=e;this.y=this.h(this.x);
-  const turns=this.completedTurns+floor((abs(this.turn)+1e-9)/TAU),real=bounce||this.airtime>.24;
+  const turns=this.completedTurns+floor((abs(this.turn)+1e-9)/TAU),real=this.airtime>.24;
   this.completedTurns=0;
   this.airtime=this.turn=this.w=0;this.springFlight=false;
-  if(bounce)this.fx[8]=0;
+
   if(e>=PI/2-1e-12){
    if(!this.fx[7]){this.ended=true;this.reason='Kopflandung · '+Math.round(e/rad)+'°';this.emit('crash',this.reason);return}
    this.fx[7]=0;this.bagFlash=.66;this.rescues++;this.a=s+20*rad;
-   this.vx=this.speed<.1?8:this.vx*.6;this.vy=18+max(0,this.vx*Math.tan(s));
-   this.ground=false;this.emit('bag','Airbag!');return
+   this.vx=this.speed<.1?8:this.vx*.6;this.vy=5+max(0,this.vx*Math.tan(s));
+   this.platform=null;this.ground=false;this.emit('bag','Airbag!');return
   }
-  const hard=n/mult(this.g[7]),perfect=e<=8*rad||!!this.fx[11],good=perfect||e<=(25+2*this.mods[1])*rad&&hard<=16;
-  const eligible=real&&(bounce||this.x>this.frontier+4);
+  const hard=n/mult(this.g[7]),perfect=e<=8*rad,good=perfect||e<=(25+2*this.mods[1])*rad&&hard<=16;
+  const eligible=real&&this.x>this.frontier+4;
   if(real){
-   if(this.fx[11]){this.fx[11]=0;this.emit('off',11)}
    const incoming=v;
    this.flips+=turns;this.coins+=5*turns;
    this.landings++;this.squash=good?.45:1;
@@ -277,7 +276,7 @@ class Run{
     v=Math.sign(v||1)*(spring?base:min(base+scale*desired,limit))
    }else if(good)v*=.97;
    else v*=clamp(.97-e*.66-hard*.012,0,.72);
-   if(abs(v)<abs(incoming)){
+   if(!good&&abs(v)<abs(incoming)){
     const pad=this.fx[9]?.5:1;
     v=incoming+(v-incoming)*(1-.05*this.mods[0])*pad;
     if(this.fx[9]){this.fx[9]=0;this.emit('off',9)}
@@ -289,21 +288,19 @@ class Run{
   }else v*=.997;
   if(this.g[9]&&real)this.stored=min(10,n*.45);
   this.roll(v,s);this.ground=true;
-  if(bounce){
-   this.vx=horizontal;this.vy=max(30,18+this.g[16],min(65,n*.95),horizontal*Math.tan(s)+30);this.ground=false;this.still=0;this.emit('spring','Flummi · perfekte Landung!');return
-  }
-  if(this.fx[6]){
-   this.fx[6]=0;this.vy+=15+this.g[16];this.ground=false;this.emit('spring','Boing!')
-  }
  }
  rolling(){return (1-.05*this.mods[3])*(this.fx[12]?.35:1)/mult(this.g[1])}
  groundStep(){
-  const s=this.a,ice=this.track.grip(this.x),friction=ice*(1.55*this.rolling()+(this.L&&!this.still?14*mult(this.g[1]):0));
+  const surface=this.track.at(this.x).event;
+  const s=this.a,ice=this.platform?this.track.doc.physics.friction:this.track.grip(this.x)*(surface==='Öl'?.15:surface==='Schlamm'?1.65:1),friction=ice*(1.55*this.rolling()+(this.L&&!this.still?14*mult(this.g[1]):0));
   let v=this.vx*cos(s)+this.vy*sin(s);
   const grav=gravity*this.track.doc.physics.gravity;
-  v+=(-grav*sin(s)-.0024/mult(this.g[4])*v*abs(v)-Math.sign(v)*.009*max(0,abs(v)-18)**2+((this.fx[0]?16:0)+(this.fx[10]?19:0))*this.boost)*dt;
+  v+=(-grav*sin(s)-.0012/mult(this.g[4])*v*abs(v)-Math.sign(v)*.009/mult(this.g[4])*max(0,abs(v)-18)**2+((surface==='Förderband'&&v<42?13:0)+(this.fx[0]?16:0)+(this.fx[10]?19:0))*this.boost)*dt;
   v=Math.sign(v)*max(0,abs(v)-friction*dt);
   const dx=v*cos(s)*dt,x=this.x+dx,ns=this.s(x);
+  if(this.platform&&!this.track.deck(x)){
+   this.platform=null;this.ground=false;return
+  }
   if(dx&&v*v*(ns-s)*cos(s)/dx < -grav*cos(s)-.2){
    this.ground=false;return
   }
@@ -330,10 +327,10 @@ class Run{
   // A dive trades altitude for speed. Lift bends the velocity vector without adding energy.
   this.pulloutTime=this.stall?2:max(0,this.pulloutTime-dt);
   const pullout=1+.8*min(1,this.pulloutTime)*clamp(-sin(flow)*2,0,1)*clamp((speed/minSpeed-1)/2,0,1);
-  const lift=this.track.doc.physics.air*g*(.40+.085*this.wing)*angleFactor*speedFactor*this.flowRecovery*pullout/(1+wingMass+driveMass*.25);
+  const lift=this.track.doc.physics.air*g*(.54+.062*this.wing)*angleFactor*speedFactor*this.flowRecovery*pullout/(1+wingMass+driveMass*.25);
   const resistance=lift/(ratio*1.7)+g*.10*(1-angleFactor)*speedFactor+wingMass*.025*speed;
   let ax=-sin(flow)*lift-cos(flow)*resistance,ay=cos(flow)*lift-sin(flow)*resistance;
-  if(this.engineLeft>0){
+  if(this.thrust&&this.engineLeft>0){
    const fraction=min(1,this.engineLeft/dt);
    // Power falls at high airspeed rather than introducing an unlimited speed source.
    const throttle=clamp(1-speed/(90+12*this.g[0]),0,1)*fraction/mass;
@@ -351,19 +348,28 @@ class Run{
   this.w=target?this.w+(target-this.w)*dt*10:0;
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
   while(abs(this.turn)>=TAU){this.completedTurns++;this.turn-=Math.sign(this.turn)*TAU;this.emit('good',this.completedTurns+'× Salto!')}
-  const dragBase=this.track.doc.physics.air*.0017/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
+  const dragBase=this.track.doc.physics.air*.0012/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
   const g=gravity*this.track.doc.physics.gravity;
   const [ax,ay]=this.flightForce(g);
-  const fastDrag=this.firstContact?Math.sign(this.vx)*.009*max(0,abs(this.vx)-18)**2:0;
+  const fastDrag=this.firstContact&&!this.flightActive?Math.sign(this.vx)*.009*max(0,abs(this.vx)-18)**2:0;
   const wind=this.track.at(this.x).event;
-  const gust=wind==='Rückenwind'?3:wind==='Gegenwind'?-3:0;
-  this.vx+=(gust+((this.fx[0]?13*cos(this.a):0)+(this.fx[10]?19:0))*this.boost-drag*this.vx+ax-fastDrag)*dt;
-  this.vy+=((this.fx[0]?13*this.boost*sin(this.a):0)+ay+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
-  if(this.fx[2]&&this.vy<0)this.vy*=Math.exp(-gravity*dt/(3.8-.1*this.g[12]));
+  const center=this.track.markers[this.track.index(this.x)].x;
+  const field=clamp(1-this.height/26,0,1);
+  const gust=wind==='Ventilator'?12*field:wind==='Magnetkran'?clamp(center-this.x,-9,9)*field:wind==='Rückenwind'?3:wind==='Gegenwind'?-3:0;
+  this.vx+=(gust+((this.fx[0]?13*cos(this.a):0) )*this.boost-drag*this.vx+ax-fastDrag)*dt;
+  this.vy+=((this.fx[0]?13*this.boost*sin(this.a):0)+ay+(wind==='Aufwind'?23:wind==='Magnetkran'?13:0)*field+(this.fx[4]?21.5-2.2*max(0,this.vy):0)-g-verticalDrag*this.vy)*dt;
   const steps=Math.ceil(max(1,this.speed*dt/.32));
   for(let i=0;i<steps;i++){
-   this.x+=this.vx*dt/steps;this.y+=this.vy*dt/steps;
+   const oldY=this.y,oldX=this.x;this.x+=this.vx*dt/steps;this.y+=this.vy*dt/steps;
+   const deck=this.track.deck(this.x);
+   if(deck){
+    if(oldY>=deck.top&&this.y<=deck.top&&this.vy<=0){this.platform=deck;this.land();break}
+    if(this.y>deck.top-2&&this.y<deck.top){
+     this.y=deck.top-2;this.vy=-abs(this.vy)*.25;
+     if(oldY<=deck.top-2||!this.track.deck(oldX)){this.vx*=.8;this.emit('clang','Träger · Tempo −20 %')}
+    }
+   }
    if(this.y<=this.h(this.x)&&this.vy<=this.vx*Math.tan(this.s(this.x))){this.land();break}
   }
  }
@@ -371,7 +377,7 @@ class Run{
   if(this.age>=this.next&&!this.still&&this.x>=this.best-.5&&this.vx>2){
    const f=this.random,k=kind(f),x=this.x+max(9,this.vx*1.03,this.spawnAhead?this.spawnAhead():90);
    const y=max(this.h(x)+1.2,this.ground?this.h(x):this.y+this.vy-9.5)+(f()<.65?0:4+f()*5);
-   if(x<this.track.doc.finish&&this.track.at(x).event==='Funde'&&(x>=2000||!manual(k))){this.pickups.push({x,y,k});this.generated++}
+   if(k>=0&&x<this.track.doc.finish&&this.track.at(x).event==='Funde'&&(x>=2000||!manual(k))){this.pickups.push({x,y,k});this.generated++}
    this.next=this.age+2+2*f()
   }
   for(let i=this.pickups.length-1;i>=0;i--){
@@ -389,17 +395,24 @@ class Run{
   if(this.R)this.charge=min(1,this.charge+dt*4.65);
   if(this.still&&!this.fx[0]&&!this.fx[10]&&this.ground&&this.speed<.32)this.roll(0,this.a);
   else if(this.ground)this.groundStep();
-  if(!this.ground)this.airStep();
+  if(!this.ground){this.fx[10]=0;this.platform=null;this.airStep()}
   const tr=this.track;
   while(this.marker<tr.markers.length&&tr.markers[this.marker].x<=this.x+200){
    const {x,m}=tr.markers[this.marker++];
-   if(m.event==='Item'&&x>=this.x&&(x>=2000||!manual(m.item)))this.pickups.push({x,y:this.h(x)+1.4,k:m.item});
+   if(m.event==='Item'&&activeItems.includes(m.item)&&x>=this.x&&(x>=2000||!manual(m.item)))this.pickups.push({x,y:this.h(x)+1.4,k:m.item});
   }
   const i=tr.index(this.x),mark=tr.markers[i];
+  if(mark.m.event==='Sprungplatte'&&this.ground&&this.best<mark.x&&this.x>=mark.x){
+   this.vy+=10;this.ground=false;this.fx[10]=0;this.emit('plate','Sprungplatte!')
+  }
+  if(mark.m.event==='Kranhaken'&&this.lastHook!==mark&&abs(this.x-mark.x)<2.5&&abs(this.y-tr.h(mark.x)-10-5*sin(this.age*2))<2.5){
+   this.lastHook=mark;this.vx*=.75;this.emit('clang','Haken · Tempo −25 %')
+  }
   if(mark.m.event==='Schutthaufen'&&this.best<mark.x&&this.x>=mark.x&&this.height<2){
    this.vx*=.85;this.emit('land','Schutt · Tempo −15 %')
   }
   if(this.x>=tr.doc.finish){this.x=tr.doc.finish;this.ended=true;this.reason='Ziel erreicht!'}
+  if(this.drive&&this.x>0&&(floor(this.x/500)>floor(this.best/500))){this.engineLeft=min(drives[this.drive][3],this.engineLeft+2.5);this.emit('fuel','Tankstelle · +Schub')}
   this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,abs(this.vx));
   if(this.nextGoal&&this.best>=this.nextGoal){let sum=0;while(this.best>=this.nextGoal){sum+=this.nextGoal;this.nextGoal=nextMilestone(this.nextGoal)}this.emit('milestone',sum)}
   const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
@@ -410,7 +423,7 @@ class Run{
    if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
   }else this.still=0;
   if(this.temp&&(this.temp-=dt)<1e-9){this.temp=0;this.emit('lost',this.slots[3]);this.slots[3]=null}
-  for(let i=0;i<this.fx.length;i++)if(this.fx[i]&&(this.fx[i]-=dt)<1e-9){
+  for(let i=0;i<this.fx.length;i++)if((i!==12||this.ground)&&this.fx[i]&&(this.fx[i]-=dt)<1e-9){
    this.fx[i]=0;if(i===0||i===2||i===4||i===5||i===10||i===12||i===13)this.emit('off',i)
   }
   this.funds()
@@ -428,7 +441,13 @@ function earn(s){
 function migrate(storage){
  const read=k=>JSON.parse(storage.getItem(k)||'null');
  const current=read('trashonaut.v2.4');
- if(current){if(!current.special)current.special=techFresh();if(current.schema!==4)throw Error('Schema');for(let i=WING;i<parts.length;i++){current.owned[i]=clamp(Number.isInteger(current.owned[i])?current.owned[i]:0,0,cap(i));current.gear[i]=clamp(Number.isInteger(current.gear[i])?current.gear[i]:0,0,current.owned[i])}if(!current.owned[WING])current.owned[DRIVE]=current.gear[DRIVE]=0;current.world=zone(Math.max(current.best||0,current.history?.best||0));while(current.hits.length<items.length)current.hits.push(0);if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
+ if(current){
+  for(const i of [12,16]){
+   const levels=clamp(current.owned[i]||0,0,10);
+   for(let l=0;l<levels;l++)current.cash+=cost(l);
+   current.owned[i]=current.gear[i]=0
+  }
+  if(!current.special)current.special=techFresh();if(current.schema!==4)throw Error('Schema');for(let i=WING;i<parts.length;i++){current.owned[i]=clamp(Number.isInteger(current.owned[i])?current.owned[i]:0,0,cap(i));current.gear[i]=clamp(Number.isInteger(current.gear[i])?current.gear[i]:0,0,current.owned[i])}if(!current.owned[WING])current.owned[DRIVE]=current.gear[DRIVE]=0;current.world=zone(Math.max(current.best||0,current.history?.best||0));while(current.hits.length<items.length)current.hits.push(0);if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}
  const beta=read('trashonaut.v2'),old=beta?beta.history:read('trashonaut.v1'),s=fresh();
  if(old){
   if(!Array.isArray(old.gear)||!Array.isArray(old.hits))throw Error('1.x');
@@ -470,6 +489,6 @@ function settle(s,r){
  s.cash+=payout;
  return r.report={distance,record,payout,awards,firstWorld,distanceCoins,milestoneCoins,otherCoins}
 }
-return {tech,sockets,equip,purchase,unlockedTech,manual,Run,WING,DRIVE,wings,drives,unlocked,flightGear,totalLevels,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead,mult,stage,stages,nextMilestone,distancePay,milestoneSum}
+return {activeItems,tech,sockets,equip,purchase,unlockedTech,manual,Run,WING,DRIVE,wings,drives,unlocked,flightGear,totalLevels,limits,tension,grade,zone,dt,districts,items,parts,partName,cost,cap,value,badges,settle,fresh,migrate,clamp,rng,norm,kind,spawnLead,mult,stage,stages,nextMilestone,distancePay,milestoneSum}
 })();
 if(typeof module!=='undefined')module.exports=T;

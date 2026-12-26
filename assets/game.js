@@ -128,8 +128,8 @@ function workshop(){
  const w=W*.54-21,cw=(w-14)/2,xx=W*.54+19,rw=W-xx-24;
  const tab=selected<8?0:selected<10?1:selected<T.WING?2:3,offset=[0,8,10,T.WING][tab];
  for(let j=0;j<4;j++)button(23+j*w/4,88,w/4-6,43,['Tonne','Extras','Items','Flug'][j],()=>{selected=[0,8,10,T.WING][j]},j===tab?gold:aqua,20);
- for(let j=0;j<[8,2,7,2][tab];j++){
-  const i=offset+j;
+ for(let j=0;j<[8,2,5,2][tab];j++){
+  const i=tab===2?[10,11,13,14,15][j]:offset+j;
   const x=23+j%2*(cw+10),y=149+floor(j/2)*78,l=save.owned[i],active=i===selected;
   hot(x,y,cw,69,()=>{selected=i});
   box(x,y+4,cw,69,14,'#101929');
@@ -143,8 +143,8 @@ function workshop(){
   for(let n=0;n<T.cap(i);n++)box(x+12+n*dx,y+56,dx-3,6,3,n<save.gear[i]?ink:n<l?'#459396':'#17233830')
  }
  if(tab===3){
-  text('Startflug · bis zum ersten Bodenkontakt',23,329,19,cream,'left',w-8);
-  text('Flügel kaufen → Flugantrieb freischalten.',23,359,17,fog,'left',w-8);
+  text('Flügel bleiben nach der Landung montiert',23,329,19,cream,'left',w-8);
+  text('Alle 500 m bis zu 2,5 s Schub nachtanken.',23,359,17,fog,'left',w-8);
   if(!save.gear[T.WING]&&save.owned[T.DRIVE])text('Ohne montierte Flügel bleibt der Antrieb aus.',23,391,16,gold,'left',w-8);
  }
  const i=selected,l=save.owned[i],lv=save.gear[i],x=xx+rw/2;
@@ -173,7 +173,7 @@ function workshop(){
  button(23,469,w*.59-5,48,'Schrottplatz-Technik',()=>{selected=-1},aqua,19);
  button(23+w*.6,469,w*.39-4,48,'Album',album,cream,20)
 }
-function album(){page=0;detail=save.hits.slice(0,T.items.length).findIndex(n=>n>0);if(detail<0)detail=0;go('album')}
+function album(){page=0;detail=T.activeItems.find(i=>save.hits[i]>0)??0;if(detail<0)detail=0;go('album')}
 function journal(){
  menuScreen('Sammelalbum');
  const tab=(W-58)/4;
@@ -191,17 +191,17 @@ function journal(){
   }
   if(pages>1)button(W/2-127,463,254,45,'Weiter   '+(detail+1)+' / '+pages,()=>detail=(detail+1)%pages,aqua)
  }else if(page===0){
-  let list=T.items,offset=0,cols=5,rows=3;
+  let list=T.items,offset=0,cols=3,rows=3;
   let gap=(W*.54-20)/cols,dh=278/rows,w=W*.46-31,xx=W*.54+10,x=xx+w/2;
-  for(let j=0;j<list.length;j++){
+  for(let j=0;j<T.activeItems.length;j++){const id=T.activeItems[j];
    let bx=19+j%cols*gap,by=168+floor(j/cols)*dh,cx=bx+(gap-8)*.5,cy=by+(dh-9)*.5;
-   hot(bx,by,gap-8,dh-9,()=>{detail=j});
-   box(bx,by,gap-8,dh-9,13,detail===j?gold:'#f9f4d9',ink,3);
-   if(save.hits[j+offset]){
-    token(j,cx,cy,1.33)
+   hot(bx,by,gap-8,dh-9,()=>{detail=id});
+   box(bx,by,gap-8,dh-9,13,detail===id?gold:'#f9f4d9',ink,3);
+   if(save.hits[id]){
+    token(id,cx,cy,1.33)
    }else text('?',cx,cy,34,'#90968c');
   }
-  text(save.hits.slice(offset,offset+list.length).filter(Boolean).length+' / '+list.length+' entdeckt',W*.27,477,22,cream);
+  text(T.activeItems.filter(i=>save.hits[i]).length+' / '+T.activeItems.length+' entdeckt',W*.27,477,22,cream);
   box(xx,168,w,319,17,cream,ink,3);
   let [n,joke,type]=list[detail],count=save.hits[detail+offset];
   if(count){
@@ -242,7 +242,7 @@ function settings(){
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
  if(returnTo==='home'&&window.labTap)buttons.push({x:x-245,y:456,w:490,h:56,fn:window.labTap});
- text('Trashonaut   •   2.5.4    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   3.0.0-beta.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -268,7 +268,7 @@ function help(){
  ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
  ['03','In der Luft','Links dreht zurück, rechts vor. Loslassen oder beide stoppt sofort. Flügel: +8° zur Flugbahn.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
- ['05','Items unten antippen','4. Platz für 5 s. Schirm 5 s aktiv. Stillstand? 3 s zum Retten!']
+ ['05','Items unten antippen','Schub halten zum Fliegen. Rakete nur am Boden. 3 s nach Stopp!']
  ];
  rows.forEach(([j,label,desc],i)=>{
   let y=89+i*71;box(32,y,W-64,60,12,'#35516b');
@@ -348,7 +348,11 @@ function instruments(){
  box(18,16,231,65,16,ink);
  text(round(r.best)+' m',33,39,28,gold,'left',112);
  c.save();c.globalAlpha=.55;text(round(abs(r.vx)*1.8)+' km/h',W*.57,210,56,white,'center',W*.38,ink,5);c.restore();
- if(r.flightActive){
+ if(r.drive&&r.engineLeft>0){
+  box(W-207,286,180,62,18,r.thrust?gold:ink,aqua,3);
+  text('SCHUB  '+r.engineLeft.toFixed(1)+' s',W-117,317,21,r.thrust?ink:aqua)
+ }
+ if(r.flightActive&&!r.ground){
   const y=260,deg=r.aoa*180/PI;
   const status=r.stall?'Abriss · '+r.stallReason:r.flowRecovery<1?'Auftrieb '+round(100*r.flowRecovery)+' %':'Anstellwinkel';
   const color=r.stall?'#ff7768':r.flowRecovery<1||abs(deg-8)>10?gold:aqua;
@@ -400,6 +404,30 @@ function drawTrack(track,scroll,curve,k){
  const lastIndex=track.index((scroll+W+130)/k);
  for(let i=track.index((scroll-130)/k);i<=lastIndex;i++){
   const mark=track.markers[i],m=mark.m,x=mark.x*k-scroll,y=curve(x);
+  const e=m.event;
+  if(mark.deck){
+   const {left,right,top}=mark.deck,a=left*k-scroll,b=right*k-scroll;
+   const roof=y-(top-track.h(mark.x))*k,shade=e==='Tunnel'?'#435469':'#b46238';
+   if(e==='Tunnel')box(a,roof,b-a,Math.max(k*8,y-roof+20),0,'#10192877');
+   for(const u of [a+6,b-6])line(u,roof,u,curve(u),shade,8);
+   box(a,roof,b-a,Math.max(5,k*1.6),2,shade,ink,2);
+   for(let u=a;u<b-16;u+=28)line(u,roof+2,u+14,roof+2,gold,3);
+   sticker(a+20,roof-28,.65,e,gold)
+  }else if(['Magnetkran','Kranhaken'].includes(e)){
+   const h=e==='Kranhaken'?10+5*sin(r.age*2):15;
+   line(x-44,y,x-44,y-23*k,ink,8);line(x-50,y-23*k,x+14,y-23*k,gold,7);
+   line(x,y-23*k,x,y-h*k,ink,3);oval(x,y-h*k,10,10,orange,ink,3);
+   sticker(x,y-24*k,.6,e,gold)
+  }else if(['Aufwind','Ventilator','Förderband','Öl','Schlamm','Sprungplatte'].includes(e)){
+   const color=e==='Schlamm'?'#b47746':e==='Öl'?'#875bd7':e==='Sprungplatte'?gold:aqua;
+   const half=e==='Sprungplatte'?18:m.length*k*.5;
+   for(let u=max(-30,x-half);u<min(W+25,x+half);u+=14){
+    line(u,curve(u)-3,u+12,curve(u+12)-3,color,6);
+    if(e==='Aufwind'||e==='Ventilator'||e==='Förderband')
+     text(e==='Aufwind'?'↑':'›',u,curve(u)-18-(e==='Förderband'?0:(r.age*55+u)%76),20,color,'center',19,ink,2)
+   }
+   sticker(x,y-105,.66,e,color)
+  }
   if(m.decor!=='Keins'){
    at(x+35,curve(x+35)+3,.7);
    if(m.decor==='Reifen')for(let j=0;j<3;j++)oval(j*23,-17-j%2*26,18,18,'#546476',ink,9);
@@ -431,11 +459,11 @@ function playfield(){
  const ry=max(168,level-h*displayZoom),sy=ry+py*displayZoom,scroll=px*displayZoom-rx,rs=clamp(.24+.025*zoom,.32,.49)*(1+v);
  const offset=launchOffset()*v;
  const samples=new Map();
- const curve=x=>{if(!samples.has(x))samples.set(x,sy-r.h((scroll+x)/displayZoom)*displayZoom);return samples.get(x)};
+ const curve=x=>{if(!samples.has(x))samples.set(x,sy-r.track.h((scroll+x)/displayZoom)*displayZoom);return samples.get(x)};
  sky(z,px*5,level-48);
  for(let i=max(1,ceil(scroll/displayZoom/100));i*100*displayZoom<scroll+W+36;i+=max(1,ceil(104/(displayZoom*100)))){
   const x=i*100*displayZoom-scroll,y=curve(x);
-  line(x,y,x,y-64,ink,5);box(x-37,y-76,74,28,5,cream,ink,3);text(i*100+' m',x,y-61,16,ink,'center',67)
+  line(x,y,x,y-64,ink,5);box(x-37,y-76,74,28,5,cream,ink,3);text(i*100+(i%5?' m':' ⛽'),x,y-61,16,ink,'center',67)
  }
  if(save.best>0){
   let x=save.best*displayZoom-scroll,y=curve(x);
@@ -458,7 +486,7 @@ function playfield(){
   line(rx-32*cos(a),y+32*sin(a),rx+32*cos(a),y-32*sin(a),aqua,6)
  }
  racer(rx+offset,ry-2,rs,-pa,r.g,0,false,r.ended?2:r.vy< -14||r.fx[0]?1:0,px*.6,r.charge*10+r.squash*21);
- if(r.flightActive||state==='launch')flightRig(rx+offset,ry-2,rs,-pa,r.wing,r.drive,r.engineLeft>0,0);
+ if(r.flightActive||state==='launch')flightRig(rx+offset,ry-2,rs,-pa,r.wing,r.drive,r.thrust&&!r.ground&&r.engineLeft>0,0);
  if(r.detach&&r.age-r.detach.age<1.6){
   const d=r.detach,a=r.age-d.age,px=d.x*displayZoom-scroll+d.vx*.6*a*displayZoom,py=sy-d.y*displayZoom+55*a*a;
   flightRig(px,py,rs,-d.a+a*3,r.wing,r.drive,false,a);
@@ -472,7 +500,7 @@ function playfield(){
  if(state!=='launch'){c.save();c.globalAlpha=q;instruments();c.restore()}
 }
 function pause(){
- if(state!=='play')return;r.pedal("L",false,true);r.pedal("R",false,true);go('pause');audio.sleep()
+ if(state!=='play')return;r.thrust=false;r.pedal("L",false,true);r.pedal("R",false,true);go('pause');audio.sleep()
 }
 function resume(){audio.wake();go('play')}
 function pauseScreen(){
@@ -523,7 +551,7 @@ window.gameBack=back;
 function cancelInput(){
  touch=null;fingers.clear();
  if(state==='launch')unhook();
- if(state==='play'){r.pedal("L",false,true);r.pedal("R",false,true)}
+ if(state==='play'){r.thrust=false;r.pedal("L",false,true);r.pedal("R",false,true)}
 }
 window.sleepGame=()=>{
  cancelInput();
@@ -538,6 +566,7 @@ function point(e){
  return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}
 }
 function control(x,y){
+ if(r.drive&&r.engineLeft>0&&x>W-217&&y>=275&&y<=358)return 'motor';
  if(y>364&&x<min(W*.26,252))return 'L';
  if(y>364&&x>W-min(W*.26,252))return 'R';
  for(let i=0;i<4;i++){
@@ -557,7 +586,7 @@ canvas.addEventListener('pointerdown',e=>{
   if([...fingers.values()].some(f=>f.key===key))return;
   fingers.set(id,{key,b,k,item:r.slots[k],stamp:r.revisions[k]});
   canvas.setPointerCapture(id);
-  if(k==='L'||k==='R')r.pedal(k,true);
+  if(k==='motor')r.thrust=true;else if(k==='L'||k==='R')r.pedal(k,true);
   return
  }
  if(touch)return;
@@ -574,7 +603,7 @@ canvas.addEventListener('pointerup',e=>{
   fingers.delete(id);
   if(state!=='play')return;
   const {k,b,item,stamp}=f;
-  if(k==='L'||k==='R')r.pedal(k,false);
+  if(k==='motor')r.thrust=false;else if(k==='L'||k==='R')r.pedal(k,false);
   else if(b){if(hit(x,y)?.x===b.x&&hit(x,y)?.y===b.y)b.fn()}
   else if(control(x,y)===k&&item===r.slots[k]&&stamp===r.revisions[k])r.use(k);
   return
@@ -593,7 +622,7 @@ for(const type of ['pointercancel','lostpointercapture']){
   const f=fingers.get(e.pointerId);
   if(f){
    fingers.delete(e.pointerId);
-   if(f.k==='L'||f.k==='R')r.pedal(f.k,false,true)
+   if(f.k==='motor')r.thrust=false;else if(f.k==='L'||f.k==='R')r.pedal(f.k,false,true)
   }
   if(touch&&touch.id===e.pointerId)cancelInput()
  })

@@ -18,12 +18,11 @@ for(let w=0;w<=6;w++)for(let d=0;d<=7;d++){
  const {r,events}=rig(w,d);
  assert.equal(r.flightActive,!!w);assert.equal(r.drive,w?d:0);
  if(w){r.y=1000;r.vx=30;r.vy=-4;r.a=Math.atan2(r.vy,r.vx)+.14;
-  const left=r.engineLeft;const [ax,ay]=r.flightForce(19);
+  const left=r.engineLeft;r.flightForce(19);assert.equal(r.engineLeft,left);r.thrust=true;const [ax,ay]=r.flightForce(19);
   assert(Number.isFinite(ax+ay));assert(!r.stall);if(!d)assert(ax*r.vx+ay*r.vy<=1e-8);
   if(d){assert(r.engineLeft<left);const count=Math.ceil(left/T.dt)+1;for(let i=0;i<count;i++)r.flightForce(19);assert.equal(r.engineLeft,0);assert.equal(events.filter(x=>x==='engineOff').length,1)}
   r.a=Math.PI;r.flightForce(19);assert(r.stall);r.collect(7);
-  r.land();assert(!r.ended);assert(!r.flightActive);assert.equal(r.engineLeft,0);assert(r.detach);
-  assert.equal(events.filter(x=>x==='detach').length,1);assert.deepEqual(r.flightForce(19),[0,0]);r.a=0;r.land();assert.equal(events.filter(x=>x==='detach').length,1)
+  r.land();assert(!r.ended&&r.flightActive&&!r.detach);assert.equal(r.engineLeft,0);r.a=0;r.land();assert(r.flightActive)
  }
 }
 const zero=rig(0,0).r;assert(!zero.flightActive);
@@ -44,7 +43,7 @@ console.table(distances);console.log('Flight unlock, save, aerodynamic energy, f
 for(let cat of [0,5,10]){
  const row=[];
  for(let d=0;d<=7;d++){
-  const {r}=rig(6,d,cat);
+  const {r}=rig(6,d,cat);r.thrust=true;
   while(!r.firstContact&&r.age<90){r.a=Math.atan2(r.vy,r.vx)+.14;r.step();assert(Number.isFinite(r.x+r.y+r.speed))}
   assert(r.firstContact);row.push(Math.round(r.best))
  }
@@ -52,7 +51,7 @@ for(let cat of [0,5,10]){
 }
 // Fixed initial dive, first with glide only, then with jet assistance.
 function recover(d){
- const {r}=rig(6,d);r.y=500;r.vx=4;r.vy=-3;r.a=Math.atan2(-3,4)+.14;
+ const {r}=rig(6,d);r.thrust=true;r.y=500;r.vx=4;r.vy=-3;r.a=Math.atan2(-3,4)+.14;
  r.step();assert.equal(r.stallReason,'Zu langsam');
  let prior=0,partial=false;
  for(let i=0;i<140;i++){

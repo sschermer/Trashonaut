@@ -102,7 +102,7 @@
   say('Entwurf '+doc.revision+'  ·  Portal '+doc.portal+' m  ·  Teststart '+(setup.custom?setup.x:0)+' m  ·  Grün = Gelände, Weiß = Start');
   const worldInputs=$('world').querySelectorAll('input');
   for(const id of ['fields','gear','special','items','startFields'])$(id).replaceChildren();
-  for(const [k,name,opts] of [['type','Form',list(Track.shapes)],['length','Länge m'],['height','Wölbung m'],['rise','Anstieg m'],['peak','Scheitel 0,15–0,85'],['surface','Belag',list(Object.keys(Track.surfaces))],['decor','Deko',list(Track.decor)],['event','Zone',list(Track.events)],['item','Fund',T.items.map((a,i)=>[i,a[0]])]]){
+  for(const [k,name,opts] of [['type','Form',list(Track.shapes)],['length','Länge m'],['height','Wölbung m'],['rise','Anstieg m'],['peak','Scheitel 0,15–0,85'],['surface','Belag',list(Object.keys(Track.surfaces))],['decor','Deko',list(Track.decor)],['event','Zone',list(Track.events)],['item','Fund',T.activeItems.map(i=>[i,T.items[i][0]])]]){
    if(k==='item'&&m.event!=='Item')continue;
    field('fields',name,m[k],opts,v=>edit(a=>{
     const b=a[idx];b[k]=v;
@@ -124,7 +124,7 @@
   else for(const [k,n,lo,hi] of [['x','Meter',0,doc.finish-1],['height','Höhe',0,500],['vx','vx m/s',-80,220],['vy','vy m/s',-100,150],['angle','Winkel °',-180,180]])field('startFields',n,setup[k],null,v=>{
    if(!(v>=lo&&v<=hi))throw Error(n+' außerhalb '+lo+' bis '+hi);setup[k]=v;render()
   });
-  T.parts.forEach((part,i)=>field('gear',part[0],setup.gear[i],Array.from({length:T.cap(i)+1},(_,n)=>[n,n]),v=>{
+  T.parts.forEach((part,i)=>T.cap(i)&&field('gear',part[0],setup.gear[i],Array.from({length:T.cap(i)+1},(_,n)=>[n,n]),v=>{
    setup.gear[i]=v;
    if(i===T.WING&&!v)setup.gear[T.DRIVE]=0;
    if(i===T.DRIVE&&v&&!setup.gear[T.WING])setup.gear[T.WING]=1;
