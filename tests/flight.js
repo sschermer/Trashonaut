@@ -17,11 +17,11 @@ function rig(w,d,cat=0){
 for(let w=0;w<=6;w++)for(let d=0;d<=7;d++){
  const {r,events}=rig(w,d);
  assert.equal(r.flightActive,!!w);assert.equal(r.drive,w?d:0);
- if(w){r.y=1000;r.vx=30;r.vy=-4;r.a=Math.atan2(r.vy,r.vx)+.14;
+ if(w){r.y=1000;r.vx=30;r.vy=-4;r.a=0;
   const left=r.engineLeft;r.flightForce(19);assert.equal(r.engineLeft,left);r.thrust=true;const [ax,ay]=r.flightForce(19);
-  assert(Number.isFinite(ax+ay));assert(!r.stall);if(!d)assert(ax*r.vx+ay*r.vy<=1e-8);
+  assert(Number.isFinite(ax+ay));if(!d)assert(ax*r.vx+ay*r.vy<=1e-8);
   if(d){assert(r.engineLeft<left);const count=Math.ceil(left/T.dt)+1;for(let i=0;i<count;i++)r.flightForce(19);assert.equal(r.engineLeft,0);assert.equal(events.filter(x=>x==='engineOff').length,1)}
-  r.a=Math.PI;r.flightForce(19);assert(r.stall);r.collect(7);
+  r.a=Math.PI;r.flightForce(19);assert(Number.isFinite(r.speed));r.collect(7);
   r.land();assert(!r.ended&&r.flightActive&&!r.detach);assert.equal(r.engineLeft,0);r.a=0;r.land();assert(r.flightActive)
  }
 }
@@ -33,7 +33,7 @@ for(let cat of [0,5,10]){
  let row=[];
  for(let w=0;w<=6;w++){
   let {r}=rig(w,0,cat);
-  while(!r.firstContact&&r.age<90){if(w)r.a=Math.atan2(r.vy,r.vx)+.14;r.step();assert(Number.isFinite(r.x+r.y+r.speed))}
+  while(!r.firstContact&&r.age<90){if(w)r.a=0;r.step();assert(Number.isFinite(r.x+r.y+r.speed))}
   assert(r.firstContact);row.push(Math.round(r.best))
  }
  distances.push(row);assert(row.every((v,i)=>!i||v>row[i-1]));
@@ -44,32 +44,27 @@ for(let cat of [0,5,10]){
  const row=[];
  for(let d=0;d<=7;d++){
   const {r}=rig(6,d,cat);r.thrust=true;
-  while(!r.firstContact&&r.age<90){r.a=Math.atan2(r.vy,r.vx)+.14;r.step();assert(Number.isFinite(r.x+r.y+r.speed))}
+  while(!r.firstContact&&r.age<90){r.a=0;r.step();assert(Number.isFinite(r.x+r.y+r.speed))}
   assert(r.firstContact);row.push(Math.round(r.best))
  }
  assert(row.slice(1).every(v=>v>row[0]));console.log('Antriebe, Katapult',cat,row)
 }
-// Fixed initial dive, first with glide only, then with jet assistance.
-function recover(d){
- const {r}=rig(6,d);r.thrust=true;r.y=500;r.vx=4;r.vy=-3;r.a=Math.atan2(-3,4)+.14;
- r.step();assert.equal(r.stallReason,'Zu langsam');
- let prior=0,partial=false;
- for(let i=0;i<140;i++){
-  r.a=Math.atan2(r.vy,r.vx)+.14;r.step();
-  assert(r.flowRecovery>=prior);prior=r.flowRecovery;
-  if(prior>0&&prior<1)partial=true;
- }
- assert(partial&&r.flowRecovery===1&&!r.stall&&r.speed>5);
- const speed=r.speed;
- for(const angle of [.56,-.56]){
-  r.a=Math.atan2(r.vy,r.vx)+angle;r.flightForce(19);
-  assert(r.stall&&r.flowRecovery===0);
-  r.a=Math.atan2(r.vy,r.vx)+.14;r.flightForce(19);assert(!r.stall);
- }
- return speed
+function glide(angle,v=40){
+ const {r}=rig(3,2);Object.assign(r,{vx:v,vy:0,y:150,a:angle});
+ for(let i=0;i<120;i++)r.step();
+ return r
 }
-assert(recover(6)>recover(0));
-const jet=rig(6,6).r;jet.vx=55;jet.vy=-20;jet.a=Math.atan2(-20,55)+.14;
-jet.flightForce(19);assert(!jet.stall);
-jet.a=.3;jet.flightForce(19);assert.equal(jet.stallReason,'Nase zu hoch');
-console.log('Dive, jet, gradual recovery and renewed stall OK');
+const up=glide(.16),high=glide(.6),flat=glide(0),down=glide(-.65);
+console.log([up,high,flat,down].map(r=>[r.y,r.vx]));
+assert(high.y>up.y&&up.y>150&&high.vx<up.vx&&up.vx<flat.vx);
+assert(down.y<flat.y&&down.speed>40&&glide(.3,3).y<150);
+for(const v of [3,11,15,40]){
+ const r=glide(0);r.vx=v;r.vy=0;
+ let prev;
+ for(let i=-320;i<=320;i++){
+  r.a=i/100;const [ax,ay]=r.flightForce(19);
+  assert(ax*v<=0&&Number.isFinite(ay));
+  if(prev!==undefined)assert(Math.abs(ay-prev)<1);
+  prev=ay
+ }
+}

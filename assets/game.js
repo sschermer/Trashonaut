@@ -103,7 +103,7 @@ const explanations=[
  ['Verlängert den Auftrieb der Ballons.','Die Wirkung beginnt beim Einsammeln.','Sie hilft auch bei geringer Vorwärtsfahrt.'],
  ['Vergrößert den Fangradius des Magneten.','Er zieht nahe Funde acht Sekunden lang an.','Die Zahl der Funde bleibt gleich.'],
  null,
- ['Bleiben nach der Landung montiert.','Höhere Stufen gleiten schon bei weniger Tempo.','Etwa 8° über der Flugbahn geben viel Auftrieb.','Bei Abriss die Nase zur Flugbahn ausrichten.'],
+ ['Bleiben nach der Landung montiert.','Höhere Stufen gleiten schon bei weniger Tempo.','Waagerecht gleiten, Nase hoch zum Steigen.','Nase runter für Tempo. ½ bezeichnet halbe Gleitwirkung.'],
  ['Benötigt montierte Tragflächen.','In der Luft SCHUB halten, zum Sparen loslassen.','Die Stufen ändern Kraft, Laufzeit und Gewicht.','Alle 500 m gibt es bis zu 2,5 s zurück.']
 ];
 const specialInfo=[
@@ -284,7 +284,7 @@ function settings(){
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
  if(returnTo==='home'&&window.labTap)buttons.push({x:x-245,y:456,w:490,h:56,fn:window.labTap});
- text('Trashonaut   •   3.0.0-beta.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   3.0.0-beta.3    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -308,7 +308,7 @@ function help(){
  const rows=[
  ['01','Halten und loslassen','Je weiter rechts, desto schneller. 100 %: +5 % Schub!'],
  ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
- ['03','In der Luft','Links dreht zurück, rechts vor. Loslassen oder beide stoppt sofort. Flügel: +8° zur Flugbahn.'],
+ ['03','In der Luft','Links dreht zurück, rechts vor. Loslassen oder beide stoppt sofort. Waagerecht gleiten.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
  ['05','Items unten antippen','Schub halten zum Fliegen. Rakete nur am Boden. 1 s nach Stopp!']
  ];
@@ -395,9 +395,9 @@ function instruments(){
   text('SCHUB  '+r.engineLeft.toFixed(1)+' s',W-117,317,21,r.thrust?ink:aqua)
  }
  if(r.flightActive&&!r.ground){
-  const y=260,deg=r.aoa*180/PI;
-  const status=r.stall?'Abriss · '+r.stallReason:r.flowRecovery<1?'Auftrieb '+round(100*r.flowRecovery)+' %':'Anstellwinkel';
-  const color=r.stall?'#ff7768':r.flowRecovery<1||abs(deg-8)>10?gold:aqua;
+  const y=260,deg=T.norm(r.a)*180/PI;
+  const status=r.vy>1?'Steigen':r.vy< -3?'Sinken':'Gleiten';
+  const color=abs(deg)>35?gold:aqua;
   box(W/2-127,y,254,r.drive?51:30,12,'#192438e6');
   text(status+'   '+(deg>0?'+':'')+deg.toFixed(1).replace('.',',')+'°',W/2,y+15,18,color,'center',242);
   if(r.drive){const ratio=r.engineLeft/T.drives[r.drive][3];box(W/2-89,y+30,178,11,5,'#506372');if(ratio>0)box(W/2-89,y+30,178*ratio,11,5,gold);text(r.engineLeft.toFixed(1)+' s',W/2,y+36,13,white,'center',120,ink,3)}

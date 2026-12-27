@@ -202,7 +202,7 @@
   if(auto){
    while(!car.ended){
     if(!car.ground){
-     const aim=car.height<6&&car.vy<0?car.s(car.x+car.vx*.12):Math.atan2(car.vy,car.vx)+.14;
+     const aim=car.height<6&&car.vy<0?car.s(car.x+car.vx*.12):car.wing?0:Math.atan2(car.vy,car.vx)+.14;
      const delta=T.norm(aim-car.a);car.pedal('L',delta>.03);car.pedal('R',delta<-.03,true)
     }else{car.pedal('L',false);car.pedal('R',false,true)}
     if(car.vx<18&&tick%120===0){const slot=car.slots.findIndex(v=>v!=null);if(slot>=0)car.use(slot)}

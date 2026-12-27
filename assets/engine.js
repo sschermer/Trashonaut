@@ -60,7 +60,7 @@ const wings=[
  ['Pappflügel',1,50,.05],['Regenschirmflügel',2,45,.08],
  ['Sperrholzflügel',3,40,.14],['Segelflugtragflächen',5,35,.12],
  ['Aluminiumtragflächen',7,30,.10],['Carbontragflächen',10,25,.07]
-]; // name, nominal glide ratio, minimum speed km/h, relative mass
+]; // name, nominal glide ratio, half-lift reference km/h, relative mass
 const drives=[
  ['Kein Flugantrieb',0,0,0,0,''],['Zwei Brieftauben',5,4,4,.04,'Navigation ohne Gewähr.'],
  ['Gänsegespann',7,5,6,.10,'Laut und erstaunlich ausdauernd.'],
@@ -75,7 +75,7 @@ const cap=i=>i===12||i===16?0:i===WING?wings.length-1:i===DRIVE?drives.length-1:
 const unlocked=(s,i)=>cap(i)>0&&(i!==DRIVE||s.owned[WING]>0);
 const flightGear=g=>[clamp(g[WING]||0,0,cap(WING)),g[WING]?clamp(g[DRIVE]||0,0,cap(DRIVE)):0];
 function flightValue(i,l){
- if(i===WING){const [,ratio,speed,mass]=wings[l];return l? 'Gleitklasse '+ratio+':1 · ab '+speed+' km/h · +'+Math.round(mass*100)+'% Masse':'Kein Auftrieb'}
+ if(i===WING){const [,ratio,speed,mass]=wings[l];return l? 'Gleitklasse '+ratio+':1 · ½ bei '+speed+' km/h · +'+Math.round(mass*100)+'% Masse':'Kein Auftrieb'}
  const [,push,lift,duration,mass]=drives[l];return l? (lift?push+' vor / '+lift+' auf':push+' vor')+' m/s² · '+duration+' s · +'+Math.round(mass*100)+'% Masse':'Kein Schub'
 }
 
@@ -178,7 +178,7 @@ class Run{
    hits:Array(items.length).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(items.length).fill(0),
    duration:[3+.2*g[10],.42,5,.56,5+.1*g[14],8,Infinity,Infinity,Infinity,Infinity,1.6,Infinity,6,.45],bagFlash:0,squash:0});
   const [wing,drive]=flightGear(g);
-  Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,stall:false,stallReason:"",aoa:0,flowRecovery:1,pulloutTime:0,detach:null,firstContact:false});
+  Object.assign(this,{wing,drive,flightActive:false,engineLeft:0,detach:null,firstContact:false});
   this.next=2+2*this.random()
  }
  h(x){return this.platform?this.platform.top:this.track.h(x)}
@@ -247,7 +247,7 @@ class Run{
  }
  roll(v,s){this.vx=v*cos(s);this.vy=v*sin(s);this.a=s}
  land(){
-  this.firstContact=true;this.stall=false;this.stallReason='';this.flowRecovery=1;
+  this.firstContact=true;
   const spring=this.springFlight,flightTime=this.airtime;
   const s=this.s(this.x),e=abs(norm(this.a-s)),n=max(0,this.vx*sin(s)-this.vy*cos(s));
   let v=this.vx*cos(s)+this.vy*sin(s);
@@ -316,25 +316,13 @@ class Run{
   if(!this.flightActive)return [0,0];
   const [,ratio,minimum,wingMass]=wings[this.wing], [,push,up,,driveMass]=drives[this.drive];
   const speed=this.speed,mass=1+wingMass+driveMass, flow=Math.atan2(this.vy,this.vx);
-  const aoa=norm(this.a-flow), minSpeed=minimum/3.6;
-  // Lift is perpendicular to velocity, drag opposite to it; wings cannot add energy.
-  const forward=this.vx>0&&cos(this.a)>0;
-  this.aoa=aoa;
-  // Same limits for lift and warning, with a small re-entry margin.
-  const limit=.55, optimum=.14;
-  const angleLimit=this.stall?limit-.06:limit;
-  const speedLimit=minSpeed*(this.stall?1.04:1);
-  this.stallReason=!forward?'Richtung':aoa>=angleLimit?'Nase zu hoch':
-    aoa<=-angleLimit?'Nase zu tief':speed<=speedLimit?'Zu langsam':'';
-  this.stall=!!this.stallReason;
-  this.flowRecovery=this.stall?0:min(1,this.flowRecovery+dt/.4);
-  const angleFactor=clamp(1-abs(aoa-optimum)/(aoa<optimum?limit+optimum:limit-optimum),0,1);
-  const speedFactor=clamp((speed/minSpeed-1)/.25,0,1);
-  // A dive trades altitude for speed. Lift bends the velocity vector without adding energy.
-  this.pulloutTime=this.stall?2:max(0,this.pulloutTime-dt);
-  const pullout=1+.8*min(1,this.pulloutTime)*clamp(-sin(flow)*2,0,1)*clamp((speed/minSpeed-1)/2,0,1);
-  const lift=this.track.doc.physics.air*g*(.54+.062*this.wing)*angleFactor*speedFactor*this.flowRecovery*pullout/(1+wingMass+driveMass*.25);
-  const resistance=lift/(ratio*1.7)+g*.10*(1-angleFactor)*speedFactor+wingMass*.025*speed;
+  // Smooth pitch steering. Lift turns velocity without doing work.
+  const forward=max(0,this.vx),ref=minimum/3.6;
+  const glide=forward*forward/(forward*forward+ref*ref);
+  const pitch=sin(this.a),upright=.5+.5*cos(this.a);
+  const steering=1.65*pitch+.16*Math.tanh(6*pitch)-.85*sin(flow);
+  const lift=this.track.doc.physics.air*g*glide*upright*max(0,.80+.012*this.wing+steering);
+  const resistance=lift/(ratio*2.35)+g*glide*(.08*max(0,pitch)**2+.2*(1-upright))+wingMass*.025*speed;
   let ax=-sin(flow)*lift-cos(flow)*resistance,ay=cos(flow)*lift-sin(flow)*resistance;
   if(this.thrust&&this.engineLeft>0){
    const fraction=min(1,this.engineLeft/dt);
