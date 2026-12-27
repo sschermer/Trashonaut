@@ -32,7 +32,7 @@ const sticker=run();sticker.collect(11);sticker.land();assert.equal(sticker.perf
 const crash=run();crash.collect(11);crash.a=Math.PI;crash.land();assert(crash.ended);
 T.equip(s,2,0);
 for(const k of [10]){
- const r=run();r.ground=true;r.y=r.vx=r.vy=r.a=0;r.still=2.95;
+ const r=run();r.ground=true;r.y=r.vx=r.vy=r.a=0;r.still=.95;
  r.collect(k);assert.equal(r.slots[0],k);r.use(0);assert(r.fx[k]);r.step();assert(!r.still&&r.vx>0);
  assert.equal(r.boost,1.2);
  for(let i=0;i<200;i++)r.step();assert.equal(r.fx[k],0)
@@ -40,4 +40,4 @@ for(const k of [10]){
 s.special.levels[2]=2;assert.equal(run().boost,1.08);T.equip(s,2,-1);assert.equal(run().boost,1);
 console.log('18 levels, economy, loadout, legacy save, landings and five new items OK')
 const track=require('../assets/track').official.doc;
-assert.equal(track.revision,118);assert.equal(track.finish,9100);assert.equal(track.portal,8000);assert.equal(track.physics.friction,5);assert.equal(track.modules.length,95);
+assert.equal(track.revision,119);assert.equal(track.finish,9100);assert.equal(track.portal,8000);assert.equal(track.physics.friction,3);assert.equal(track.modules.length,95);

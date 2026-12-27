@@ -37,8 +37,8 @@ r.pedal('L',true);step(r,60);assert(r.w>0);r.pedal('R',true);step(r,36);assert(M
 r.a=0;r.vy=-5;r.land();assert(r.ground&&r.charge>0&&!r.stored);r.pedal('R',false);assert(!r.ground&&r.vy>0);
 r=setup();r.g[9]=1;r.vy=-7;r.land();assert(r.stored>0);
 for(let item of [0,1,2,5,7]){
- r=setup();r.vx=0;r.land();step(r,350);
- assert(!r.ended&&r.still>2.9&&!r.charge);
+ r=setup();r.vx=0;r.land();step(r,110);
+ assert(!r.ended&&r.still>.9&&!r.charge);
  r.collect(item);if(item<2)r.use(0);[1,8,1,0].forEach(k=>r.collect(k));
  step(r,9);assert(!r.ended);step(r,1);assert.equal(r.ended,item>=2);
  if(item<2)assert.equal(r.still,0)
@@ -55,7 +55,7 @@ for(const s of [-.5,0,.5])for(const v of [-40,-10,0,10,40]){
 // Charged jumps exchange forward energy for lift.
 for(const v of [-40,-.2,0,.2,40]){
  const a=setup();a.ground=true;a.vx=v;a.vy=0;a.pedal('R',true);a.charge=1;
- a.pedal("R",false);assert(!a.ground);assert(Math.abs(a.vx)<=Math.abs(v));assert(Math.abs(a.speed**2-v*v-16)<1e-6)
+ a.pedal("R",false);assert(!a.ground);assert(Math.abs(a.vx)<=Math.abs(v));assert(Math.abs(a.speed**2-v*v+Math.min(10,.35*v*v)-16)<1e-6)
 }
 let expectedPeak;
 for(const v of [0,5,50]){
@@ -94,3 +94,12 @@ for(const q of [.15,.25,.5,1]){
  assert(r.ended&&hops>0);
 }
 console.log('Repeated spring hops lose speed and terminate');
+function landing(angle){
+ const a=setup();Object.assign(a,{ground:true,vx:25,vy:0,x:20,R:true,charge:1});
+ a.pedal('R',false);const budget=a.springBudget,base=a.vx;
+ a.vy=-12;a.a=angle;a.airtime=1;a.land();
+ return (a.speed**2-(base*(angle===0?.985:.97))**2)/budget
+}
+assert(Math.abs(landing(0)-.85)<1e-8);
+assert(Math.abs(landing(.2)-.40)<1e-8);
+assert(landing(.9)<0);

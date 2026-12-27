@@ -172,7 +172,7 @@ class Run{
   this.track=track;
   this.marker=0;this.thrust=false;this.platform=null;this.lastHook=null;
   Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
-   age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springFlight:false,
+   age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springBudget:0,springFlight:false,
    ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landingBoost:0,landings:0,
    flips:0,coins:0,rescues:0,impact:0,error:0,lastZone:0,revisions:[0,0,0,0],slots:[null,null,null,null],temp:0,
    hits:Array(items.length).fill(0),pickups:[],generated:0,random:rng(seed),frontier:0,fx:Array(items.length).fill(0),
@@ -207,10 +207,12 @@ class Run{
   if(cancel||!this.ground||q<.12)return;
   // The spring supplies a small base impulse. Higher jumps consume forward kinetic energy.
   const target=(7+.85*this.g[2])*q*(1+.018*this.g[6])*(1-.03*this.mods[0]);
-  const v=this.speed,energy=min(v*v*.65,target*target*.85);
+  // Twice the specific energy (m²/s²). Pay 5 J/kg per jump, capped near rest.
+  const v=this.speed,available=v*v-min(10,.35*v*v),energy=min(available*.65,target*target*.85);
+  this.springBudget=energy;
   const j=sqrt((4*q)**2+energy+(this.stored*q)**2);
-  this.roll(Math.sign(this.vx)*sqrt(max(0,v*v-energy)),this.a);
-  this.fx[10]=0;this.stored=0;this.vy+=j;this.springFlight=true;this.platform=null;
+  this.roll(Math.sign(this.vx)*sqrt(max(0,available-energy)),this.a);
+  this.fx[10]=0;this.stored=0;this.vx-=j*sin(this.a);this.vy+=j*cos(this.a);this.springFlight=true;this.platform=null;
   if(abs(this.vx)<.08&&!this.still)this.still=dt;
   this.ground=false;this.emit('hop','Feder los!')
  }
@@ -262,6 +264,7 @@ class Run{
   }
   const hard=n/mult(this.g[7]),perfect=e<=8*rad,good=perfect||e<=(25+2*this.mods[1])*rad&&hard<=16;
   const eligible=real&&this.x>this.frontier+4;
+  let recovered=0;
   if(real){
    const incoming=v;
    this.flips+=turns;this.coins+=5*turns;
@@ -273,7 +276,9 @@ class Run{
     const base=abs(v)*(perfect?.985:.97);
     const desired=abs(v)*(perfect?.13/(1+(abs(v)/35)**2):0)+min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4;
     const limit=sqrt(base*base+.35*n*n);
-    v=Math.sign(v||1)*(spring?base:min(base+scale*desired,limit))
+    // Only the invested part can come back, once. Exclude free spring impulse.
+    if(spring)recovered=min(this.springBudget,n*n)*(perfect?.85:.40);
+    v=Math.sign(v||1)*(spring?sqrt(base*base+recovered):min(base+scale*desired,limit))
    }else if(good)v*=.97;
    else v*=clamp(.97-e*.66-hard*.012,0,.72);
    if(!good&&abs(v)<abs(incoming)){
@@ -286,7 +291,8 @@ class Run{
    this.emit(good?(perfect||turns&&eligible?'good':'soft'):'land',label);
    this.frontier=max(this.x,this.frontier)
   }else v*=.997;
-  if(this.g[9]&&real)this.stored=min(10,n*.45);
+  this.springBudget=0;
+  if(this.g[9]&&real)this.stored=min(10,sqrt(max(0,n*n-recovered))*.45);
   this.roll(v,s);this.ground=true;
  }
  rolling(){return (1-.05*this.mods[3])*(this.fx[12]?.35:1)/mult(this.g[1])}
@@ -420,7 +426,7 @@ class Run{
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[10]&&!this.fx[1])||
      (this.ground&&this.speed<.08&&abs(gravity*this.track.doc.physics.gravity*sin(this.a))<=this.track.grip(this.x)*(1.56*this.rolling()+(this.L&&!this.still?14*mult(this.g[1]):0)))){
    this.still+=dt;
-   if(this.still>=3-1e-9){this.ended=true;this.reason='Stillstand · 3 Sekunden';return}
+   if(this.still>=1-1e-9){this.ended=true;this.reason='Stillstand · 1 Sekunde';return}
   }else this.still=0;
   if(this.temp&&(this.temp-=dt)<1e-9){this.temp=0;this.emit('lost',this.slots[3]);this.slots[3]=null}
   for(let i=0;i<this.fx.length;i++)if((i!==12||this.ground)&&this.fx[i]&&(this.fx[i]-=dt)<1e-9){

@@ -84,6 +84,46 @@ function buy(){
  const oldStage=T.stage(save.owned);save.cash-=T.cost(l);save.owned[i]++;save.gear[i]=l+1;store();audio.play('buy');tell(T.stage(save.owned)>oldStage?'Neue Stufe: '+T.stages[T.stage(save.owned)]:'Eingebaut!  '+T.partName(i,l+1))
 }
 let branch=0;
+let shopInfo=null;
+const explanations=[
+ ['Erhöht das Tempo beim Abschuss.','Flügel und Motor erhöhen das Startgewicht.','Bei exakt 100 % gibt es 5 % Extraschub.'],
+ ['Verringert den Rollverlust am Boden.','Hilft besonders auf Sand und Schrott.','Das linke Pedal bremst kräftiger.'],
+ ['Erhöht die Sprungkraft bei gleicher Ladung.','Jeder Absprung kostet einen Grundbetrag.','Höhere Sprünge binden mehr Vorwärtsenergie.','Parallel zum Hang landen holt am meisten zurück.'],
+ ['Senkt den Luftwiderstand beim Sinken.','Du behältst im Sinkflug mehr Tempo.','Die Tragflächen erzeugen weiterhin Widerstand.'],
+ ['Senkt den Luftwiderstand im gesamten Flug','und den Fahrtwind am Boden.','Der Rollverlust hängt von den Rädern ab.'],
+ ['Erhöht den möglichen Schub bei guter Landung.','Flugdauer und Aufprall begrenzen den Effekt.','Nach Federsprüngen gilt die Energierückgewinnung.'],
+ ['Verstärkt den Impuls der gespannten Feder.','Bei wenig Tempo ist die Sprungkraft begrenzt.','Für kleine Sprünge früher loslassen.'],
+ ['Dämpft die gewertete Härte des Aufpralls.','Das erleichtert gute Landungen bei hohem Falltempo.','Eine Kopflandung bleibt gefährlich.'],
+ ['Erhöht die Drehgeschwindigkeit in der Luft.','Loslassen beendet die Drehung sofort.','Mit Minus lässt sich die Steuerung feiner dosieren.'],
+ ['Speichert nach einer Landung einen Teil','der übrigen Aufprallenergie für den nächsten Sprung.','Stärkeres Spannen nutzt mehr vom Vorrat.'],
+ ['Verlängert den Schub des Feuerlöschers.','Im Flug bestimmt die Nase die Schubrichtung.','Am Boden beschleunigst du entlang der Strecke.'],
+ ['Verstärkt den senkrechten Druckstoß.','Auch in der Luft per Item-Slot auslösbar.','Bei schnellem Sinken bremst er zuerst den Fall.'],
+ null,
+ ['Verstärkt den sofortigen Temposchub beim Fund.','Je schneller du bist, desto kleiner ist der Bonus.','Bei hohem Tempo entfällt er ganz.'],
+ ['Verlängert den Auftrieb der Ballons.','Die Wirkung beginnt beim Einsammeln.','Sie hilft auch bei geringer Vorwärtsfahrt.'],
+ ['Vergrößert den Fangradius des Magneten.','Er zieht nahe Funde acht Sekunden lang an.','Die Zahl der Funde bleibt gleich.'],
+ null,
+ ['Bleiben nach der Landung montiert.','Höhere Stufen gleiten schon bei weniger Tempo.','Etwa 8° über der Flugbahn geben viel Auftrieb.','Bei Abriss die Nase zur Flugbahn ausrichten.'],
+ ['Benötigt montierte Tragflächen.','In der Luft SCHUB halten, zum Sparen loslassen.','Die Stufen ändern Kraft, Laufzeit und Gewicht.','Alle 500 m gibt es bis zu 2,5 s zurück.']
+];
+const specialInfo=[
+ ['Verringert den Tempoverlust bei harten Landungen.','Dafür wird die Feder pro Stufe 3 % schwächer.'],
+ ['Erweitert den Winkel für gute Landungen.','Perfekt bleibt bei höchstens 8° Abweichung.','Bei Kopflandung hilft nur der Airbag.'],
+ ['Verstärkt Feuerlöscher und Bodenrakete.','Auch das Förderband beschleunigt stärker.','Der Flugantrieb bleibt unverändert.'],
+ ['Reduziert den Rollverlust auf jedem Untergrund.','Die Bremse bleibt gleich stark.','Wirkt zusätzlich zu Rädern und Schmierseife.']
+];
+function infoIcon(x,y,title,lines){
+ button(x,y,42,40,'i',()=>{shopInfo={title,lines}},aqua,26)
+}
+function drawShopInfo(){
+ buttons=[];
+ const w=min(700,W-60),x=(W-w)/2;
+ box(0,0,W,H,0,'#091627bf');
+ box(x,92,w,356,23,cream,ink,4);
+ text(shopInfo.title,W/2,138,31,ink,'center',w-50);
+ shopInfo.lines.forEach((s,i)=>text(s,W/2,196+37*i,21,ink,'center',w-48,'',1,true));
+ button(W/2-105,366,210,52,'Schließen',()=>{shopInfo=null},gold,22)
+}
 function specialShop(){
  const a=save.special,i=branch,m=T.tech[i],l=a.owned[i],level=a.levels[i],mounted=a.slots.indexOf(i),ok=T.unlockedTech(save,i);
  const w=W*.50-30,left=23,right=W*.50+8,rw=W-right-22,x=right+rw/2;
@@ -101,7 +141,8 @@ function specialShop(){
  });
  button(left,461,w,49,'Abflug!',start,gold,23);
  box(right,90,rw,422,19,cream,ink,4);
- text(m.name,x,118,24,ink,'center',rw-25);
+ text(m.name,x,118,24,ink,'center',rw-124);
+ infoIcon(right+rw-53,98,m.name,specialInfo[i]);
  text(m.hint,x,145,16,'#34536a','center',rw-20);
  text('Aktiv '+(mounted<0?0:level)+' · '+m.effect(mounted<0?0:level),x,176,18,ink,'center',rw-24);
  text('Gekauft '+l+' · '+m.effect(l),x,200,16,'#34536a','center',rw-24);
@@ -156,6 +197,7 @@ function workshop(){
   const preview=save.gear.slice();preview[i]=lv||1;if(i===T.DRIVE)preview[T.WING]=preview[T.WING]||1;
   flightRig(x,183,.30,-.06,...T.flightGear(preview),false,0);
  }else if(i>=10)token(i-10,x,145,1.8);else racer(x,183,.36,-.06,save.gear,0,false,0,t);
+ infoIcon(xx+rw-59,110,T.parts[i][0],explanations[i]);
  text(T.partName(i,lv),x,213,24,ink,'center',rw-24);
  text(i===T.DRIVE&&lv?T.drives[lv][5]:T.parts[i][1],x,239,17,'#335473','center',rw-28,'',2,true);
  if(l>0){
@@ -242,7 +284,7 @@ function settings(){
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
  if(returnTo==='home'&&window.labTap)buttons.push({x:x-245,y:456,w:490,h:56,fn:window.labTap});
- text('Trashonaut   •   3.0.0-beta.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   3.0.0-beta.2    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -268,7 +310,7 @@ function help(){
  ['02','Am Boden','Links bremst. Rechts halten, zum Federsprung loslassen.'],
  ['03','In der Luft','Links dreht zurück, rechts vor. Loslassen oder beide stoppt sofort. Flügel: +8° zur Flugbahn.'],
  ['04','Räder parallel zum Hang','Bis 8° perfekt! Saltos geben Pfand. Ab 90° hilft nur der Airbag.'],
- ['05','Items unten antippen','Schub halten zum Fliegen. Rakete nur am Boden. 3 s nach Stopp!']
+ ['05','Items unten antippen','Schub halten zum Fliegen. Rakete nur am Boden. 1 s nach Stopp!']
  ];
  rows.forEach(([j,label,desc],i)=>{
   let y=89+i*71;box(32,y,W-64,60,12,'#35516b');
@@ -383,7 +425,7 @@ function instruments(){
  }
  if(r.still||r.ended){
   box(W/2-162,83,324,52,16,ink,orange,3);
-  text(r.ended?r.reason:'Weiterkommen!   '+max(0,(r.noLaunch?1:3)-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
+  text(r.ended?r.reason:'Weiterkommen!   '+max(0,1-r.still).toFixed(1).replace('.',',')+' s',W/2,110,24,gold)
  }
  for(let i=0;i<4;i++){
   const k=r.slots[i],[x,y]=slotPos(i);
@@ -538,6 +580,7 @@ function results(){
  button(l+w*.54+46,410,w*.46-68,57,'Nochmal!',start,gold,26)
 }
 function back(){
+ if(shopInfo){shopInfo=null;return true}
  if(state==='home')return false;
  if(state==='play')pause();
  else if(state==='launch'){unhook();go('home')}
@@ -631,7 +674,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function draw(){
  buttons=[];
  switch(state){
- case 'home':home();break;case 'shop':workshop();break;case 'album':journal();break;
+ case 'home':home();break;case 'shop':workshop();if(shopInfo)drawShopInfo();break;case 'album':journal();break;
  case 'help':help();break;case 'settings':settings();break;case 'reset':resetScreen();break;case 'pause':pauseScreen();break;
  case 'launch':launcher();break;
  case 'play':case 'landing':playfield();break;case 'result':results();break
