@@ -91,7 +91,7 @@ const explanations=[
  ['Erhöht die Sprungkraft bei gleicher Ladung.','Jeder Absprung kostet einen Grundbetrag.','Höhere Sprünge binden mehr Vorwärtsenergie.','Parallel zum Hang landen holt am meisten zurück.'],
  ['Senkt den Luftwiderstand beim Sinken.','Du behältst im Sinkflug mehr Tempo.','Die Tragflächen erzeugen weiterhin Widerstand.'],
  ['Senkt den Luftwiderstand im gesamten Flug','und den Fahrtwind am Boden.','Der Rollverlust hängt von den Rädern ab.'],
- ['Erhöht den möglichen Schub bei guter Landung.','Flugdauer und Aufprall begrenzen den Effekt.','Nach Federsprüngen gilt die Energierückgewinnung.'],
+ ['Erhöht den möglichen Schub bei guter Landung.','Flugdauer und Aufprall begrenzen den Effekt.','Je Stufe holst du bei Federsprüngen mehr zurück.','Perfekt +1, gut +1,5 Prozentpunkte je Stufe.'],
  ['Verstärkt den Impuls der gespannten Feder.','Bei wenig Tempo ist die Sprungkraft begrenzt.','Für kleine Sprünge früher loslassen.'],
  ['Dämpft die gewertete Härte des Aufpralls.','Das erleichtert gute Landungen bei hohem Falltempo.','Eine Kopflandung bleibt gefährlich.'],
  ['Erhöht die Drehgeschwindigkeit in der Luft.','Loslassen beendet die Drehung sofort.','Mit Minus lässt sich die Steuerung feiner dosieren.'],
@@ -103,8 +103,8 @@ const explanations=[
  ['Verlängert den Auftrieb der Ballons.','Die Wirkung beginnt beim Einsammeln.','Sie hilft auch bei geringer Vorwärtsfahrt.'],
  ['Vergrößert den Fangradius des Magneten.','Er zieht nahe Funde acht Sekunden lang an.','Die Zahl der Funde bleibt gleich.'],
  null,
- ['Bleiben nach der Landung montiert.','Höhere Stufen gleiten schon bei weniger Tempo.','Waagerecht gleiten, Nase hoch zum Steigen.','Nase runter für Tempo. ½ bezeichnet halbe Gleitwirkung.'],
- ['Benötigt montierte Tragflächen.','In der Luft SCHUB halten, zum Sparen loslassen.','Die Stufen ändern Kraft, Laufzeit und Gewicht.','Alle 500 m gibt es bis zu 2,5 s zurück.']
+ ['Bleiben nach der Landung montiert.','Höhere Stufen gleiten schon bei weniger Tempo.','Waagerecht gleiten, Nase hoch zum Steigen.','Tief fliegen. In der Höhe lässt der Auftrieb nach.','Flach springen hält die Flügel zunächst zurück.'],
+ ['Benötigt montierte Tragflächen.','In der Luft SCHUB halten, zum Sparen loslassen.','Die Stufen ändern Kraft, Laufzeit und Gewicht.','Ab 500 m je Abschnitt einmal 3 m rollen.','Das gibt bis zu 1,6 s zurück. Kein Nachholen.']
 ];
 const specialInfo=[
  ['Verringert den Tempoverlust bei harten Landungen.','Dafür wird die Feder pro Stufe 3 % schwächer.'],
@@ -185,7 +185,7 @@ function workshop(){
  }
  if(tab===3){
   text('Flügel bleiben nach der Landung montiert',23,329,19,cream,'left',w-8);
-  text('Alle 500 m bis zu 2,5 s Schub nachtanken.',23,359,17,fog,'left',w-8);
+  text('Ab 500 m je Abschnitt 3 m rollen für +1,6 s.',23,359,17,fog,'left',w-8);
   if(!save.gear[T.WING]&&save.owned[T.DRIVE])text('Ohne montierte Flügel bleibt der Antrieb aus.',23,391,16,gold,'left',w-8);
  }
  const i=selected,l=save.owned[i],lv=save.gear[i],x=xx+rw/2;
@@ -284,7 +284,7 @@ function settings(){
  });
  if(returnTo!=='pause')button(x-190,403,380,49,'Spielstand zurücksetzen',()=>go('reset'),orange,22);
  if(returnTo==='home'&&window.labTap)buttons.push({x:x-245,y:456,w:490,h:56,fn:window.labTap});
- text('Trashonaut   •   3.0.0-beta.3    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
+ text('Trashonaut   •   3.1.0-beta.1    /    Schrift: Lilita One von Juan Montoreano (OFL)',x,478,16,fog)
 }
 function resetScreen(){
  menuScreen('Spielstand zurücksetzen');
@@ -390,6 +390,10 @@ function instruments(){
  box(18,16,231,65,16,ink);
  text(round(r.best)+' m',33,39,28,gold,'left',112);
  c.save();c.globalAlpha=.55;text(round(abs(r.vx)*1.8)+' km/h',W*.57,210,56,white,'center',W*.38,ink,5);c.restore();
+ if(r.drive&&floor(r.x/500)>r.lastFuel&&r.engineLeft<T.drives[r.drive][3]){
+  box(W-218,238,202,36,12,ink);
+  text('Tanken · '+(r.rollStart==null?3:ceil(clamp(3-r.x+r.rollStart,0,3)))+' m rollen',W-117,256,17,aqua)
+ }
  if(r.drive&&r.engineLeft>0){
   box(W-207,286,180,62,18,r.thrust?gold:ink,aqua,3);
   text('SCHUB  '+r.engineLeft.toFixed(1)+' s',W-117,317,21,r.thrust?ink:aqua)
@@ -505,7 +509,7 @@ function playfield(){
  sky(z,px*5,level-48);
  for(let i=max(1,ceil(scroll/displayZoom/100));i*100*displayZoom<scroll+W+36;i+=max(1,ceil(104/(displayZoom*100)))){
   const x=i*100*displayZoom-scroll,y=curve(x);
-  line(x,y,x,y-64,ink,5);box(x-37,y-76,74,28,5,cream,ink,3);text(i*100+(i%5?' m':' ⛽'),x,y-61,16,ink,'center',67)
+  line(x,y,x,y-64,ink,5);box(x-37,y-76,74,28,5,cream,ink,3);text(i*100+(i%5?' m':' TANK'),x,y-61,16,ink,'center',67)
  }
  if(save.best>0){
   let x=save.best*displayZoom-scroll,y=curve(x);

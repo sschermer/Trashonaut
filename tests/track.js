@@ -34,4 +34,4 @@ for(const mark of Track.official.markers.filter(m=>m.deck)){
 }
 const legacyGear=T.fresh();legacyGear.cash=23;legacyGear.owned[12]=2;legacyGear.owned[16]=1;
 function reload(s){return T.migrate({getItem:()=>JSON.stringify(s)})}
-assert.equal(reload(reload(legacyGear)).cash,23+2*T.cost(0)+T.cost(1));
+assert.equal(reload(reload(legacyGear)).cash,23+2*300+515);

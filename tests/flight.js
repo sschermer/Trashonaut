@@ -50,14 +50,14 @@ for(let cat of [0,5,10]){
  assert(row.slice(1).every(v=>v>row[0]));console.log('Antriebe, Katapult',cat,row)
 }
 function glide(angle,v=40){
- const {r}=rig(3,2);Object.assign(r,{vx:v,vy:0,y:150,a:angle});
+ const {r}=rig(3,2);Object.assign(r,{vx:v,vy:0,y:10,a:angle});
  for(let i=0;i<120;i++)r.step();
  return r
 }
 const up=glide(.16),high=glide(.6),flat=glide(0),down=glide(-.65);
 console.log([up,high,flat,down].map(r=>[r.y,r.vx]));
-assert(high.y>up.y&&up.y>150&&high.vx<up.vx&&up.vx<flat.vx);
-assert(down.y<flat.y&&down.speed>40&&glide(.3,3).y<150);
+assert(high.y>up.y&&up.y>10&&high.vx<up.vx&&up.vx<flat.vx);
+assert(down.y<flat.y&&down.speed>40&&glide(.3,3).y<10);
 for(const v of [3,11,15,40]){
  const r=glide(0);r.vx=v;r.vy=0;
  let prev;
@@ -67,4 +67,13 @@ for(const v of [3,11,15,40]){
   if(prev!==undefined)assert(Math.abs(ay-prev)<1);
   prev=ay
  }
+}
+// Passing several markers in a single flight never banks extra fills.
+{
+ const {r}=rig(3,2);r.engineLeft=0;r.x=1499.9;r.y=200;r.vy=0;r.vx=30;
+ r.step();assert.equal(r.engineLeft,0);assert(r.density<.1);
+ r.y=0;r.a=0;r.land();r.step();assert.equal(r.engineLeft,0);
+ for(let i=0;i<20;i++)r.step();
+ assert.equal(r.engineLeft,1.6);assert.equal(r.lastFuel,3);
+ r.engineLeft=0;r.x=1499;r.step();r.x=1501;r.step();assert.equal(r.engineLeft,0);
 }

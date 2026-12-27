@@ -17,5 +17,5 @@ assert(s.badges.includes('Erste Fahrt'));
 for(let i=0;i<T.parts.length;i++)for(let n=1;n<=T.cap(i);n++){
  assert.notEqual(T.value(i,n),T.value(i,n-1));assert(T.cost(n)>T.cost(n-1))
 }
-assert.equal(T.cost(0),300);
+assert.equal(T.cost(0),200);
 console.log('Installation, 1.x archive, beta upgrades and restart OK')

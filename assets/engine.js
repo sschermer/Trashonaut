@@ -19,7 +19,7 @@ const parts=[
  ['Federung','Stärkerer Absprung','Alte Matratze','Sofa mit Vorgeschichte','Toasterfedern','Hüpfburg im Kleinformat','Sprungbrett XL','Raumzeit auf Raten'],
  ['Deckel','Weniger Luftwiderstand im Sinkflug','Klappdeckel','Einkaufstüte','Schirm vom Fundbüro','Flügel aus Bauschaum','Taube mit Pilotenschein','Engelsflügel, gebraucht'],
  ['Karosserie','Weniger Luftwiderstand','Restmüll Standard','Panzertape de luxe','Spoiler vom Mofa','Tiefergelegter Deckelrand','Tarnkappentonne','Bestochene Luftmoleküle'],
- ['Antrieb','Mehr Schub bei guter Landung','Kalte Luft','Föhn vom Campingplatz','Frisierter Laubbläser','Turbine mit Restgarantie','Rückstoß der Bürokratie','Privater Sonnenwind'],
+ ['Antrieb','Mehr Schub und bessere Rückgewinnung','Kalte Luft','Föhn vom Campingplatz','Frisierter Laubbläser','Turbine mit Restgarantie','Rückstoß der Bürokratie','Privater Sonnenwind'],
  ['Speicher','Mehr Energie für den Absprung','Taschenbatterie','Powerbank vom Wühltisch','Aal im Einmachglas','Mehrwegblitz','Kaffee intravenös','Blitz mit Dauerauftrag'],
  ['Stabilisator','Mehr Dämpfung beim Aufsetzen','Guter Wille','Drahtkleiderbügel','Wasserwaage mit WLAN','Libelle im Schichtdienst','Gyros ohne Zwiebeln','Schutzengel auf Abruf']
 ];
@@ -58,7 +58,7 @@ const WING=17, DRIVE=18;
 const wings=[
  ['Keine Tragflächen',0,0,0],
  ['Pappflügel',1,50,.05],['Regenschirmflügel',2,45,.08],
- ['Sperrholzflügel',3,40,.14],['Segelflugtragflächen',5,35,.12],
+ ['Sperrholzflügel',3,40,.09],['Segelflugtragflächen',5,35,.12],
  ['Aluminiumtragflächen',7,30,.10],['Carbontragflächen',10,25,.07]
 ]; // name, nominal glide ratio, half-lift reference km/h, relative mass
 const drives=[
@@ -101,7 +101,8 @@ const badges=[
  ['Vollausstattung','Alle 80 Stufen kaufen',s=>s.owned.slice(0,8).every(x=>x===10)],
  ['Unzustellbar','7.250 m in einer Fahrt',s=>s.best>=7250]
 ];
-const cost=lv=>Math.round((300*Math.pow(1.72,lv))/5)*5;
+const legacyCost=lv=>Math.round((300*Math.pow(1.72,lv))/5)*5;
+const cost=lv=>[200,350,575,950,1550,2600,4450,7750,13400,22600,38000][lv];
 const mult=lv=>Math.pow(4,lv/10);
 const stages=['Schrottkiste','Bastlerkarre','Schrottmobil','Schrottrakete','Trashonaut','Ultimate Trashonaut'];
 const stage=owned=>Math.min(5,Math.floor(5*owned.slice(0,WING).reduce((a,b)=>a+b,0)/141));
@@ -170,7 +171,7 @@ class Run{
   this.boost=1+.04*this.mods[2];
   const g=parts.map((_,i)=>gear[i]||0);
   this.track=track;
-  this.marker=0;this.thrust=false;this.platform=null;this.lastHook=null;
+  this.marker=0;this.rollStart=null;this.lastFuel=0;this.slowTime=0;this.thrust=false;this.platform=null;this.lastHook=null;
   Object.assign(this,{g,seed,emit,x:0,y:this.h(0),vx:0,vy:0,a:.43,w:0,ground:false,launched:false,
    age:0,grade:0,airtime:0,turn:0,completedTurns:0,inputs:0,L:false,R:false,charge:0,stored:0,still:0,springBudget:0,springFlight:false,
    ended:false,reason:'Fahrt abgebrochen',best:0,alt:0,top:0,clean:0,perfect:0,landingBoost:0,landings:0,
@@ -213,7 +214,7 @@ class Run{
   const j=sqrt((4*q)**2+energy+(this.stored*q)**2);
   this.roll(Math.sign(this.vx)*sqrt(max(0,available-energy)),this.a);
   this.fx[10]=0;this.stored=0;this.vx-=j*sin(this.a);this.vy+=j*cos(this.a);this.springFlight=true;this.platform=null;
-  if(abs(this.vx)<.08&&!this.still)this.still=dt;
+  if(v<.65&&!this.still)this.still=dt;
   this.ground=false;this.emit('hop','Feder los!')
  }
  collect(k){
@@ -277,7 +278,7 @@ class Run{
     const desired=abs(v)*(perfect?.13/(1+(abs(v)/35)**2):0)+min(abs(v),36)*.03*(mult(this.g[5])-1)+turns*4;
     const limit=sqrt(base*base+.35*n*n);
     // Only the invested part can come back, once. Exclude free spring impulse.
-    if(spring)recovered=min(this.springBudget,n*n)*(perfect?.85:.40);
+    if(spring)recovered=min(this.springBudget,n*n)*(perfect?.85+.01*this.g[5]:.40+.015*this.g[5]);
     v=Math.sign(v||1)*(spring?sqrt(base*base+recovered):min(base+scale*desired,limit))
    }else if(good)v*=.97;
    else v*=clamp(.97-e*.66-hard*.012,0,.72);
@@ -312,6 +313,8 @@ class Run{
   }
   this.x=x;this.y=this.h(x);this.roll(v,ns)
  }
+ // Density follows clearance gradually so a cliff cannot switch lift abruptly.
+ get density(){return 1/(1+(this.height/42)**1.65)}
  flightForce(g){
   if(!this.flightActive)return [0,0];
   const [,ratio,minimum,wingMass]=wings[this.wing], [,push,up,,driveMass]=drives[this.drive];
@@ -321,13 +324,14 @@ class Run{
   const glide=forward*forward/(forward*forward+ref*ref);
   const pitch=sin(this.a),upright=.5+.5*cos(this.a);
   const steering=1.65*pitch+.16*Math.tanh(6*pitch)-.85*sin(flow);
-  const lift=this.track.doc.physics.air*g*glide*upright*max(0,.80+.012*this.wing+steering);
-  const resistance=lift/(ratio*2.35)+g*glide*(.08*max(0,pitch)**2+.2*(1-upright))+wingMass*.025*speed;
+  const wingUse=this.springFlight?clamp(this.height/4+max(0,pitch)*4+(this.thrust&&this.engineLeft>0?1:0),0,1):1;
+  const lift=wingUse*this.density*this.track.doc.physics.air*g*glide*upright*max(0,.80+.012*this.wing+steering);
+  const resistance=lift/(ratio*2.35)+wingUse*(g*glide*(.08*max(0,pitch)**2+.2*(1-upright))+wingMass*.025*speed);
   let ax=-sin(flow)*lift-cos(flow)*resistance,ay=cos(flow)*lift-sin(flow)*resistance;
   if(this.thrust&&this.engineLeft>0){
    const fraction=min(1,this.engineLeft/dt);
    // Power falls at high airspeed rather than introducing an unlimited speed source.
-   const throttle=clamp(1-speed/(90+12*this.g[0]),0,1)*fraction/mass;
+   const throttle=Math.sqrt(this.density)*clamp(1-speed/(90+12*this.g[0]),0,1)*fraction/mass;
    // Birds help counter sink, rather than pulling the nose into a vertical climb.
    const birdLift=up*clamp(-this.vy/5,0,1);
    ax+=push*cos(this.a)*throttle;
@@ -342,7 +346,7 @@ class Run{
   this.w=target?this.w+(target-this.w)*dt*10:0;
   this.a+=this.w*dt;this.turn+=this.w*dt;this.airtime+=dt;
   while(abs(this.turn)>=TAU){this.completedTurns++;this.turn-=Math.sign(this.turn)*TAU;this.emit('good',this.completedTurns+'× Salto!')}
-  const dragBase=this.track.doc.physics.air*.0012/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
+  const dragBase=(.6+.4*this.density)*this.track.doc.physics.air*.0012/mult(this.g[4])*(this.vy<0?1/mult(this.g[3]):1),drag=dragBase*this.speed;
   const verticalDrag=this.springFlight?dragBase*abs(this.vy):drag;
   const g=gravity*this.track.doc.physics.gravity;
   const [ax,ay]=this.flightForce(g);
@@ -384,6 +388,8 @@ class Run{
  step(){
   if(!this.launched||this.ended)return;
   this.age+=dt;
+  if(this.x>=(this.progressX||0)+1){this.progressX=this.x;this.progressAt=this.age}
+  if(this.age-(this.progressAt||0)>6&&this.height<1&&this.speed<2){this.ended=true;this.reason="Festgefahren";return}
   if(this.noLaunch){this.still+=dt;if(this.still>=1-1e-9){this.ended=true;this.reason='Kein Abschuss · 1 Sekunde'}return}
   this.landingBoost=max(0,this.landingBoost-dt);this.bagFlash=max(0,this.bagFlash-dt);this.squash=max(0,this.squash-dt*3);
   if(this.R)this.charge=min(1,this.charge+dt*4.65);
@@ -406,13 +412,22 @@ class Run{
    this.vx*=.85;this.emit('land','Schutt · Tempo −15 %')
   }
   if(this.x>=tr.doc.finish){this.x=tr.doc.finish;this.ended=true;this.reason='Ziel erreicht!'}
-  if(this.drive&&this.x>0&&(floor(this.x/500)>floor(this.best/500))){this.engineLeft=min(drives[this.drive][3],this.engineLeft+2.5);this.emit('fuel','Tankstelle · +Schub')}
+  // One fill per newly reached sector, even when crossing several markers airborne.
+  const sector=floor(this.x/500);
+  if(!this.ground)this.rollStart=null;else if(this.rollStart===null)this.rollStart=this.x;
+  if(this.drive&&this.ground&&this.x-this.rollStart>=3&&sector>this.lastFuel&&this.x>=this.best-.5){
+   this.lastFuel=sector;
+   const before=this.engineLeft;
+   this.engineLeft=min(drives[this.drive][3],before+1.6);
+   if(this.engineLeft>before)this.emit('fuel','Bodenstopp · +'+(this.engineLeft-before).toFixed(1)+' s')
+  }
   this.best=max(this.best,this.x);this.alt=max(this.alt,this.height);this.top=max(this.top,abs(this.vx));
   if(this.nextGoal&&this.best>=this.nextGoal){let sum=0;while(this.best>=this.nextGoal){sum+=this.nextGoal;this.nextGoal=nextMilestone(this.nextGoal)}this.emit('milestone',sum)}
   const z=zone(this.best);if(z!==this.lastZone){this.lastZone=z;this.emit('zone',z)}
   if(this.ended)return;
+  if(this.ground&&this.speed<.08)this.slowTime+=dt;else this.slowTime=0;
   if((this.still&&abs(this.vx)<.32&&!this.fx[0]&&!this.fx[10]&&!this.fx[1])||
-     (this.ground&&this.speed<.08&&abs(gravity*this.track.doc.physics.gravity*sin(this.a))<=this.track.grip(this.x)*(1.56*this.rolling()+(this.L&&!this.still?14*mult(this.g[1]):0)))){
+     (this.ground&&this.speed<.08&&(this.speed<1e-8||this.slowTime>.15))){
    this.still+=dt;
    if(this.still>=1-1e-9){this.ended=true;this.reason='Stillstand · 1 Sekunde';return}
   }else this.still=0;
@@ -438,7 +453,7 @@ function migrate(storage){
  if(current){
   for(const i of [12,16]){
    const levels=clamp(current.owned[i]||0,0,10);
-   for(let l=0;l<levels;l++)current.cash+=cost(l);
+   for(let l=0;l<levels;l++)current.cash+=legacyCost(l);
    current.owned[i]=current.gear[i]=0
   }
   if(!current.special)current.special=techFresh();if(current.schema!==4)throw Error('Schema');for(let i=WING;i<parts.length;i++){current.owned[i]=clamp(Number.isInteger(current.owned[i])?current.owned[i]:0,0,cap(i));current.gear[i]=clamp(Number.isInteger(current.gear[i])?current.gear[i]:0,0,current.owned[i])}if(!current.owned[WING])current.owned[DRIVE]=current.gear[DRIVE]=0;current.world=zone(Math.max(current.best||0,current.history?.best||0));while(current.hits.length<items.length)current.hits.push(0);if(current.milestoneBest==null)current.milestoneBest=current.best||0;return current}

@@ -40,4 +40,4 @@ for(const k of [10]){
 s.special.levels[2]=2;assert.equal(run().boost,1.08);T.equip(s,2,-1);assert.equal(run().boost,1);
 console.log('18 levels, economy, loadout, legacy save, landings and five new items OK')
 const track=require('../assets/track').official.doc;
-assert.equal(track.revision,119);assert.equal(track.finish,9100);assert.equal(track.portal,8000);assert.equal(track.physics.friction,3);assert.equal(track.modules.length,95);
+assert.equal(track.revision,120);assert.equal(track.finish,9100);assert.equal(track.portal,8000);assert.equal(track.physics.friction,3);assert.equal(track.modules.length,95);
